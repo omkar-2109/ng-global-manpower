@@ -1092,24 +1092,43 @@
   </section>
 
   <!-- ==========================================================================
-       10. ANTI-FRAUD ADVISORY BANNER
+       10. ANTI-FRAUD ADVISORY & VERIFIED CHANNELS BANNER
        ========================================================================== -->
   <section id="fraud-advisory" class="fraud-banner-section">
     <div class="container">
       <div class="fraud-banner-content">
         <div class="fraud-icon-shield">
-          <i class="fa-solid fa-triangle-exclamation"></i>
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div class="fraud-text-box">
-          <h3>Beware of Fraudulent Recruitment Agents Demanding Unofficial Cash Deposits</h3>
+          <div class="fraud-eyebrow-pill">STAY SAFE ONLINE &bull; CANDIDATE SAFETY PROTOCOL</div>
+          <h3>Verify Before You Pay: Protect Yourself from Fraudulent Sub-Agents</h3>
           <p>
-            NG Global Manpower Services coordinates direct, verified international employment opportunities. Official visa processing, employer trade tests, and authorized GAMCA medicals must always be verified through official channels. Never transfer cash to unofficial personal bank accounts of local middlemen. Report any suspicious agent or unverified claim immediately to our official HR desk.
+            NG Global Manpower Services coordinates direct, verified international employment opportunities. Official visa processing, employer trade tests, and authorized GAMCA medicals are always verified through official channels—never transfer cash to unverified personal accounts.
           </p>
+          <div class="fraud-safety-checklist">
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Verify Job Codes directly on <strong>ngglobalmp.in/jobs</strong></span>
+            </div>
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Only trust our 2 official desks: <strong><%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670') %></strong> &amp; <strong><%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343') %></strong></span>
+            </div>
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Embassy &amp; GAMCA fees go to authorized clinics/embassies</span>
+            </div>
+          </div>
         </div>
-        <div>
-          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global,%20I%20want%20to%20verify%20a%20recruitment%20agent%20claim." target="_blank" class="btn btn-secondary">
-            <i class="fa-solid fa-shield"></i>
-            <span>Verify Official Opening</span>
+        <div class="fraud-verify-actions">
+          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global,%20I%20want%20to%20verify%20a%20recruitment%20agent%20claim." target="_blank" class="btn btn-whatsapp">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Verify Desk 1</span>
+          </a>
+          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>?text=Hello%20NG%20Global,%20I%20want%20to%20verify%20a%20recruitment%20agent%20claim." target="_blank" class="btn btn-secondary">
+            <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+            <span>Verify Desk 2</span>
           </a>
         </div>
       </div>

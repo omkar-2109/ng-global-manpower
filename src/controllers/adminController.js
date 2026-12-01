@@ -144,7 +144,9 @@ const adminController = {
         title: 'Platform Settings & Routing | NG Global',
         settings: {
           whatsapp_number: settings.whatsapp_number || env.whatsappNumber,
+          whatsapp_number_secondary: settings.whatsapp_number_secondary || env.whatsappNumberSecondary,
           helpline_phone: settings.helpline_phone || env.helplinePhone,
+          helpline_phone_secondary: settings.helpline_phone_secondary || env.helplinePhoneSecondary,
           support_email: settings.support_email || env.supportEmail,
           anti_fraud_notice: settings.anti_fraud_notice || ''
         },
@@ -159,9 +161,18 @@ const adminController = {
   // Update Settings
   updateSettings(req, res, next) {
     try {
-      const { whatsapp_number, helpline_phone, support_email, anti_fraud_notice } = req.body;
-      if (whatsapp_number) Setting.set('whatsapp_number', whatsapp_number.trim());
+      const {
+        whatsapp_number,
+        whatsapp_number_secondary,
+        helpline_phone,
+        helpline_phone_secondary,
+        support_email,
+        anti_fraud_notice
+      } = req.body;
+      if (whatsapp_number) Setting.set('whatsapp_number', whatsapp_number.replace(/[^0-9]/g, ''));
+      if (whatsapp_number_secondary) Setting.set('whatsapp_number_secondary', whatsapp_number_secondary.replace(/[^0-9]/g, ''));
       if (helpline_phone) Setting.set('helpline_phone', helpline_phone.trim());
+      if (helpline_phone_secondary) Setting.set('helpline_phone_secondary', helpline_phone_secondary.trim());
       if (support_email) Setting.set('support_email', support_email.trim());
       if (anti_fraud_notice) Setting.set('anti_fraud_notice', anti_fraud_notice.trim());
 

@@ -21,6 +21,7 @@ const agentRoutes = require('./src/routes/agentRoutes');
 const apiRoutes = require('./src/routes/apiRoutes');
 const agentController = require('./src/controllers/agentController');
 const jobService = require('./src/services/jobService');
+const Setting = require('./src/models/Setting');
 const db = require('./src/config/db');
 
 const app = express();
@@ -77,6 +78,16 @@ app.use((req, res, next) => {
   res.locals.currentUser = req.user || null;
   res.locals.agent = req.agent || null;
   res.locals.currentAgent = req.agent || null;
+
+  const allSettings = Setting.all();
+  const cleanPhoneSetting = (val, fallback) => String(val || fallback || '').replace(/['"]+/g, '').trim();
+  res.locals.settings = {
+    whatsappNumber: cleanPhoneSetting(allSettings.whatsapp_number, env.whatsappNumber).replace(/[^0-9]/g, '') || '918080025670',
+    whatsappNumberSecondary: cleanPhoneSetting(allSettings.whatsapp_number_secondary, env.whatsappNumberSecondary).replace(/[^0-9]/g, '') || '918928939343',
+    helplinePhone: cleanPhoneSetting(allSettings.helpline_phone, env.helplinePhone) || '+91 80800 25670',
+    helplinePhoneSecondary: cleanPhoneSetting(allSettings.helpline_phone_secondary, env.helplinePhoneSecondary) || '+91 89289 39343',
+    supportEmail: cleanPhoneSetting(allSettings.support_email, env.supportEmail) || 'hr@ngglobalmp.in'
+  };
   
   const host = (req.headers.host || '').split(':')[0].toLowerCase();
   const port = (req.headers.host || '').split(':')[1];

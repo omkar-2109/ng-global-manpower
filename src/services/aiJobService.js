@@ -359,7 +359,8 @@ Convert this into a fully compliant JSON job listing.`;
       `Confirmed candidates ready to pay & go for immediate processing.\n\n` +
       `📲 DM / CALL OFFICIAL HELPLINE:\n` +
       `NG Global Manpower Services\n` +
-      `WhatsApp: +91 80800 25670\n` +
+      `WhatsApp Desk 1: +91 80800 25670\n` +
+      `WhatsApp Desk 2: +91 89289 39343\n` +
       `Official Portal: https://ngglobalmp.in/jobs`;
   }
 };

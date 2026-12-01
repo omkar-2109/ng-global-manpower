@@ -16,7 +16,9 @@ const pageController = {
         stats,
         settings: {
           whatsappNumber: settings.whatsapp_number || env.whatsappNumber,
+          whatsappNumberSecondary: settings.whatsapp_number_secondary || env.whatsappNumberSecondary,
           helplinePhone: settings.helpline_phone || env.helplinePhone,
+          helplinePhoneSecondary: settings.helpline_phone_secondary || env.helplinePhoneSecondary,
           supportEmail: settings.support_email || env.supportEmail
         },
         path: '/'
@@ -77,7 +79,9 @@ const pageController = {
         relatedJobs,
         settings: {
           whatsappNumber: settings.whatsapp_number || env.whatsappNumber,
+          whatsappNumberSecondary: settings.whatsapp_number_secondary || env.whatsappNumberSecondary,
           helplinePhone: settings.helpline_phone || env.helplinePhone,
+          helplinePhoneSecondary: settings.helpline_phone_secondary || env.helplinePhoneSecondary,
           supportEmail: settings.support_email || env.supportEmail
         },
         path: '/jobs'

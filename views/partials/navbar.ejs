@@ -44,7 +44,7 @@
         <span>Direct Overseas Corporate Demands • Verified Company Contracts • Legitimate Visa &amp; Embassy Assistance</span>
       </div>
       <div class="top-bar-links">
-        <span><i class="fa-solid fa-phone"></i> Helpline: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></span>
+        <span><i class="fa-solid fa-phone"></i> Desks: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %> &bull; <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></span>
         <a href="/#fraud-advisory"><i class="fa-solid fa-shield-halved"></i> Anti-Fraud Advisory</a>
         <% if (typeof user !== 'undefined' && user) { %>
           <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: var(--gold-primary); font-weight: 600;"><i class="fa-solid fa-user-shield"></i> Recruiter Portal</a>

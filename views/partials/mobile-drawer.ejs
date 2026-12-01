@@ -97,14 +97,18 @@
       <% } %>
     </ul>
 
-    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px;">
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px;">
       <a href="/#lead-funnel" class="btn btn-gold" style="width: 100%;" onclick="toggleMobileMenu()">
         <span>Check Eligibility Free</span>
         <i class="fa-solid fa-arrow-right"></i>
       </a>
       <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" class="btn btn-whatsapp" style="width: 100%;">
         <i class="fa-brands fa-whatsapp"></i>
-        <span>WhatsApp Helpline</span>
+        <span>WhatsApp Desk 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670') %></span>
+      </a>
+      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" class="btn btn-secondary" style="width: 100%; border-color: #25D366; color: #059669;">
+        <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
+        <span>WhatsApp Desk 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343') %></span>
       </a>
     </div>
   </aside>

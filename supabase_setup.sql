@@ -162,7 +162,9 @@ CREATE TABLE IF NOT EXISTS settings (
 -- Seed Initial System Settings
 INSERT INTO settings (key, value) VALUES
 ('whatsapp_number', '"918080025670"'::jsonb),
+('whatsapp_number_secondary', '"918928939343"'::jsonb),
 ('helpline_phone', '"+91 80800 25670"'::jsonb),
+('helpline_phone_secondary', '"+91 89289 39343"'::jsonb),
 ('support_email', '"hr@ngglobalmp.in"'::jsonb),
 ('anti_fraud_notice', '"Official visa & medical fees are paid directly to embassies. NG Global maintains transparent regulated service fees, with select 100% employer-funded positions."'::jsonb)
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;

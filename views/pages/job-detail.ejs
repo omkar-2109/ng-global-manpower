@@ -11,201 +11,203 @@
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>');
   }
+
+  const primaryWa = (typeof settings !== 'undefined' && settings.whatsappNumber)
+    ? String(settings.whatsappNumber).replace(/[^0-9]/g, '')
+    : '918080025670';
+  const secondaryWa = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary)
+    ? String(settings.whatsappNumberSecondary).replace(/[^0-9]/g, '')
+    : '918928939343';
+  const primaryHelpline = (typeof settings !== 'undefined' && settings.helplinePhone)
+    ? String(settings.helplinePhone).replace(/['"]+/g, '').trim()
+    : '+91 80800 25670';
+  const secondaryHelpline = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary)
+    ? String(settings.helplinePhoneSecondary).replace(/['"]+/g, '').trim()
+    : '+91 89289 39343';
+
+  const waMessage = `Hello NG Global Manpower Team,%0A%0AI am applying for the following verified overseas opening:%0A*Position:* ${encodeURIComponent(cleanText(job.title))}%0A*Quota Code:* ${job.job_code}%0A*Country:* ${encodeURIComponent(cleanText(job.country))}%0A*Salary:* ${encodeURIComponent(cleanText(job.salary_foreign || job.salary_inr))}%0A%0AMy Passport and documents are ready for immediate deployment. Please share interview instructions.`;
+  const waLinkPrimary = `https://wa.me/${primaryWa}?text=${waMessage}`;
+  const waLinkSecondary = `https://wa.me/${secondaryWa}?text=${waMessage}`;
 %>
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
 <%- include('../partials/mobile-drawer') %>
 
-<main style="padding-top: 36px; padding-bottom: 80px;">
-  <div class="container" style="max-width: 1140px;">
-    
+<main class="job-detail-page-main">
+  <div class="container job-detail-container">
+
     <!-- Breadcrumbs -->
-    <nav style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; flex-wrap: wrap;">
-      <a href="/" style="color: var(--text-muted); text-decoration: none;">Home</a>
+    <nav class="job-detail-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="/jobs" style="color: var(--text-muted); text-decoration: none;">International Jobs</a>
+      <a href="/jobs">International Jobs</a>
       <span>&rsaquo;</span>
-      <a href="/jobs?country=<%= encodeURIComponent(cleanText(job.country).split('(')[0].trim()) %>" style="color: var(--text-muted); text-decoration: none;"><%= cleanText(job.country).split('(')[0].trim() %></a>
+      <a href="/jobs?country=<%= encodeURIComponent(cleanText(job.country).split('(')[0].trim()) %>"><%= cleanText(job.country).split('(')[0].trim() %></a>
       <span>&rsaquo;</span>
-      <span style="color: var(--gold-amber);"><%= cleanText(job.title) %></span>
+      <span class="crumb-current"><%= cleanText(job.title) %></span>
     </nav>
 
-    <!-- Main Grid: Left Column (Details) + Right Column (Sidebar CTA) -->
-    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start;">
-      
+    <!-- Main Grid: Left Column (Details) + Right Column (Application Sidebar, stacks cleanly on mobile) -->
+    <div class="job-detail-layout">
+
       <!-- Left Column: Detailed Job Information -->
-      <div>
+      <div class="job-detail-main">
 
         <!-- Hero Header Box -->
-        <div class="glass-card" style="padding: 32px; border-radius: 20px; border: 1.5px solid var(--border-gold); margin-bottom: 28px; position: relative; overflow: hidden;">
-          <div style="position: absolute; top: -50px; right: -50px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
-          
-          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-            <span style="background: rgba(30, 64, 175, 0.3); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+        <div class="job-detail-card job-detail-hero-card">
+          <div class="job-detail-badges-row">
+            <span class="job-pill-country">
               <span><%= job.flag || '🌐' %></span>
               <span><%= cleanText(job.country) %></span>
             </span>
 
             <% if (job.badge_text) { %>
-              <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; font-weight: 600;">
-                <%= cleanText(job.badge_text) %>
-              </span>
+              <span class="job-pill-quota"><%= cleanText(job.badge_text) %></span>
             <% } %>
 
             <% if (job.employer_funded) { %>
-              <span style="background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(245, 158, 11, 0.2)); border: 1px solid var(--gold-amber); color: #fef08a; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; font-weight: 600;">
+              <span class="job-pill-funded">
                 <i class="fa-solid fa-gift"></i> 100% Employer Funded
               </span>
             <% } else { %>
-              <span style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; font-weight: 600;">
-                <i class="fa-solid fa-shield-halved" style="color: #60a5fa;"></i> Regulated Service Fee
+              <span class="job-pill-regulated">
+                <i class="fa-solid fa-shield-halved"></i> Regulated Service Fee
               </span>
             <% } %>
 
-            <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--gold-amber); background: rgba(0, 0, 0, 0.5); padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.3); margin-left: auto;">
-              Job ID: <%= job.job_code %>
-            </span>
+            <span class="job-pill-code">ID: <%= job.job_code %></span>
           </div>
 
-          <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-heading); line-height: 1.25; margin-bottom: 12px;">
-            <%= cleanText(job.title) %>
-          </h1>
+          <h1 class="job-detail-title"><%= cleanText(job.title) %></h1>
 
-          <div style="display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 22px;">
-            <i class="fa-solid fa-wrench" style="color: var(--gold-amber);"></i>
-            <span><%= cleanText(job.category) %></span>
-            <span>&bull;</span>
-            <i class="fa-solid fa-calendar-check" style="color: #10b981;"></i>
-            <span>Active Quota (Immediate Deployment)</span>
+          <div class="job-detail-meta-row">
+            <span><i class="fa-solid fa-wrench" style="color: var(--gold-amber);"></i> <%= cleanText(job.category) %></span>
+            <span class="meta-dot">&bull;</span>
+            <span><i class="fa-solid fa-calendar-check" style="color: #059669;"></i> Active Quota (Immediate Deployment)</span>
           </div>
 
           <!-- Salary Highlight Banner -->
-          <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.25) 100%); border: 1.5px solid rgba(16, 185, 129, 0.4); border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+          <div class="job-salary-banner">
             <div>
-              <span style="font-size: 0.76rem; color: #6ee7b7; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; display: block; margin-bottom: 4px;">
-                Monthly Earning Package
-              </span>
-              <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-heading); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+              <span class="job-salary-label">Monthly Earning Package</span>
+              <div class="job-salary-values">
                 <span><%= cleanText(job.salary_inr) %></span>
                 <% if (job.salary_foreign) { %>
-                  <span style="font-size: 1.15rem; color: #059669; font-weight: 700;">(<%= cleanText(job.salary_foreign) %>)</span>
+                  <span class="job-salary-foreign">(<%= cleanText(job.salary_foreign) %>)</span>
                 <% } %>
               </div>
             </div>
-            <div style="text-align: right;">
-              <span style="background: rgba(16, 185, 129, 0.3); color: #a7f3d0; font-size: 0.75rem; padding: 4px 10px; border-radius: 8px; font-weight: 600;">
+            <div>
+              <span class="job-salary-verified-tag">
                 <i class="fa-solid fa-building-columns"></i> Direct Bank Transfer
               </span>
             </div>
           </div>
 
+          <!-- Mobile-Only Quick Jump Bar (So mobile visitors can jump straight to the form or WhatsApp) -->
+          <div class="job-mobile-quick-cta">
+            <a href="#job-apply-card" class="btn btn-gold job-mobile-jump-btn" onclick="event.preventDefault(); const el = document.getElementById('job-apply-card'); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); setTimeout(()=>document.getElementById('quickApplyFullName')?.focus(), 450); }">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Fill Application Form</span>
+            </a>
+            <a href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp job-mobile-jump-btn">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Apply on WhatsApp</span>
+            </a>
+          </div>
         </div>
 
         <!-- Optional Job Graphic / Flyer Display -->
         <% if (job.image && job.image.startsWith('/uploads/')) { %>
-          <div class="glass-card" style="padding: 24px; border-radius: 18px; margin-bottom: 28px; border: 1.5px solid rgba(16, 185, 129, 0.4);">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-              <h3 style="margin: 0; color: var(--text-heading); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-image" style="color: #10b981;"></i>
+          <div class="job-detail-card job-flyer-card">
+            <div class="job-section-head-row">
+              <h3 class="job-section-heading">
+                <i class="fa-solid fa-image" style="color: #059669;"></i>
                 <span>Official Employer Recruitment Flyer</span>
               </h3>
-              <a href="<%= job.image %>" target="_blank" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; border-color: rgba(255,255,255,0.2);">
-                <i class="fa-solid fa-up-right-from-square"></i> Full Resolution
+              <a href="<%= job.image %>" target="_blank" class="btn btn-secondary job-flyer-open-btn">
+                <i class="fa-solid fa-up-right-from-square"></i> Full View
               </a>
             </div>
-            <div style="text-align: center; background: rgba(0, 0, 0, 0.4); border-radius: 12px; overflow: hidden; padding: 12px;">
-              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" style="max-width: 100%; max-height: 520px; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+            <div class="job-flyer-frame">
+              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" />
             </div>
           </div>
         <% } %>
 
         <!-- Key Specifications Grid (6 Cards) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px;">
-          
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-clock" style="color: #2563eb; font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">DUTY & SHIFTS</span>
+        <div class="job-specs-grid">
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-clock" style="color: #2563eb;"></i>
+              <span>DUTY &amp; SHIFTS</span>
             </div>
-            <div style="font-size: 1rem; color: var(--text-heading); font-weight: 600;">
-              <%= cleanText(job.working_hours) || '10 Hours Duty / 2 Days Off' %>
-            </div>
+            <div class="job-spec-val"><%= cleanText(job.working_hours) || '10 Hours Duty / 2 Days Off' %></div>
           </div>
 
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-user-check" style="color: #d97706; font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">AGE CRITERIA</span>
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-user-check" style="color: #d97706;"></i>
+              <span>AGE CRITERIA</span>
             </div>
-            <div style="font-size: 1rem; color: var(--text-heading); font-weight: 600;">
-              <%= cleanText(job.age_limit) || '18 – 49 Years' %>
-            </div>
+            <div class="job-spec-val"><%= cleanText(job.age_limit) || '18 – 49 Years' %></div>
           </div>
 
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-passport" style="color: #059669; font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">ELIGIBLE NATIONALITIES</span>
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-passport" style="color: #059669;"></i>
+              <span>ELIGIBLE NATIONALITIES</span>
             </div>
-            <div style="font-size: 0.95rem; color: var(--text-heading); font-weight: 600;">
-              <%= cleanText(job.eligibility_notes) || 'Indians, Bangladeshis, Nepalis' %>
-            </div>
+            <div class="job-spec-val"><%= cleanText(job.eligibility_notes) || 'Indians, Bangladeshis, Nepalis' %></div>
           </div>
 
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-house" style="color: #7c3aed; font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">ACCOMMODATION</span>
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-house" style="color: #7c3aed;"></i>
+              <span>ACCOMMODATION</span>
             </div>
-            <div style="font-size: 0.95rem; color: var(--text-heading); font-weight: 600;">
-              Room Allowance / Camp Provided
-            </div>
+            <div class="job-spec-val">Room Allowance / Camp Provided</div>
           </div>
 
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-heart-pulse" style="color: #dc2626; font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">MEDICAL & HEALTH</span>
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-heart-pulse" style="color: #dc2626;"></i>
+              <span>MEDICAL &amp; HEALTH</span>
             </div>
-            <div style="font-size: 0.95rem; color: var(--text-heading); font-weight: 600;">
-              GAMCA Medical / Employer Cover
-            </div>
+            <div class="job-spec-val">GAMCA Medical / Employer Cover</div>
           </div>
 
-          <div class="glass-card" style="padding: 18px; border-radius: 14px;">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <i class="fa-solid fa-file-contract" style="color: var(--gold-amber); font-size: 1.1rem;"></i>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">CONTRACT & PERMIT</span>
+          <div class="job-spec-tile">
+            <div class="job-spec-label">
+              <i class="fa-solid fa-file-contract" style="color: var(--gold-primary);"></i>
+              <span>CONTRACT &amp; PERMIT</span>
             </div>
-            <div style="font-size: 0.95rem; color: var(--text-heading); font-weight: 600;">
-              2-Year Renewable Work Permit
-            </div>
+            <div class="job-spec-val">2-Year Renewable Work Permit</div>
           </div>
-
         </div>
 
         <!-- Scope of Work & Description -->
-        <div class="glass-card" style="padding: 28px; border-radius: 18px; margin-bottom: 28px;">
-          <h3 style="font-size: 1.2rem; color: var(--text-heading); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+        <div class="job-detail-card">
+          <h3 class="job-section-heading" style="margin-bottom: 14px;">
             <i class="fa-solid fa-file-lines" style="color: var(--gold-amber);"></i>
-            <span>Role Scope & Responsibilities</span>
+            <span>Role Scope &amp; Responsibilities</span>
           </h3>
-          <div style="font-size: 0.95rem; color: var(--text-body); line-height: 1.7; white-space: pre-line;">
+          <div class="job-description-body">
             <%= cleanText(job.description) || 'Full scope of duties includes day-to-day operational support, adherence to workplace safety regulations, equipment operation, and team coordination under employer guidance.' %>
           </div>
         </div>
 
         <!-- Perks & Amenities -->
-        <% if (job.perks && job.perks.length > 0) { %>
-          <div class="glass-card" style="padding: 28px; border-radius: 18px; margin-bottom: 28px;">
-            <h3 style="font-size: 1.2rem; color: var(--text-heading); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-star" style="color: #fbbf24;"></i>
-              <span>Included Perks & Allowances</span>
+        <% if (job.perks && Array.isArray(job.perks) && job.perks.length > 0) { %>
+          <div class="job-detail-card">
+            <h3 class="job-section-heading" style="margin-bottom: 16px;">
+              <i class="fa-solid fa-star" style="color: #d97706;"></i>
+              <span>Included Perks &amp; Allowances</span>
             </h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <div class="job-perks-grid">
               <% job.perks.forEach(perk => { %>
-                <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 12px 14px; border-radius: 10px; display: flex; align-items: center; gap: 10px; color: var(--text-body); font-size: 0.9rem;">
-                  <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+                <div class="job-perk-item">
+                  <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
                   <span><%= cleanText(perk) %></span>
                 </div>
               <% }); %>
@@ -214,124 +216,116 @@
         <% } %>
 
         <!-- Mandatory Documentation Checklist (Strict Order) -->
-        <div class="glass-card" style="padding: 28px; border-radius: 18px; margin-bottom: 28px; border: 1px solid var(--border-gold);">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-            <h3 style="font-size: 1.2rem; color: var(--text-heading); margin: 0; display: flex; align-items: center; gap: 8px;">
+        <div class="job-detail-card job-dossier-card">
+          <div class="job-section-head-row" style="margin-bottom: 16px;">
+            <h3 class="job-section-heading">
               <i class="fa-solid fa-folder-open" style="color: var(--gold-amber);"></i>
-              <span>Mandatory Candidate Documents (In Strict Order)</span>
+              <span>Mandatory Candidate Documents</span>
             </h3>
-            <span style="font-size: 0.76rem; color: #059669; background: rgba(16, 185, 129, 0.15); padding: 4px 10px; border-radius: 12px; font-weight: 700;">
-              CONFIRMED DOSSIER
-            </span>
+            <span class="job-dossier-badge">CONFIRMED DOSSIER</span>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 12px 16px; border-radius: 10px;">
-              <span style="background: var(--gold-amber); color: #fff; font-weight: 800; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">1</span>
+          <div class="job-dossier-list">
+            <div class="job-dossier-step">
+              <span class="job-dossier-num">1</span>
               <div>
-                <strong style="color: var(--text-heading); font-size: 0.95rem;">Updated CV / Bio-Data</strong>
-                <span style="display: block; font-size: 0.8rem; color: var(--text-muted);">Detailing complete work history, past employers, and contact information.</span>
+                <strong>Updated CV / Bio-Data</strong>
+                <span>Detailing complete work history, past employers, and contact information.</span>
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 12px 16px; border-radius: 10px;">
-              <span style="background: var(--gold-amber); color: #fff; font-weight: 800; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">2</span>
+            <div class="job-dossier-step">
+              <span class="job-dossier-num">2</span>
               <div>
-                <strong style="color: var(--text-heading); font-size: 0.95rem;">Trade & Experience Certificates</strong>
-                <span style="display: block; font-size: 0.8rem; color: var(--text-muted);">Skill proof, technical trade test certification, or previous overseas service records.</span>
+                <strong>Trade &amp; Experience Certificates</strong>
+                <span>Skill proof, technical trade test certification, or previous overseas service records.</span>
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 12px 16px; border-radius: 10px;">
-              <span style="background: var(--gold-amber); color: #fff; font-weight: 800; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">3</span>
+            <div class="job-dossier-step">
+              <span class="job-dossier-num">3</span>
               <div>
-                <strong style="color: var(--text-heading); font-size: 0.95rem;">Original Passport Copy (Front & Back)</strong>
-                <span style="display: block; font-size: 0.8rem; color: var(--text-muted);">Clear color scan with minimum 1+ year validity from the date of submission.</span>
+                <strong>Original Passport Copy (Front &amp; Back)</strong>
+                <span>Clear color scan with minimum 1+ year validity from the date of submission.</span>
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 12px 16px; border-radius: 10px;">
-              <span style="background: var(--gold-amber); color: #fff; font-weight: 800; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">4</span>
+            <div class="job-dossier-step">
+              <span class="job-dossier-num">4</span>
               <div>
-                <strong style="color: var(--text-heading); font-size: 0.95rem;">White-Background Studio Photograph 📸</strong>
-                <span style="display: block; font-size: 0.8rem; color: var(--text-muted);">1 professional passport studio print with formal attire and clear white background.</span>
+                <strong>White-Background Studio Photograph</strong>
+                <span>1 professional passport studio print with formal attire and clear white background.</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Regulated Guarantee Box -->
-        <div class="glass-card" style="padding: 22px; border-radius: 16px; background: linear-gradient(135deg, rgba(30, 64, 175, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%); border: 1px solid rgba(56, 189, 248, 0.3);">
-          <div style="display: flex; gap: 14px; align-items: flex-start;">
-            <i class="fa-solid fa-shield-halved" style="color: #38bdf8; font-size: 1.8rem; margin-top: 2px;"></i>
-            <div>
-              <h4 style="color: #fff; margin: 0 0 6px 0; font-size: 1rem;">NG Global Regulated Recruitment Guarantee</h4>
-              <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.5; margin: 0;">
-                Official visa processing and GAMCA medical fees are paid directly to authorized government embassies. NG Global maintains transparent regulated service fees with zero unauthorized middleman charges.
-              </p>
-            </div>
+        <!-- Regulated Guarantee Box (StaySafeOnline-inspired Trust Callout) -->
+        <div class="job-trust-guarantee-card">
+          <div class="job-trust-guarantee-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h4>NG Global Verified &amp; Anti-Fraud Recruitment Guarantee</h4>
+            <p>
+              Official visa processing and GAMCA medical fees are paid directly to authorized government embassies. Never transfer cash to unverified middlemen. Verify any job offer directly on our official WhatsApp desks:
+              <strong><%= primaryHelpline %></strong> or <strong><%= secondaryHelpline %></strong>.
+            </p>
           </div>
         </div>
 
       </div>
 
-      <!-- Right Column: Sidebar Application & Action Card -->
-      <div style="position: sticky; top: 100px;">
+      <!-- Right Column: Application & Action Card (Sticky on Desktop, Full-Width Stacked on Mobile) -->
+      <aside class="job-detail-sidebar" id="job-apply-card">
+        <div class="job-apply-card">
 
-        <div class="glass-card" style="padding: 28px; border-radius: 20px; border: 1.5px solid var(--border-gold); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);">
-          
-          <div style="text-align: center; margin-bottom: 22px;">
-            <span style="font-size: 0.78rem; color: var(--gold-amber); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; display: block; margin-bottom: 6px;">
-              APPLY FOR THIS QUOTA
-            </span>
-            <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-heading);">
-              <%= cleanText(job.salary_inr).split('/')[0].trim() %>
-            </div>
+          <div class="job-apply-card-header">
+            <span class="job-apply-eyebrow">APPLY FOR THIS QUOTA</span>
+            <div class="job-apply-salary"><%= cleanText(job.salary_inr).split('/')[0].trim() %></div>
             <% if (job.salary_foreign) { %>
-              <div style="font-size: 1rem; color: #059669; font-weight: 700; margin-top: 2px;">
-                <%= cleanText(job.salary_foreign) %>
-              </div>
+              <div class="job-apply-salary-foreign"><%= cleanText(job.salary_foreign) %></div>
             <% } %>
           </div>
 
-          <!-- WhatsApp Apply Action -->
-          <% 
-            const waNumber = settings.whatsappNumber ? settings.whatsappNumber.replace(/[^0-9]/g, '') : '918080025670';
-            const waMessage = `Hello NG Global Manpower Team,%0A%0AI am applying for the following verified overseas opening:%0A*Position:* ${encodeURIComponent(cleanText(job.title))}%0A*Quota Code:* ${job.job_code}%0A*Country:* ${encodeURIComponent(cleanText(job.country))}%0A*Salary:* ${encodeURIComponent(cleanText(job.salary_foreign || job.salary_inr))}%0A%0AMy Passport and documents are ready for immediate deployment. Please share interview instructions.`;
-            const waLink = `https://wa.me/${waNumber}?text=${waMessage}`;
-          %>
-
-          <a href="<%= waLink %>" target="_blank" class="btn btn-gold" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem; margin-bottom: 14px; border-radius: 12px;">
-            <i class="fa-brands fa-whatsapp" style="font-size: 1.25rem;"></i>
-            <span>Apply on WhatsApp</span>
-          </a>
+          <!-- Dual Official WhatsApp Desks -->
+          <div class="job-wa-desks-stack">
+            <a href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp job-wa-primary-btn">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Apply on WhatsApp (Desk 1)</span>
+            </a>
+            <a href="<%= waLinkSecondary %>" target="_blank" class="btn btn-secondary job-wa-secondary-btn">
+              <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+              <span>WhatsApp Desk 2: <%= secondaryHelpline %></span>
+            </a>
+          </div>
 
           <!-- Quick Portal Apply Form (Candidate Inquiry Leads) -->
-          <div style="border-top: 1px solid var(--border-light); padding-top: 20px; margin-top: 20px;">
-            <div style="text-align: center; margin-bottom: 14px;">
-              <span style="font-size: 0.95rem; color: var(--text-heading); font-weight: 700; display: block;">
-                Direct Candidate Inquiry
-              </span>
-              <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px;">
-                Mandatory candidate details for verified recruiter contact
-              </span>
+          <div class="job-apply-form-divider">
+            <div class="job-apply-form-intro">
+              <strong>Direct Candidate Inquiry</strong>
+              <span>Submit your passport &amp; phone details for verified HR callback within 15–30 mins</span>
             </div>
 
             <!-- Success Box -->
-            <div id="quick-apply-success-box" style="display: none; background: rgba(16, 185, 129, 0.15); border: 1.5px solid #10b981; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 16px;">
-              <i class="fa-solid fa-circle-check" style="font-size: 2.2rem; color: #34d399; margin-bottom: 8px; display: block;"></i>
-              <h4 style="color: var(--text-heading); margin: 0 0 6px 0; font-size: 1.05rem;">Inquiry Registered!</h4>
-              <p style="color: var(--text-body); font-size: 0.82rem; margin: 0 0 12px 0;">
-                Application Reference: <strong id="success-app-ref" style="color: var(--gold-amber); font-family: var(--font-mono);">#NG-LEAD</strong>. Our overseas team will review your dossier.
+            <div id="quick-apply-success-box" class="job-apply-success-box" style="display: none;">
+              <i class="fa-solid fa-circle-check"></i>
+              <h4>Inquiry Registered!</h4>
+              <p>
+                Application Reference: <strong id="success-app-ref">#NG-LEAD</strong>. Our overseas team will review your profile shortly.
               </p>
-              <a id="success-wa-btn" href="<%= waLink %>" target="_blank" class="btn btn-gold" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.88rem;">
+              <a id="success-wa-btn" href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.92rem; margin-bottom: 8px;">
                 <i class="fa-brands fa-whatsapp"></i>
-                <span>Continue on WhatsApp Now</span>
+                <span>Continue on WhatsApp (Desk 1)</span>
+              </a>
+              <a href="<%= waLinkSecondary %>" target="_blank" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.86rem;">
+                <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+                <span>Or Message Desk 2 (<%= secondaryHelpline %>)</span>
               </a>
             </div>
 
             <!-- Error Box -->
-            <div id="quick-apply-error-box" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; color: #dc2626; font-size: 0.82rem; font-weight: 600;"></div>
+            <div id="quick-apply-error-box" class="job-apply-error-box" style="display: none;"></div>
 
             <form id="job-quick-apply-form" novalidate>
               <input type="hidden" name="job_code" value="<%= job.job_code %>" />
@@ -339,32 +333,32 @@
               <input type="hidden" name="destination" value="<%= cleanText(job.country) %>" />
               <input type="hidden" name="source" value="job_detail_page" />
 
-              <div class="form-group" style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 0.78rem; color: var(--text-body); margin-bottom: 4px; font-weight: 600;">
+              <div class="form-group">
+                <label class="form-label" for="quickApplyFullName">
                   Full Name (as in Passport) <span style="color: var(--gold-amber);">*</span>
                 </label>
-                <input type="text" name="full_name" class="form-control" placeholder="e.g. Ramesh Chandra Verma" required style="font-size: 0.88rem; padding: 10px 12px;" />
+                <input type="text" id="quickApplyFullName" name="full_name" class="form-control" placeholder="e.g. Ramesh Chandra Verma" autocomplete="name" required />
               </div>
 
-              <div class="form-group" style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 0.78rem; color: var(--text-body); margin-bottom: 4px; font-weight: 600;">
+              <div class="form-group">
+                <label class="form-label" for="quickApplyPhone">
                   Mobile / WhatsApp Number <span style="color: var(--gold-amber);">*</span>
                 </label>
-                <input type="tel" name="phone" class="form-control" placeholder="e.g. +91 98765 43210" required style="font-size: 0.88rem; padding: 10px 12px;" />
+                <input type="tel" id="quickApplyPhone" name="phone" class="form-control" placeholder="e.g. +91 98765 43210" inputmode="tel" autocomplete="tel" required />
               </div>
 
-              <div class="form-group" style="margin-bottom: 12px;">
-                <label style="display: block; font-size: 0.78rem; color: var(--text-body); margin-bottom: 4px; font-weight: 600;">
-                  Current City & State <span style="color: var(--gold-amber);">*</span>
+              <div class="form-group">
+                <label class="form-label" for="quickApplyCity">
+                  Current City &amp; State <span style="color: var(--gold-amber);">*</span>
                 </label>
-                <input type="text" name="city" class="form-control" placeholder="e.g. Gorakhpur, UP" required style="font-size: 0.88rem; padding: 10px 12px;" />
+                <input type="text" id="quickApplyCity" name="city" class="form-control" placeholder="e.g. Gorakhpur, UP" autocomplete="address-level2" required />
               </div>
 
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 0.78rem; color: var(--text-body); margin-bottom: 4px; font-weight: 600;">
+              <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label" for="quickApplyExp">
                   Total Experience Level <span style="color: var(--gold-amber);">*</span>
                 </label>
-                <select name="experience" class="form-control" style="font-size: 0.88rem; padding: 10px 12px;">
+                <select id="quickApplyExp" name="experience" class="form-control">
                   <option value="Fresher / Initial Trade">Fresher / Initial Trade</option>
                   <option value="1 to 2 Years">1 to 2 Years</option>
                   <option value="3 to 5 Years" selected>3 to 5 Years Experience</option>
@@ -372,7 +366,7 @@
                 </select>
               </div>
 
-              <button type="submit" id="quick-apply-submit-btn" class="btn btn-gold" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.92rem;">
+              <button type="submit" id="quick-apply-submit-btn" class="btn btn-gold job-apply-submit-btn">
                 <i class="fa-solid fa-paper-plane"></i>
                 <span>Submit Candidate Inquiry</span>
               </button>
@@ -380,46 +374,39 @@
           </div>
 
           <!-- Share Links -->
-          <div style="margin-top: 20px; border-top: 1px solid var(--border-light); padding-top: 16px; text-align: center;">
-            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 8px;">Share This Opportunity:</span>
-            <div style="display: flex; gap: 8px; justify-content: center;">
-              <a href="https://api.whatsapp.com/send?text=<%= encodeURIComponent('Check out this verified opening: ' + cleanText(job.title) + ' in ' + cleanText(job.country) + ' (Salary: ' + cleanText(job.salary_foreign || job.salary_inr) + ')\nApply here: https://ngglobalmp.in/jobs/' + (job.job_code || job.id)) %>" target="_blank" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: #25D366; color: #25D366;">
+          <div class="job-share-box">
+            <span>Share This Opportunity:</span>
+            <div class="job-share-actions">
+              <a href="https://api.whatsapp.com/send?text=<%= encodeURIComponent('Check out this verified opening: ' + cleanText(job.title) + ' in ' + cleanText(job.country) + ' (Salary: ' + cleanText(job.salary_foreign || job.salary_inr) + ')\nApply here: https://ngglobalmp.in/jobs/' + (job.job_code || job.id)) %>" target="_blank" class="btn btn-secondary job-share-wa">
                 <i class="fa-brands fa-whatsapp"></i> WhatsApp
               </a>
-              <button type="button" onclick="navigator.clipboard.writeText(window.location.href); alert('Job link copied to clipboard!');" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+              <button type="button" id="copyJobLinkBtn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{ const b = document.getElementById('copyJobLinkBtn'); if(b){ b.innerHTML='<i class=\'fa-solid fa-check\'></i> Copied!'; setTimeout(()=>{ b.innerHTML='<i class=\'fa-solid fa-copy\'></i> Copy Link'; }, 2000); } });" class="btn btn-secondary job-share-copy">
                 <i class="fa-solid fa-copy"></i> Copy Link
               </button>
             </div>
           </div>
 
         </div>
-
-      </div>
+      </aside>
 
     </div>
 
     <!-- Related Jobs Section -->
     <% if (relatedJobs && relatedJobs.length > 0) { %>
-      <div style="margin-top: 60px;">
-        <h2 style="font-size: 1.6rem; color: var(--text-heading); margin-bottom: 24px;">Similar Overseas Opportunities</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div class="job-related-section">
+        <h2>Similar Overseas Opportunities</h2>
+        <div class="job-related-grid">
           <% relatedJobs.forEach(rel => { %>
-            <div class="glass-card card-3d-interactive" style="padding: 20px; border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="job-detail-card job-related-card">
               <div>
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                  <span style="font-size: 0.8rem; color: #2563eb; background: rgba(37, 99, 235, 0.12); padding: 3px 10px; border-radius: 12px; font-weight: 600;">
-                    <%= rel.flag %> <%= cleanText(rel.country) %>
-                  </span>
-                  <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold-amber); font-weight: 600;">
-                    <%= rel.job_code %>
-                  </span>
+                <div class="job-related-top">
+                  <span class="job-pill-country"><%= rel.flag %> <%= cleanText(rel.country) %></span>
+                  <span class="job-related-code"><%= rel.job_code %></span>
                 </div>
-                <h4 style="font-size: 1.1rem; color: var(--text-heading); margin: 0 0 8px 0;"><%= cleanText(rel.title) %></h4>
-                <div style="font-size: 0.95rem; font-weight: 700; color: #059669; margin-bottom: 14px;">
-                  <%= cleanText(rel.salary_foreign || rel.salary_inr) %>
-                </div>
+                <h4><%= cleanText(rel.title) %></h4>
+                <div class="job-related-salary"><%= cleanText(rel.salary_foreign || rel.salary_inr) %></div>
               </div>
-              <a href="/jobs/<%= rel.job_code || rel.id %>" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.88rem;">
+              <a href="/jobs/<%= rel.job_code || rel.id %>" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 11px; font-size: 0.9rem;">
                 View Full Details &rarr;
               </a>
             </div>
@@ -435,20 +422,19 @@
   (function() {
     const form = document.getElementById('job-quick-apply-form');
     if (!form) return;
-    
+
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
       const errBox = document.getElementById('quick-apply-error-box');
       const succBox = document.getElementById('quick-apply-success-box');
       const submitBtn = document.getElementById('quick-apply-submit-btn');
-      
+
       errBox.style.display = 'none';
       errBox.textContent = '';
-      
+
       const formData = new FormData(form);
       const data = Object.fromEntries(formData.entries());
-      
-      // Client-side quick check
+
       if (!data.full_name || data.full_name.trim().length < 2) {
         errBox.textContent = 'Please enter candidate full name as in Passport.';
         errBox.style.display = 'block';
@@ -466,10 +452,9 @@
         return;
       }
 
-      // Submit
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Submitting Inquiry...</span>';
-      
+
       try {
         const res = await fetch('/api/v1/leads', {
           method: 'POST',
@@ -477,7 +462,7 @@
           body: JSON.stringify(data)
         });
         const json = await res.json();
-        
+
         if (res.ok && json.success) {
           form.style.display = 'none';
           document.getElementById('success-app-ref').textContent = '#' + (json.applicationRef || 'NG-LEAD');

@@ -69,6 +69,12 @@ function initializeDatabase() {
     db.settings.set('support_email', env.supportEmail);
     db.settings.set('anti_fraud_notice', 'Official visa & medical fees are paid directly to embassies. NG Global maintains transparent regulated service fees, with select 100% employer-funded positions.');
   }
+  if (!db.settings.get('whatsapp_number_secondary')) {
+    db.settings.set('whatsapp_number_secondary', env.whatsappNumberSecondary);
+  }
+  if (!db.settings.get('helpline_phone_secondary')) {
+    db.settings.set('helpline_phone_secondary', env.helplinePhoneSecondary);
+  }
 }
 
 module.exports = { initializeDatabase };

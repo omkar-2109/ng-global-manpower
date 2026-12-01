@@ -15,10 +15,14 @@
           <p style="line-height: 1.7; margin-bottom: 24px;">
             Premier international overseas recruitment consultancy. Bridging worldwide blue-collar trade specialists with verified infrastructure, industrial, and engineering employers across the Gulf, Europe, USA, and New Zealand.
           </p>
-          <div style="display: flex; gap: 12px;">
-            <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" class="btn btn-whatsapp" style="padding: 10px 20px; font-size: 0.85rem;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" class="btn btn-whatsapp" style="padding: 10px 18px; font-size: 0.85rem;">
               <i class="fa-brands fa-whatsapp"></i>
-              <span>WhatsApp Helpline</span>
+              <span>WhatsApp Desk 1</span>
+            </a>
+            <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" class="btn btn-secondary" style="padding: 10px 18px; font-size: 0.85rem; background: rgba(37, 211, 102, 0.12) !important; border-color: rgba(37, 211, 102, 0.45) !important; color: #4ade80 !important;">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>WhatsApp Desk 2</span>
             </a>
           </div>
         </div>
@@ -50,8 +54,10 @@
         <div class="footer-col">
           <h4>Contact &amp; Verification</h4>
           <ul class="footer-links">
-            <li><a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone.replace(/[^0-9+]/g, '') : '+918080025670' %>"><i class="fa-solid fa-phone" style="color: var(--gold-primary); margin-right: 8px;"></i> <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
-            <li><a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" style="color: #25D366;"><i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i>WhatsApp: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
+            <li><a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone.replace(/[^0-9+]/g, '') : '+918080025670' %>"><i class="fa-solid fa-phone" style="color: var(--gold-primary); margin-right: 8px;"></i> Desk 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
+            <li><a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary.replace(/[^0-9+]/g, '') : '+918928939343' %>"><i class="fa-solid fa-phone" style="color: var(--gold-primary); margin-right: 8px;"></i> Desk 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></a></li>
+            <li><a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" style="color: #4ade80 !important;"><i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i>WhatsApp 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
+            <li><a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" style="color: #4ade80 !important;"><i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i>WhatsApp 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></a></li>
             <li><a href="mailto:<%= typeof settings !== 'undefined' && settings.supportEmail ? settings.supportEmail : 'hr@ngglobalmp.in' %>"><i class="fa-solid fa-envelope" style="color: var(--sapphire-glow); margin-right: 8px;"></i><span style="font-size:0.78rem;color:var(--text-muted);">Human Resources</span><br><%= typeof settings !== 'undefined' && settings.supportEmail ? settings.supportEmail : 'hr@ngglobalmp.in' %></a></li>
             <li><span style="color: var(--text-muted);"><i class="fa-solid fa-location-dot" style="color: var(--emerald-accent); margin-right: 8px;"></i> Mumbai &bull; Delhi &bull; Dubai &bull; Warsaw</span></li>
             <li style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);"><a href="<%= typeof adminLoginUrl !== 'undefined' ? adminLoginUrl : '/admin/login' %>" style="color: var(--gold-primary); font-weight: 600;"><i class="fa-solid fa-shield-halved" style="margin-right: 8px;"></i> HR &amp; Admin Login</a></li>
@@ -94,16 +100,45 @@
     </div>
   </footer>
 
-  <!-- Universal Floating WhatsApp Contact Button (Mobile & Desktop) -->
-  <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global%20HR,%20I%20am%20looking%20for%20verified%20overseas%20employment%20openings.%20Please%20guide%20me." 
-     target="_blank" 
-     class="floating-whatsapp-btn" 
-     aria-label="Direct WhatsApp HR Helpline" 
+  <!-- Dual WhatsApp Desk Selector Popover (Desktop & Mobile) -->
+  <div id="waDeskSheet" class="wa-desk-sheet" role="dialog" aria-label="Choose Official WhatsApp HR Desk" aria-hidden="true">
+    <div class="wa-desk-sheet-header">
+      <div>
+        <strong>Official NG Global WhatsApp Desks</strong>
+        <span>Verified numbers only &bull; Instant recruiter support</span>
+      </div>
+      <button type="button" class="wa-desk-sheet-close" onclick="toggleWhatsappDeskSheet(false)" aria-label="Close WhatsApp desk selector">&times;</button>
+    </div>
+    <div class="wa-desk-sheet-list">
+      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global%20HR,%20I%20am%20looking%20for%20verified%20overseas%20employment%20openings.%20Please%20guide%20me." target="_blank" class="wa-desk-option">
+        <span class="wa-desk-icon"><i class="fa-brands fa-whatsapp"></i></span>
+        <span class="wa-desk-info">
+          <strong>HR Desk 1 (Primary)</strong>
+          <span><%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square wa-desk-arrow"></i>
+      </a>
+      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>?text=Hello%20NG%20Global%20HR,%20I%20am%20looking%20for%20verified%20overseas%20employment%20openings.%20Please%20guide%20me." target="_blank" class="wa-desk-option">
+        <span class="wa-desk-icon alt"><i class="fa-brands fa-whatsapp"></i></span>
+        <span class="wa-desk-info">
+          <strong>HR Desk 2 (Support)</strong>
+          <span><%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square wa-desk-arrow"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Universal Floating WhatsApp Contact Button (Desktop) -->
+  <button type="button"
+     onclick="toggleWhatsappDeskSheet()"
+     class="floating-whatsapp-btn"
+     aria-label="Direct WhatsApp HR Helpline"
      id="floatingWhatsappBtn">
     <div class="floating-wa-pulse"></div>
     <i class="fa-brands fa-whatsapp"></i>
     <span class="floating-wa-label">WhatsApp HR</span>
-  </a>
+  </button>
 
   <!-- Mobile Sticky Conversion Bar (Visible only on viewports <= 768px) -->
   <aside class="mobile-sticky-action-bar" id="mobileStickyActionBar" aria-label="Quick Mobile Actions">
@@ -111,14 +146,14 @@
       <i class="fa-solid fa-phone"></i>
       <span>Call HR</span>
     </a>
-    <a href="/#lead-funnel" class="mobile-bar-btn apply-btn" onclick="if(window.location.pathname === '/') { event.preventDefault(); document.getElementById('lead-funnel')?.scrollIntoView({behavior:'smooth'}); }">
+    <a href="/#lead-funnel" class="mobile-bar-btn apply-btn" onclick="handleMobileApplyAction(event)">
       <i class="fa-solid fa-bolt"></i>
       <span>Apply Now</span>
     </a>
-    <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global,%20I%20am%20interested%20in%20overseas%20jobs.%20Please%20share%20verified%20openings." target="_blank" class="mobile-bar-btn whatsapp-btn">
+    <button type="button" onclick="toggleWhatsappDeskSheet()" class="mobile-bar-btn whatsapp-btn" id="mobileWhatsappBarBtn">
       <i class="fa-brands fa-whatsapp"></i>
       <span>WhatsApp</span>
-    </a>
+    </button>
   </aside>
 
   <!-- Reassurance & Lead Confirmation Modal (High Trust & Conversion) -->

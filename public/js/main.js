@@ -16,6 +16,31 @@
     }
   };
 
+  // Toggle Dual WhatsApp Desk Sheet
+  window.toggleWhatsappDeskSheet = function(forceState) {
+    const sheet = document.getElementById('waDeskSheet');
+    if (!sheet) return;
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : !sheet.classList.contains('active');
+    sheet.classList.toggle('active', shouldOpen);
+    sheet.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+  };
+
+  // Smart Mobile Sticky Bar Apply Handler (focuses job-detail form if present, else home funnel)
+  window.handleMobileApplyAction = function(e) {
+    const jobApplyCard = document.getElementById('job-apply-card');
+    if (jobApplyCard) {
+      if (e) e.preventDefault();
+      jobApplyCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => document.getElementById('quickApplyFullName')?.focus(), 450);
+      return;
+    }
+    const leadFunnel = document.getElementById('lead-funnel');
+    if (leadFunnel) {
+      if (e) e.preventDefault();
+      leadFunnel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   // Timeline Processing Track Switcher
   window.switchTimelineTrack = function(track) {
     const tabBtns = document.querySelectorAll('.timeline-tab-btn');
@@ -272,6 +297,14 @@
         e.preventDefault();
         handleHeroSearch(e);
         return;
+      }
+
+      // Close WhatsApp desk sheet if clicking outside
+      const waSheet = document.getElementById('waDeskSheet');
+      if (waSheet && waSheet.classList.contains('active')) {
+        if (!e.target.closest('#waDeskSheet') && !e.target.closest('#floatingWhatsappBtn') && !e.target.closest('#mobileWhatsappBarBtn')) {
+          toggleWhatsappDeskSheet(false);
+        }
       }
 
       // Timeline Switcher

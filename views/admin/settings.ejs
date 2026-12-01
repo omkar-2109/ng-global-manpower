@@ -22,19 +22,32 @@
       <form action="/admin/settings" method="POST">
         
         <div class="form-group">
-          <label class="form-label" for="whatsapp_number">Central WhatsApp Helpline Number (Digits only, including country code)</label>
-          <input type="text" id="whatsapp_number" name="whatsapp_number" class="form-control" placeholder="919876543210" value="<%= settings.whatsapp_number || '' %>" required />
+          <label class="form-label" for="whatsapp_number">Primary WhatsApp Helpline Number (Digits only, including country code)</label>
+          <input type="text" id="whatsapp_number" name="whatsapp_number" class="form-control" placeholder="918080025670" value="<%= settings.whatsapp_number || '' %>" required />
           <small style="color: var(--admin-text-muted); font-size: 0.8rem;">
-            This number receives all candidate eligibility applications and quick-apply inquiries.
+            Primary desk receiving candidate eligibility applications and quick-apply inquiries.
           </small>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="helpline_phone">Public Candidate Helpline (Formatted for display)</label>
-          <input type="text" id="helpline_phone" name="helpline_phone" class="form-control" placeholder="+91 98765 43210" value="<%= settings.helpline_phone || '' %>" required />
+          <label class="form-label" for="whatsapp_number_secondary">Secondary WhatsApp Desk Number (Digits only, including country code)</label>
+          <input type="text" id="whatsapp_number_secondary" name="whatsapp_number_secondary" class="form-control" placeholder="918928939343" value="<%= settings.whatsapp_number_secondary || '' %>" />
+          <small style="color: var(--admin-text-muted); font-size: 0.8rem;">
+            Alternate WhatsApp desk shown on job applications, verified contact badges, and footer.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="helpline_phone">Primary Candidate Helpline (Formatted for display)</label>
+          <input type="text" id="helpline_phone" name="helpline_phone" class="form-control" placeholder="+91 80800 25670" value="<%= settings.helpline_phone || '' %>" required />
           <small style="color: var(--admin-text-muted); font-size: 0.8rem;">
             Displayed in the top announcement bar, header, and contact sections.
           </small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="helpline_phone_secondary">Secondary Candidate Helpline (Formatted for display)</label>
+          <input type="text" id="helpline_phone_secondary" name="helpline_phone_secondary" class="form-control" placeholder="+91 89289 39343" value="<%= settings.helpline_phone_secondary || '' %>" />
         </div>
 
         <div class="form-group">
