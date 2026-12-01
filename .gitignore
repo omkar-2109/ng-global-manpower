@@ -22,7 +22,6 @@ npm-debug.log*
 # Uploads / Temp
 public/uploads/temp/
 public/uploads/candidates/
-public/uploads/job-banners/
 temp/
 .DS_Store
 Thumbs.db
