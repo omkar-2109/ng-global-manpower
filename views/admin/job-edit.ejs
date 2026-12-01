@@ -57,14 +57,14 @@
         <!-- Sample Buttons -->
         <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <span style="font-size: 0.76rem; color: var(--admin-text-muted);">Quick Template Samples:</span>
-          <button type="button" onclick="insertFastSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem; border-color: #10b981; color: #6ee7b7;">
-            🇸🇬 Singapore Supermarket Assistant
+          <button type="button" onclick="insertFastSample('germany_event')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem; border-color: #10b981; color: #6ee7b7;">
+            🇩🇪 Germany Event Staff
           </button>
-          <button type="button" onclick="insertFastSample('hospital')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
-            🇸🇬 Singapore Hospital Staff
+          <button type="button" onclick="insertFastSample('netherlands_packing')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem; border-color: #3b82f6; color: #93c5fd;">
+            🇳🇱 Netherlands Packing Operator
           </button>
-          <button type="button" onclick="insertFastSample('restaurant')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
-            🇸🇬 Singapore Restaurant Staff
+          <button type="button" onclick="insertFastSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+            🇸🇬 Singapore Supermarket
           </button>
         </div>
 
@@ -102,7 +102,7 @@
               <span>⚡ AI Generate & Automatically Publish Job</span>
             </button>
 
-            <button type="button" onclick="populateManualFormFromFastTrack()" class="btn-admin btn-admin-secondary" style="border-color: #3b82f6; color: #60a5fa; padding: 12px 18px;">
+            <button type="button" id="fast-autofill-btn" onclick="populateManualFormFromFastTrack()" class="btn-admin btn-admin-secondary" style="border-color: #3b82f6; color: #60a5fa; padding: 12px 18px;">
               <i class="fa-solid fa-pen-to-square"></i>
               <span>✨ Auto-Fill Form Below (Review First)</span>
             </button>
@@ -365,6 +365,8 @@
   let lastAiResult = null;
 
   const SAMPLE_POSTS = {
+    germany_event: `🇩🇪 NEW JOB OPENING IN GERMANY!\n📢 EVENT STAFF REQUIREMENT\n📍 Country: Germany\n💶 SALARY:\n1,200 – 1,500\nCurrency and payment period to be confirmed.\n👥 ELIGIBILITY\nLadies and gentlemen – both eligible.\nPrevious event experience is compulsory.\n🏠 ACCOMMODATION & FACILITIES\n✅ Accommodation provided\n✅ Food provided\n✅ Working hours as per company requirements`,
+    netherlands_packing: `🇳🇱 JOB OPPORTUNITY IN THE NETHERLANDS!\n📦 HOUSEHOLD PRODUCTS PACKING OPERATOR\n📍 Location: Amersfoort, Netherlands\n💶 MONTHLY SALARY:\n€2,600–€3,000 per month.\n🇮🇳 APPROXIMATE INDIAN RUPEE EQUIVALENT:\n₹2.64 lakh – ₹3.05 lakh per month.\nWORKING CONDITIONS\nStandard 8-hour shifts.\nMonday to Friday.\nACCOMMODATION\n🏠 €350 per month\n🎁 FIRST MONTH FREE!\nCANDIDATE REQUIREMENTS\nAge: 18–60 years.`,
     supermarket: `SINGAPORE 🇸🇬 WORK PERMIT\n\nVisa for INDIANs, BANGLADESHIs, NEPALIs to SINGAPORE 🇸🇬 \n\nSUPERMARKET ASSISTANT\n\nBASIC $1600\nROOM $400 \n10 HRS\n2 DAYS OFF \n\n# AGE 18-49\n# PASSPORT and 1 PHOTO 📸 \n\nAPPLY NOW URGENTLY REQUIRED`,
     hospital: `SINGAPORE 🇸🇬 PERMIT 🥳 \n\nSTAFF REQUIRED FOR HOSPITAL 🏥 JOB\n\nE-PASS🔥  Male/Female (anycan) \n\nPrimary work :- looking out for patients, giving them the medicine on time, changing Bedsheets & Pillow Covers\n\nSalary - $2200\n(Salary hike depending on the performance 🔥)\n\n#Should have basic knowledge of Nursing\n\nDM me your Resume along with your documents`,
     restaurant: `Singapore Work Permit Required🔥 \n\nVacancies Available in Restaurant✨ \n- Waiter: $1700\n- Chef: $1900\n- Kitchen Worker: $1800\n\nWorking Hours: Monday to Friday, 9:30 AM - 7:30 PM\n\nMonthly: 2 days off with complimentary meals. Apply today to take advantage of this opportunity.🔥`
@@ -457,6 +459,13 @@
       return;
     }
 
+    const btn = document.getElementById('fast-autofill-btn');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Extracting Job Fields...</span>';
+    }
+
     try {
       const response = await fetch('/admin/jobs/smart-parse', {
         method: 'POST',
@@ -475,6 +484,11 @@
       document.getElementById('job-form').scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
       alert('Parsing Error: ' + err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
     }
   }
 
@@ -512,17 +526,17 @@
   function applyParsedDataToForm(data) {
     if (!data) return;
 
-    if (data.title) document.getElementById('title').value = data.title;
-    if (data.job_code) document.getElementById('job_code').value = data.job_code;
-    if (data.country) document.getElementById('country').value = data.country;
-    if (data.flag) document.getElementById('flag').value = data.flag;
-    if (data.salary_inr) document.getElementById('salary_inr').value = data.salary_inr;
-    if (data.salary_foreign) document.getElementById('salary_foreign').value = data.salary_foreign;
-    if (data.badge_text) document.getElementById('badge_text').value = data.badge_text;
-    if (data.age_limit) document.getElementById('age_limit').value = data.age_limit;
-    if (data.working_hours) document.getElementById('working_hours').value = data.working_hours;
-    if (data.eligibility_notes) document.getElementById('eligibility_notes').value = data.eligibility_notes;
-    if (data.description) document.getElementById('description').value = data.description;
+    if (data.title !== undefined) document.getElementById('title').value = data.title || '';
+    if (data.job_code !== undefined) document.getElementById('job_code').value = data.job_code || '';
+    if (data.country !== undefined) document.getElementById('country').value = data.country || '';
+    if (data.flag !== undefined) document.getElementById('flag').value = data.flag || '🌐';
+    if (data.salary_inr !== undefined) document.getElementById('salary_inr').value = data.salary_inr || '';
+    if (data.salary_foreign !== undefined) document.getElementById('salary_foreign').value = data.salary_foreign || '';
+    if (data.badge_text !== undefined) document.getElementById('badge_text').value = data.badge_text || '';
+    if (data.age_limit !== undefined) document.getElementById('age_limit').value = data.age_limit || '';
+    if (data.working_hours !== undefined) document.getElementById('working_hours').value = data.working_hours || '';
+    if (data.eligibility_notes !== undefined) document.getElementById('eligibility_notes').value = data.eligibility_notes || '';
+    if (data.description !== undefined) document.getElementById('description').value = data.description || '';
 
     if (data.employer_funded !== undefined) {
       document.getElementById('employer_funded').checked = !!data.employer_funded;

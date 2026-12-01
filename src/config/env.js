@@ -25,8 +25,8 @@ module.exports = {
     name: process.env.DEFAULT_ADMIN_NAME || 'NG Global HR Director'
   },
   openrouter: {
-    apiKey: process.env.OPENROUTER_API_KEY || '',
-    model: process.env.OPENROUTER_MODEL || 'qwen/qwen3.8-27b:free'
+    apiKey: cleanEnv(process.env.OPENROUTER_API_KEY),
+    model: cleanEnv(process.env.OPENROUTER_MODEL || 'qwen/qwen3-32b:free')
   },
   supabase: {
     url: cleanEnv(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL),

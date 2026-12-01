@@ -510,15 +510,15 @@ const adminController = {
     }
   },
 
-  // Smart Job Post Parser (Deterministic rule parser + AI fallback)
-  smartParseJob(req, res, next) {
+  // Smart Job Post Parser (Qwen AI + Deterministic Format Guardrail)
+  async smartParseJob(req, res, next) {
     try {
       const { rawText } = req.body;
       if (!rawText || !rawText.trim()) {
         return res.status(400).json({ success: false, message: 'Please provide job description text.' });
       }
 
-      const parsedData = aiJobService.parseSocialJobPost(rawText);
+      const parsedData = await aiJobService.generateJobPost({ details: rawText });
       res.json({ success: true, data: parsedData });
     } catch (err) {
       res.status(500).json({ success: false, message: err.message });
