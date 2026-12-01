@@ -30,7 +30,9 @@ app.set('trust proxy', 1);
 
 // 1. Initialize & Seed Database (Strict HR Admin & Sample Agent)
 initializeDatabase();
-db.syncWithSupabase().catch(err => console.warn('[Supabase] Initial sync note:', err.message));
+db.syncWithSupabase()
+  .then(() => jobService.invalidateCache())
+  .catch(err => console.warn('[Supabase] Initial sync note:', err.message));
 
 // 2. View Engine Configuration (EJS)
 app.set('view engine', 'ejs');

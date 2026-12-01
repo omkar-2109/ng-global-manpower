@@ -1,5 +1,9 @@
 require('dotenv').config();
 
+function cleanEnv(val) {
+  return String(val || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+}
+
 module.exports = {
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -23,8 +27,13 @@ module.exports = {
     model: process.env.OPENROUTER_MODEL || 'qwen/qwen3.8-27b:free'
   },
   supabase: {
-    url: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-    key: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || ''
+    url: cleanEnv(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL),
+    key: cleanEnv(
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    )
   }
 };
 
