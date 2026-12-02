@@ -1,0 +1,272 @@
+<%
+  const fd = (typeof formData !== 'undefined' && formData) ? formData : {};
+  const initJob = (typeof preselectedJob !== 'undefined' && preselectedJob) ? preselectedJob : null;
+  const selJobCode = fd.job_code || (initJob ? initJob.job_code : '');
+  const selTrade = fd.trade || (initJob ? initJob.title : '');
+  const selDest = fd.destination || (initJob ? initJob.country : 'Germany');
+  const allowCustomDest = selDest && !(standardCountries || []).some(c => c.toLowerCase() === selDest.toLowerCase());
+%>
+
+<form action="<%= formAction %>" method="POST" enctype="multipart/form-data" id="candidateIntakeForm">
+
+  <!-- Section 1: Job Post & Destination Country Allocation -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+    <h3 style="color: var(--admin-gold); font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-briefcase"></i> 1. Target Job Post &amp; Country Allocation
+    </h3>
+    <span style="font-size: 0.78rem; color: var(--admin-text-muted);">Assign candidate to an active job opening or custom country demand</span>
+  </div>
+
+  <div class="crm-grid-2">
+    <div class="form-group">
+      <label class="form-label" for="intake_job_code">Select Active Job Post / Quota</label>
+      <select id="intake_job_code" name="job_code" class="form-control" style="background: #081636;" onchange="syncJobAllocation(this)">
+        <option value="__custom__" <%= !selJobCode ? 'selected' : '' %>>-- General / Custom Demand (Enter Below) --</option>
+        <% (activeJobs || []).forEach(job => { %>
+          <option value="<%= job.job_code %>"
+            data-title="<%= job.title %>"
+            data-country="<%= job.country %>"
+            <%= selJobCode === job.job_code ? 'selected' : '' %>>
+            <%= job.flag || '🌐' %> [<%= job.job_code %>] <%= job.title %> — <%= job.country %>
+          </option>
+        <% }); %>
+      </select>
+      <small style="color: var(--admin-text-muted); font-size: 0.75rem; display: block; margin-top: 4px;">
+        Selecting a job opening automatically fills position title and country below.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_destination">Target Country / Destination *</label>
+      <select id="intake_destination" name="destination" class="form-control" style="background: #081636;" required>
+        <% if (allowCustomDest) { %>
+          <option value="<%= selDest %>" selected><%= selDest %></option>
+        <% } %>
+        <% (standardCountries || []).forEach(countryOpt => { %>
+          <option value="<%= countryOpt %>" <%= selDest.toLowerCase() === countryOpt.toLowerCase() ? 'selected' : '' %>><%= countryOpt %></option>
+        <% }); %>
+      </select>
+    </div>
+  </div>
+
+  <div class="crm-grid-2">
+    <div class="form-group">
+      <label class="form-label" for="intake_trade">Applied Job Title / Trade Position *</label>
+      <input type="text" id="intake_trade" name="trade" class="form-control" value="<%= selTrade %>" placeholder="e.g. Packing Operator, Event Staff, 6G TIG Welder" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_experience">Overseas / Trade Experience</label>
+      <select id="intake_experience" name="experience" class="form-control" style="background: #081636;">
+        <option value="Fresher (No Overseas)" <%= fd.experience === 'Fresher (No Overseas)' ? 'selected' : '' %>>Fresher (India / Domestic Exp)</option>
+        <option value="1 to 2 Years" <%= fd.experience === '1 to 2 Years' ? 'selected' : '' %>>1 to 2 Years</option>
+        <option value="3 to 5 Years" <%= (!fd.experience || fd.experience === '3 to 5 Years') ? 'selected' : '' %>>3 to 5 Years</option>
+        <option value="5+ Years GCC Return" <%= fd.experience === '5+ Years GCC Return' ? 'selected' : '' %>>5+ Years GCC / Overseas Return</option>
+      </select>
+    </div>
+  </div>
+
+  <% if (typeof isAdminMode !== 'undefined' && isAdminMode && typeof agents !== 'undefined') { %>
+    <div class="form-group">
+      <label class="form-label" for="intake_agent_id">Sourcing Partner Agent (Optional)</label>
+      <select id="intake_agent_id" name="agent_id" class="form-control" style="background: #081636;">
+        <option value="">Direct NG Global HQ Candidate</option>
+        <% (agents || []).forEach(ag => { %>
+          <option value="<%= ag.id %>" <%= String(fd.agent_id || '') === String(ag.id) ? 'selected' : '' %>>
+            <%= ag.agency_name %> (@<%= ag.username %> - <%= ag.name %>)
+          </option>
+        <% }); %>
+      </select>
+    </div>
+  <% } %>
+
+  <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 24px 0;" />
+
+  <!-- Section 2: Candidate Identity & Contact -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+    <h3 style="color: var(--admin-gold); font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-user"></i> 2. Candidate Identity, Contact &amp; Passport
+    </h3>
+    <span style="font-size: 0.78rem; color: var(--admin-text-muted);">Matches passport &amp; embassy bio records</span>
+  </div>
+
+  <div class="crm-grid-2">
+    <div class="form-group">
+      <label class="form-label" for="intake_full_name">Candidate Full Name (As per Passport) *</label>
+      <input type="text" id="intake_full_name" name="full_name" class="form-control" value="<%= fd.full_name || '' %>" placeholder="e.g. Rajesh Kumar Verma" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_phone">Primary Contact Mobile *</label>
+      <input type="tel" id="intake_phone" name="phone" class="form-control" value="<%= fd.phone || '' %>" placeholder="e.g. +91 98234 11223" required />
+    </div>
+  </div>
+
+  <div class="crm-grid-3">
+    <div class="form-group">
+      <label class="form-label" for="intake_whatsapp">WhatsApp Number</label>
+      <input type="tel" id="intake_whatsapp" name="whatsapp" class="form-control" value="<%= fd.whatsapp || '' %>" placeholder="e.g. +91 98234 11223" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_email">Candidate Email Address</label>
+      <input type="email" id="intake_email" name="email" class="form-control" value="<%= fd.email || '' %>" placeholder="candidate@example.com" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_dob">Date of Birth</label>
+      <input type="date" id="intake_dob" name="dob" class="form-control" value="<%= fd.dob || '' %>" style="color-scheme: dark;" />
+    </div>
+  </div>
+
+  <div class="crm-grid-3">
+    <div class="form-group">
+      <label class="form-label" for="intake_city">Current City / District</label>
+      <input type="text" id="intake_city" name="city" class="form-control" value="<%= fd.city || '' %>" placeholder="e.g. Mumbai / Lucknow" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_state">State / Province</label>
+      <input type="text" id="intake_state" name="state" class="form-control" value="<%= fd.state || '' %>" placeholder="e.g. Maharashtra" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_nationality">Nationality</label>
+      <input type="text" id="intake_nationality" name="nationality" class="form-control" value="<%= fd.nationality || 'Indian' %>" />
+    </div>
+  </div>
+
+  <div class="crm-grid-3">
+    <div class="form-group">
+      <label class="form-label" for="intake_passport_no">Passport Number</label>
+      <input type="text" id="intake_passport_no" name="passport_no" class="form-control" value="<%= fd.passport_no || '' %>" placeholder="e.g. Z1234567" style="text-transform: uppercase; font-family: 'Space Grotesk', monospace;" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_passport_expiry">Passport Expiry Date</label>
+      <input type="date" id="intake_passport_expiry" name="passport_expiry" class="form-control" value="<%= fd.passport_expiry || '' %>" style="color-scheme: dark;" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="intake_gamca_status">GAMCA / Medical Status</label>
+      <select id="intake_gamca_status" name="gamca_status" class="form-control" style="background: #081636;">
+        <option value="Pending" <%= (!fd.gamca_status || fd.gamca_status === 'Pending') ? 'selected' : '' %>>Medical Slot Pending</option>
+        <option value="In-Process" <%= fd.gamca_status === 'In-Process' ? 'selected' : '' %>>Under Examination / Awaiting Slip</option>
+        <option value="Passed / Fit" <%= fd.gamca_status === 'Passed / Fit' ? 'selected' : '' %>>Passed / Fit (Slip Available)</option>
+        <option value="Unfit" <%= fd.gamca_status === 'Unfit' ? 'selected' : '' %>>Unfit</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="intake_notes">Candidate Readiness / Internal Notes</label>
+    <input type="text" id="intake_notes" name="notes" class="form-control" value="<%= fd.notes || '' %>" placeholder="e.g. Original passport in hand, ready for interview & mobilization" />
+  </div>
+
+  <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 24px 0;" />
+
+  <!-- Section 3: 9-Slot Compressed Document Storage & Master PDF Compilation -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+    <h3 style="color: var(--admin-gold); font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-folder-tree"></i> 3. CV Storage &amp; Supporting Document Dossier (Auto-Compressed)
+    </h3>
+    <span style="font-size: 0.78rem; color: #34d399; font-weight: 600;">
+      <i class="fa-solid fa-compress"></i> Smart Compression + Auto Master PDF Merge
+    </span>
+  </div>
+
+  <div style="background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.55;">
+    <i class="fa-solid fa-circle-info" style="color: var(--admin-cyan); margin-right: 6px;"></i>
+    <strong>Auto Compression &amp; Merge:</strong> Images (JPG/PNG/WEBP) are resized &amp; MozJPEG-compressed and PDFs are compacted automatically upon saving. All PDFs &amp; images are merged into one downloadable <strong>COMPLETE_DOSSIER.pdf</strong> with a candidate cover page. Word CVs (.doc/.docx) are stored safely in the candidate vault.
+  </div>
+
+  <div class="crm-upload-grid">
+    <% (docSlots || []).forEach(slot => { %>
+      <div class="upload-card-zone" id="zone_<%= slot.key %>">
+        <label class="form-label" for="slot_<%= slot.key %>" style="color: #fff; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 7px;">
+          <i class="fa-solid <%= slot.icon %>" style="color: <%= slot.color %>;"></i>
+          <span><%= slot.priority %>. <%= slot.label %></span>
+        </label>
+        <input
+          type="file"
+          id="slot_<%= slot.key %>"
+          name="<%= slot.key %>"
+          class="form-control"
+          accept="<%= slot.accept %>"
+          <%= slot.maxCount > 1 ? 'multiple' : '' %>
+          onchange="showSelectedFileChips(this, 'chips_<%= slot.key %>', 'zone_<%= slot.key %>')"
+        />
+        <small style="color: var(--admin-text-muted); font-size: 0.74rem; display: block; margin-top: 5px;">
+          <%= slot.hint %>
+        </small>
+        <div id="chips_<%= slot.key %>" class="upload-file-chip-list"></div>
+      </div>
+    <% }); %>
+  </div>
+
+  <div style="margin-top: 16px;">
+    <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: #e2e8f0; font-size: 0.88rem;">
+      <input type="checkbox" name="include_cover_sheet" value="1" checked style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
+      <span>Include NG Global Candidate Summary Cover Sheet as Page 1 of the merged PDF</span>
+    </label>
+  </div>
+
+  <div style="margin-top: 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <a href="<%= cancelUrl %>" class="btn-admin btn-admin-secondary" style="padding: 12px 22px;">
+      <i class="fa-solid fa-xmark"></i> Cancel
+    </a>
+
+    <button type="submit" id="intakeSubmitBtn" class="btn-admin btn-admin-primary" style="padding: 13px 28px; font-size: 0.98rem; border-radius: 12px;">
+      <i class="fa-solid fa-file-circle-check"></i>
+      <span>Save Candidate, Compress &amp; Merge Dossier</span>
+    </button>
+  </div>
+
+</form>
+
+<script>
+  function syncJobAllocation(selectEl) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    if (!opt) return;
+    const jobTitle = opt.getAttribute('data-title');
+    const jobCountry = opt.getAttribute('data-country');
+    const tradeInput = document.getElementById('intake_trade');
+    const destSelect = document.getElementById('intake_destination');
+
+    if (jobTitle && tradeInput) {
+      tradeInput.value = jobTitle;
+    }
+    if (jobCountry && destSelect) {
+      let matchedOpt = Array.from(destSelect.options).find(o => o.value.toLowerCase() === jobCountry.toLowerCase() || jobCountry.toLowerCase().includes(o.value.split('(')[0].trim().toLowerCase()));
+      if (!matchedOpt) {
+        matchedOpt = new Option(jobCountry, jobCountry, true, true);
+        destSelect.add(matchedOpt, 0);
+      }
+      destSelect.value = matchedOpt.value;
+    }
+  }
+
+  function showSelectedFileChips(input, containerId, zoneId) {
+    const box = document.getElementById(containerId);
+    const zone = document.getElementById(zoneId);
+    if (!box) return;
+    box.innerHTML = '';
+    const files = Array.from(input.files || []);
+    if (zone) zone.classList.toggle('has-files', files.length > 0);
+    files.forEach(f => {
+      const kb = Math.max(1, Math.round(f.size / 1024));
+      const chip = document.createElement('span');
+      chip.className = 'upload-file-chip';
+      chip.textContent = `${f.name} (${kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'})`;
+      box.appendChild(chip);
+    });
+  }
+
+  document.getElementById('candidateIntakeForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('intakeSubmitBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Compressing &amp; Compiling Dossier...</span>';
+    }
+  });
+</script>

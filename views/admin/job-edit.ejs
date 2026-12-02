@@ -131,7 +131,7 @@
 
       <form action="<%= isEdit ? '/admin/jobs/' + job.id + '/edit' : '/admin/jobs' %>" method="POST" enctype="multipart/form-data" id="job-form">
         
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="title">Job Designation / Title *</label>
             <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Supermarket Assistant & Retail Storekeeper" value="<%= job.title || '' %>" required />
@@ -143,7 +143,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="category">Trade Category *</label>
             <select id="category" name="category" class="form-control" style="background: #081636;" required>
@@ -162,7 +162,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-3">
           <div class="form-group">
             <label class="form-label" for="flag">Flag Emoji</label>
             <input type="text" id="flag" name="flag" class="form-control" placeholder="e.g. 🇸🇬" value="<%= job.flag || '🌐' %>" />
@@ -179,7 +179,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-3">
           <div class="form-group">
             <label class="form-label" for="age_limit">Age Eligibility Criteria</label>
             <input type="text" id="age_limit" name="age_limit" class="form-control" placeholder="e.g. 18 - 49 Years" value="<%= job.age_limit || '' %>" />
@@ -224,7 +224,7 @@
           <textarea id="description" name="description" rows="4" class="form-control" placeholder="Enter detailed duties, client profile, and interview requirements..."><%= job.description || '' %></textarea>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="badge_text">Display Badge Tag</label>
             <input type="text" id="badge_text" name="badge_text" class="form-control" placeholder="e.g. WORK PERMIT QUOTA or E-PASS" value="<%= job.badge_text || '' %>" />

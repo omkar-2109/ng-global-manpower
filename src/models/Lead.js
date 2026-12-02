@@ -25,14 +25,23 @@ const Lead = {
     if (filter.trade) {
       leads = leads.filter(l => (l.trade || '').toLowerCase().includes(filter.trade.toLowerCase()));
     }
+    if (filter.destination) {
+      leads = leads.filter(l => (l.destination || '').toLowerCase().includes(filter.destination.toLowerCase()));
+    }
+    if (filter.job_code) {
+      leads = leads.filter(l => (l.job_code || '').toLowerCase() === filter.job_code.toLowerCase());
+    }
     if (filter.search) {
       const q = filter.search.toLowerCase();
-      leads = leads.filter(l => 
-        (l.full_name || '').toLowerCase().includes(q) || 
-        (l.phone || '').includes(q) || 
+      leads = leads.filter(l =>
+        (l.full_name || '').toLowerCase().includes(q) ||
+        (l.phone || '').includes(q) ||
         (l.city || '').toLowerCase().includes(q) ||
         (l.passport_no || '').toLowerCase().includes(q) ||
-        (l.trade || '').toLowerCase().includes(q)
+        (l.trade || '').toLowerCase().includes(q) ||
+        (l.destination || '').toLowerCase().includes(q) ||
+        (l.job_code || '').toLowerCase().includes(q) ||
+        (l.job_title || '').toLowerCase().includes(q)
       );
     }
 
@@ -75,10 +84,12 @@ const Lead = {
       source: data.source || (data.agent_id ? 'agent_intake' : 'eligibility_wizard'),
       lead_type: leadType, // 'inquiry_lead' (query) or 'confirmed_candidate' (ready to pay)
       job_code: data.job_code || null,
+      job_title: data.job_title || '',
       agent_id: data.agent_id ? parseInt(data.agent_id, 10) : null,
       agent_username: data.agent_username || null,
       documents: data.documents || [],
       merged_dossier_pdf: data.merged_dossier_pdf || null,
+      merged_dossier_meta: data.merged_dossier_meta || null,
       status: defaultStatus,
       notes: data.notes || '',
       procedure_explained: data.procedure_explained || false,

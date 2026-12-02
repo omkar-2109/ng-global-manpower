@@ -76,12 +76,17 @@
   <% } %>
 
   <!-- Detail Grid -->
-  <div class="detail-grid">
+  <div class="crm-detail-grid">
     
     <!-- Left Column: Detailed Information -->
     <div>
       <div class="card-panel">
-        <h2>Trade Qualifications & Assessment</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
+          <h2 style="margin: 0;">Trade Qualifications &amp; Assessment</h2>
+          <button type="button" onclick="const box = document.getElementById('adminEditLeadBox'); if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; min-height: auto;">
+            <i class="fa-solid fa-pen-to-square"></i><span>Edit Details / Job</span>
+          </button>
+        </div>
 
         <div class="info-row">
           <span class="info-label">Candidate Full Name</span>
@@ -193,122 +198,82 @@
           <span class="info-value" style="font-family: monospace; font-size: 0.85rem; color: var(--admin-text-muted);"><%= lead.ip_address %></span>
         </div>
         <% } %>
-      </div>
 
-      <!-- Candidate Document Dossier Management & Upload Option (Always Visible) -->
-      <div class="card-panel" style="border: 1.5px solid var(--admin-border-gold); background: linear-gradient(135deg, rgba(8, 22, 54, 0.95) 0%, rgba(3, 10, 26, 0.98) 100%);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-          <div>
-            <h2 style="font-size: 1.15rem; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-file-shield" style="color: var(--admin-gold);"></i>
-              <span>Official Candidate Document Dossier</span>
-            </h2>
-            <small style="color: var(--admin-text-muted);">
-              Embassy & Client package compiled in strict order: <strong>1. CV &rarr; 2. Experience &rarr; 3. Passport &rarr; 4. Photo</strong>
-            </small>
-          </div>
-
-          <% if (lead.merged_dossier_pdf) { %>
-            <a href="<%= lead.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="padding: 8px 16px; font-size: 0.85rem;">
-              <i class="fa-solid fa-download"></i>
-              <span>Download Master Dossier (Single PDF)</span>
-            </a>
-          <% } %>
-        </div>
-
-        <% if (lead.documents && lead.documents.length > 0) { %>
-          <div style="margin-bottom: 18px;">
-            <span style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 8px; font-weight: 600;">Current Attached Files (<%= lead.documents.length %>):</span>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-              <% lead.documents.forEach(doc => { %>
-                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.03); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--admin-border);">
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <i class="fa-solid <%= doc.mime === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image' %>" style="color: <%= doc.mime === 'application/pdf' ? '#ef4444' : '#38bdf8' %>;"></i>
-                    <div>
-                      <span style="color: #fff; font-weight: 600; font-size: 0.88rem;"><%= doc.filename %></span>
-                      <small style="color: var(--admin-text-muted); margin-left: 8px; font-size: 0.75rem;">
-                        [<%= (doc.type || '').replace(/_/g, ' ') %>] &bull; <%= Math.round(doc.size / 1024) %> KB
-                      </small>
-                    </div>
-                  </div>
-                  <a href="<%= doc.path %>" target="_blank" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.78rem;">
-                    View File
-                  </a>
-                </div>
-              <% }); %>
-            </div>
-          </div>
-        <% } else { %>
-          <div style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--admin-border); border-radius: 8px; padding: 14px; margin-bottom: 18px; color: var(--admin-text-muted); font-size: 0.88rem; text-align: center;">
-            <i class="fa-solid fa-folder-open" style="font-size: 1.5rem; color: var(--admin-gold); margin-bottom: 6px; display: block;"></i>
-            No document dossier uploaded yet. Candidate currently recorded as an Inquiry Query Lead. Use the upload box below to attach verified documents and generate the consolidated Master PDF.
-          </div>
-        <% } %>
-
-        <!-- Upload Documentation Form -->
-        <div style="background: rgba(255, 255, 255, 0.02); border-top: 1px solid var(--admin-border); padding-top: 16px;">
-          <h3 style="font-size: 0.98rem; color: var(--admin-gold); margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span><%= lead.documents && lead.documents.length > 0 ? 'Upload Additional / Updated Documents' : 'Upload Candidate Documentation & Compile Dossier' %></span>
-          </h3>
-
-          <form action="/admin/leads/<%= lead.id %>/documents" method="POST" enctype="multipart/form-data">
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_resume" style="font-size: 0.82rem;">
-                  1️⃣ Candidate CV / Bio-Data (PDF or Image)
-                </label>
-                <input type="file" id="admin_resume" name="resume" class="form-control" accept=".pdf,.jpg,.jpeg,.png" style="font-size: 0.82rem;" />
+        <!-- Collapsible Inline Admin Edit Profile / Job Allocation -->
+        <div id="adminEditLeadBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(212, 175, 55, 0.35);">
+          <form action="/admin/leads/<%= lead.id %>/edit" method="POST">
+            <div class="crm-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_job_code">Allocated Active Job Post</label>
+                <select id="admin_edit_job_code" name="job_code" class="form-control" style="background: #081636;" onchange="syncAdminEditJob(this)">
+                  <option value="__custom__" <%= !lead.job_code ? 'selected' : '' %>>-- General / Custom Demand --</option>
+                  <% (activeJobs || []).forEach(j => { %>
+                    <option value="<%= j.job_code %>" data-title="<%= j.title %>" data-country="<%= j.country %>" <%= lead.job_code === j.job_code ? 'selected' : '' %>>
+                      <%= j.flag %> [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
+                    </option>
+                  <% }); %>
+                </select>
               </div>
-
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_certs" style="font-size: 0.82rem;">
-                  2️⃣ Experience & Trade Certificates (Select up to 3)
-                </label>
-                <input type="file" id="admin_certs" name="certificates" class="form-control" accept=".pdf,.jpg,.jpeg,.png" multiple style="font-size: 0.82rem;" />
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_destination">Target Destination Country</label>
+                <select id="admin_edit_destination" name="destination" class="form-control" style="background: #081636;">
+                  <% if (lead.destination && !(standardCountries || []).some(c => c.toLowerCase() === lead.destination.toLowerCase())) { %>
+                    <option value="<%= lead.destination %>" selected><%= lead.destination %></option>
+                  <% } %>
+                  <% (standardCountries || []).forEach(cOpt => { %>
+                    <option value="<%= cOpt %>" <%= (lead.destination || '').toLowerCase() === cOpt.toLowerCase() ? 'selected' : '' %>><%= cOpt %></option>
+                  <% }); %>
+                </select>
               </div>
             </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px;">
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_passport" style="font-size: 0.82rem;">
-                  3️⃣ Passport Copy Front & Back (PDF or Image)
-                </label>
-                <input type="file" id="admin_passport" name="passport_copy" class="form-control" accept=".pdf,.jpg,.jpeg,.png" multiple style="font-size: 0.82rem;" />
+            <div class="crm-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_trade">Position / Trade *</label>
+                <input type="text" id="admin_edit_trade" name="trade" class="form-control" value="<%= lead.trade %>" required />
               </div>
-
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_photo" style="font-size: 0.82rem;">
-                  4️⃣ Studio Passport Photo (White Background) 📸
-                </label>
-                <input type="file" id="admin_photo" name="photo" class="form-control" accept=".jpg,.jpeg,.png" style="font-size: 0.82rem;" />
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_full_name">Candidate Full Name *</label>
+                <input type="text" id="admin_edit_full_name" name="full_name" class="form-control" value="<%= lead.full_name %>" required />
               </div>
             </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px;">
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_license" style="font-size: 0.82rem;">
-                  5️⃣ Driving License (Optional)
-                </label>
-                <input type="file" id="admin_license" name="driving_license" class="form-control" accept=".pdf,.jpg,.jpeg,.png" style="font-size: 0.82rem;" />
+            <div class="crm-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_phone">Phone *</label>
+                <input type="tel" id="admin_edit_phone" name="phone" class="form-control" value="<%= lead.phone %>" required />
               </div>
-
-              <div class="form-group" style="margin-bottom: 10px;">
-                <label class="form-label" for="admin_medical" style="font-size: 0.82rem;">
-                  6️⃣ GAMCA Medical Fitness Report (Optional)
-                </label>
-                <input type="file" id="admin_medical" name="medical_report" class="form-control" accept=".pdf,.jpg,.jpeg,.png" style="font-size: 0.82rem;" />
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_passport_no">Passport Number</label>
+                <input type="text" id="admin_edit_passport_no" name="passport_no" class="form-control" value="<%= lead.passport_no || '' %>" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admin_edit_gamca_status">GAMCA Status</label>
+                <select id="admin_edit_gamca_status" name="gamca_status" class="form-control" style="background: #081636;">
+                  <option value="Pending" <%= (!lead.gamca_status || lead.gamca_status === 'Pending') ? 'selected' : '' %>>Pending</option>
+                  <option value="In-Process" <%= lead.gamca_status === 'In-Process' ? 'selected' : '' %>>In-Process</option>
+                  <option value="Passed / Fit" <%= lead.gamca_status === 'Passed / Fit' ? 'selected' : '' %>>Passed / Fit</option>
+                  <option value="Unfit" <%= lead.gamca_status === 'Unfit' ? 'selected' : '' %>>Unfit</option>
+                </select>
               </div>
             </div>
-
-            <button type="submit" class="btn-admin btn-admin-primary" style="margin-top: 10px; width: 100%; justify-content: center; padding: 10px; font-size: 0.9rem;">
-              <i class="fa-solid fa-file-circle-check"></i>
-              <span>Save Documents & Compile Master PDF Dossier (Order: CV, Experience, Passport, Pic)</span>
+            <button type="submit" class="btn-admin btn-admin-primary">
+              <i class="fa-solid fa-floppy-disk"></i><span>Save Candidate Changes</span>
             </button>
           </form>
         </div>
       </div>
+
+      <!-- Shared Document Vault, Compression & Master PDF Merger -->
+      <%- include('../partials/dossier-manager', {
+        candidate: lead,
+        baseActionPath: '/admin/leads/' + lead.id,
+        docSlots,
+        formatBytes,
+        getDocMeta,
+        docsUploaded,
+        merged: typeof merged !== 'undefined' ? merged : false,
+        docDeleted: typeof docDeleted !== 'undefined' ? docDeleted : false,
+        docError: typeof docError !== 'undefined' ? docError : null
+      }) %>
 
       <!-- Process Workflow Checklist -->
       <div class="card-panel">
@@ -427,6 +392,22 @@
   </div>
 
 </main>
+
+<script>
+  function syncAdminEditJob(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt) return;
+    const t = opt.getAttribute('data-title');
+    const c = opt.getAttribute('data-country');
+    if (t) document.getElementById('admin_edit_trade').value = t;
+    if (c) {
+      const ds = document.getElementById('admin_edit_destination');
+      let m = Array.from(ds.options).find(o => o.value.toLowerCase() === c.toLowerCase());
+      if (!m) { m = new Option(c, c, true, true); ds.add(m, 0); }
+      ds.value = m.value;
+    }
+  }
+</script>
 
 </body>
 </html>

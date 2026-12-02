@@ -1,0 +1,226 @@
+<%
+  const docs = (candidate && Array.isArray(candidate.documents)) ? candidate.documents : [];
+  const meta = (candidate && candidate.merged_dossier_meta) ? candidate.merged_dossier_meta : {};
+  const skippedWords = Array.isArray(meta.skippedWordDocs) ? meta.skippedWordDocs : [];
+  const wordDocs = docs.filter(d => /\.(doc|docx)$/i.test(d.filename || d.originalName || '') || (d.mime || '').includes('word') || (d.mime || '').includes('msword'));
+  const hasMasterPdf = Boolean(candidate && candidate.merged_dossier_pdf);
+%>
+
+<!-- Document Feedback Banners -->
+<% if (typeof docsUploaded !== 'undefined' && docsUploaded) { %>
+  <div class="admin-alert admin-alert-success">
+    <i class="fa-solid fa-circle-check"></i>
+    <span>Documents compressed, stored securely, and compiled into the Master Dossier PDF!</span>
+  </div>
+<% } %>
+<% if (typeof merged !== 'undefined' && merged) { %>
+  <div class="admin-alert admin-alert-success">
+    <i class="fa-solid fa-object-group"></i>
+    <span>Master PDF Dossier recompiled successfully from selected candidate documents!</span>
+  </div>
+<% } %>
+<% if (typeof docDeleted !== 'undefined' && docDeleted) { %>
+  <div class="admin-alert admin-alert-success">
+    <i class="fa-solid fa-trash-can"></i>
+    <span>Document removed and Master Dossier PDF refreshed.</span>
+  </div>
+<% } %>
+<% if (typeof docError !== 'undefined' && docError) { %>
+  <div class="admin-alert admin-alert-error">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span><%= docError %></span>
+  </div>
+<% } %>
+
+<!-- Master Merged Dossier Card + Merge Controls -->
+<div class="card-panel" style="border: 1.5px solid var(--admin-border-gold); background: linear-gradient(135deg, rgba(8, 22, 54, 0.95) 0%, rgba(3, 10, 26, 0.98) 100%);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--admin-border);">
+    <div>
+      <h2 style="font-size: 1.15rem; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-file-shield" style="color: var(--admin-gold);"></i>
+        <span>CV Vault, Compression &amp; Master PDF Merger</span>
+      </h2>
+      <small style="color: var(--admin-text-muted);">
+        Merge sequence: <strong>1. CV &rarr; 2. Experience &rarr; 3. Passport &rarr; 4. Photo &rarr; 5. Education &rarr; 6. License &rarr; 7. GAMCA &rarr; 8. PCC &rarr; 9. Others</strong>
+      </small>
+    </div>
+
+    <% if (hasMasterPdf) { %>
+      <a href="<%= candidate.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="padding: 10px 18px; font-size: 0.88rem;">
+        <i class="fa-solid fa-download"></i>
+        <span>Download Master PDF <% if (meta.pageCount) { %>(<%= meta.pageCount %>p &bull; <%= formatBytes(meta.fileSize || 0) %>)<% } %></span>
+      </a>
+    <% } %>
+  </div>
+
+  <% if (wordDocs.length > 0 || skippedWords.length > 0) { %>
+    <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.82rem; color: #FDE68A;">
+      <i class="fa-solid fa-file-word" style="margin-right: 6px;"></i>
+      <strong>Word CV Stored Safely:</strong> Word files (.doc/.docx) are stored for direct download below and indexed on the Cover Sheet, while only PDF/Image files are binary-merged inside the combined Master PDF. Upload a PDF export of the CV to embed its full pages in the merged PDF.
+    </div>
+  <% } %>
+
+  <!-- Stored Documents List + Selective / Merge-All Form -->
+  <% if (docs.length > 0) { %>
+    <form action="<%= baseActionPath %>/merge" method="POST" id="mergeDossierForm">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+        <span style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600;">
+          Stored Documents (<%= docs.length %> Files) — Select files to include in Master PDF:
+        </span>
+        <button type="button" onclick="toggleAllMergeCheckboxes()" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.76rem; min-height: auto;">
+          Toggle Select All
+        </button>
+      </div>
+
+      <div class="doc-vault-list">
+        <% docs.forEach((doc, idx) => { %>
+          <%
+            const dMeta = typeof getDocMeta === 'function' ? getDocMeta(doc.type) : { label: doc.type, icon: 'fa-file', color: '#D4AF37' };
+            const isPdf = (doc.mime || doc.mimetype) === 'application/pdf' || /\.pdf$/i.test(doc.filename || '');
+            const isWord = /\.(doc|docx)$/i.test(doc.filename || doc.originalName || '') || (doc.mime || '').includes('word');
+            const docKey = doc.id || doc.filename;
+          %>
+          <div class="doc-vault-row">
+            <div class="doc-vault-left">
+              <input
+                type="checkbox"
+                name="docIds"
+                value="<%= docKey %>"
+                class="merge-doc-checkbox"
+                <%= !isWord ? 'checked' : '' %>
+                style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--admin-gold); flex-shrink: 0; cursor: pointer;"
+                title="Include in merged PDF"
+              />
+              <i class="fa-solid <%= isPdf ? 'fa-file-pdf' : (isWord ? 'fa-file-word' : 'fa-file-image') %>" style="color: <%= isPdf ? '#F87171' : (isWord ? '#60A5FA' : dMeta.color) %>; font-size: 1.25rem; margin-top: 2px; flex-shrink: 0;"></i>
+              <div class="doc-vault-meta">
+                <div class="doc-vault-title"><%= doc.originalName || doc.filename %></div>
+                <div class="doc-vault-sub">
+                  <span style="color: var(--admin-cyan); font-weight: 600;"><%= dMeta.shortLabel || dMeta.label %></span>
+                  <span>&bull; <%= typeof formatBytes === 'function' ? formatBytes(doc.size) : Math.round((doc.size || 0)/1024) + ' KB' %></span>
+                  <% if (doc.compressed && doc.savingsPct > 0) { %>
+                    <span class="doc-compression-pill" title="Original: <%= formatBytes(doc.rawSize) %>">
+                      Compressed -<%= doc.savingsPct %>% (<%= formatBytes(doc.rawSize) %> &rarr; <%= formatBytes(doc.size) %>)
+                    </span>
+                  <% } else if (isWord) { %>
+                    <span class="doc-word-pill">Word Vault File</span>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="doc-vault-actions">
+              <a href="<%= doc.path %>" target="_blank" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.78rem;">
+                <i class="fa-solid fa-eye"></i><span>View</span>
+              </a>
+              <button type="button" onclick="submitDocDelete('<%= String(docKey).replace(/'/g, '\\\'') %>')" class="btn-admin btn-admin-danger" style="padding: 6px 10px; font-size: 0.78rem;" title="Remove Document">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="doc-merge-controls">
+        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; color: #cbd5e1;">
+          <input type="checkbox" name="include_cover_sheet" value="1" checked style="width: 17px; height: 17px; accent-color: var(--admin-gold);" />
+          <span>Include NG Global Candidate Cover Sheet</span>
+        </label>
+
+        <button type="submit" class="btn-admin btn-admin-primary" style="padding: 10px 18px; font-size: 0.88rem;">
+          <i class="fa-solid fa-object-group"></i>
+          <span>Merge Selected / All Documents into Master PDF</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Hidden Delete Form (avoids invalid nested forms) -->
+    <form id="deleteCandidateDocForm" action="<%= baseActionPath %>/documents/delete" method="POST" style="display: none;">
+      <input type="hidden" name="docKey" id="deleteDocKeyInput" value="" />
+    </form>
+  <% } else { %>
+    <div style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--admin-border); border-radius: 10px; padding: 18px; text-align: center; color: var(--admin-text-muted); font-size: 0.88rem; margin-bottom: 18px;">
+      <i class="fa-solid fa-folder-open" style="font-size: 1.6rem; color: var(--admin-gold); display: block; margin-bottom: 6px;"></i>
+      No documents stored yet. Upload CV, Passport, Experience Certificates, or other required documents below — all files are automatically compressed and merged into one Master PDF.
+    </div>
+  <% } %>
+
+  <!-- Add / Upload Additional Compressed Documents -->
+  <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--admin-border);">
+    <h3 style="font-size: 1rem; color: var(--admin-gold); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>Add / Compress Candidate Documents (Auto-Merges Into Master PDF)</span>
+    </h3>
+
+    <form action="<%= baseActionPath %>/documents" method="POST" enctype="multipart/form-data" id="uploadMoreDocsForm">
+      <div class="crm-upload-grid">
+        <% (docSlots || []).forEach(slot => { %>
+          <div class="upload-card-zone" id="vault_zone_<%= slot.key %>">
+            <label class="form-label" for="vault_<%= slot.key %>" style="color: #fff; font-weight: 600; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid <%= slot.icon %>" style="color: <%= slot.color %>;"></i>
+              <span><%= slot.priority %>. <%= slot.label %></span>
+            </label>
+            <input
+              type="file"
+              id="vault_<%= slot.key %>"
+              name="<%= slot.key %>"
+              class="form-control"
+              accept="<%= slot.accept %>"
+              <%= slot.maxCount > 1 ? 'multiple' : '' %>
+              onchange="showVaultFileChips(this, 'vault_chips_<%= slot.key %>', 'vault_zone_<%= slot.key %>')"
+              style="font-size: 0.82rem;"
+            />
+            <small style="color: var(--admin-text-muted); font-size: 0.72rem; display: block; margin-top: 4px;"><%= slot.hint %></small>
+            <div id="vault_chips_<%= slot.key %>" class="upload-file-chip-list"></div>
+          </div>
+        <% }); %>
+      </div>
+
+      <button type="submit" id="vaultUploadSubmitBtn" class="btn-admin btn-admin-primary" style="margin-top: 16px; width: 100%; justify-content: center; padding: 12px; font-size: 0.92rem;">
+        <i class="fa-solid fa-file-circle-check"></i>
+        <span>Upload, Compress &amp; Merge All Documents</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleAllMergeCheckboxes() {
+    const boxes = Array.from(document.querySelectorAll('.merge-doc-checkbox'));
+    const allChecked = boxes.every(b => b.checked);
+    boxes.forEach(b => { b.checked = !allChecked; });
+  }
+
+  function submitDocDelete(docKey) {
+    if (!confirm('Remove this document from the candidate vault and refresh the Master PDF?')) return;
+    const input = document.getElementById('deleteDocKeyInput');
+    const form = document.getElementById('deleteCandidateDocForm');
+    if (input && form) {
+      input.value = docKey;
+      form.submit();
+    }
+  }
+
+  function showVaultFileChips(input, chipsId, zoneId) {
+    const box = document.getElementById(chipsId);
+    const zone = document.getElementById(zoneId);
+    if (!box) return;
+    box.innerHTML = '';
+    const files = Array.from(input.files || []);
+    if (zone) zone.classList.toggle('has-files', files.length > 0);
+    files.forEach(f => {
+      const kb = Math.max(1, Math.round(f.size / 1024));
+      const chip = document.createElement('span');
+      chip.className = 'upload-file-chip';
+      chip.textContent = `${f.name} (${kb} KB)`;
+      box.appendChild(chip);
+    });
+  }
+
+  document.getElementById('uploadMoreDocsForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('vaultUploadSubmitBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Compressing &amp; Merging Documents...</span>';
+    }
+  });
+</script>

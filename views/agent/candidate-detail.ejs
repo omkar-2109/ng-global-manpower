@@ -1,480 +1,406 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= typeof title !== 'undefined' ? title : 'Candidate Dossier | NG Global' %></title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png" />
+<%- include('../partials/agent-header', { agent, path: '/agent/dashboard' }) %>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  .timeline-stepper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 18px 0 8px 0;
+    padding: 0 10px;
+  }
+  .timeline-stepper::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    right: 30px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 1;
+  }
+  .timeline-step {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    flex: 1;
+  }
+  .timeline-node {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #040D21;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    color: var(--admin-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px auto;
+    font-size: 0.9rem;
+  }
+  .timeline-step.completed .timeline-node {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #10B981;
+    color: #34D399;
+  }
+  .timeline-step.active .timeline-node {
+    background: rgba(212, 175, 55, 0.25);
+    border-color: var(--admin-gold);
+    color: var(--admin-gold);
+  }
+  .timeline-step.backed-out .timeline-node {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: var(--admin-rose);
+    color: #FB7185;
+  }
+  .timeline-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--admin-text-muted);
+  }
+  .timeline-step.completed .timeline-label,
+  .timeline-step.active .timeline-label {
+    color: #fff;
+  }
+</style>
 
-  <!-- FontAwesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<main class="admin-container">
 
-  <!-- Admin Stylesheet -->
-  <link rel="stylesheet" href="/css/admin.css" />
-
-  <style>
-    /* 5-Stage Recruitment Progress Timeline */
-    .timeline-stepper {
-      display: flex;
-      justify-content: space-between;
-      position: relative;
-      margin: 20px 0 28px 0;
-      padding: 0 10px;
-    }
-    .timeline-stepper::before {
-      content: '';
-      position: absolute;
-      top: 20px;
-      left: 30px;
-      right: 30px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.08);
-      z-index: 1;
-    }
-    .timeline-step {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      flex: 1;
-    }
-    .timeline-node {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #040D21;
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      color: var(--admin-text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 8px auto;
-      font-size: 0.9rem;
-      transition: all 0.3s ease;
-    }
-    .timeline-step.completed .timeline-node {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: #10B981;
-      color: #34D399;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-    }
-    .timeline-step.active .timeline-node {
-      background: rgba(212, 175, 55, 0.25);
-      border-color: var(--admin-gold);
-      color: var(--admin-gold);
-      box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
-    }
-    .timeline-step.backed-out .timeline-node {
-      background: rgba(244, 63, 94, 0.2);
-      border-color: var(--admin-rose);
-      color: #fb7185;
-    }
-    .timeline-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--admin-text-muted);
-    }
-    .timeline-step.completed .timeline-label,
-    .timeline-step.active .timeline-label {
-      color: #fff;
-    }
-  </style>
-</head>
-<body class="admin-body">
-
-  <!-- Agent Navigation Bar -->
-  <header class="admin-navbar">
-    <a href="/agent/dashboard" class="admin-nav-brand">
-      <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Emblem" />
-      <span>NG GLOBAL <small style="font-weight: 700; color: var(--admin-gold); font-size: 0.8rem; margin-left: 6px;">AGENT INTELLIGENCE PORTAL</small></span>
-    </a>
-
-    <ul class="admin-nav-links">
-      <li>
-        <a href="/agent/dashboard?tab=analytics" class="admin-nav-link">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>Analytics &amp; Insights</span>
+  <div class="admin-page-header">
+    <div class="admin-page-title">
+      <div style="margin-bottom: 6px;">
+        <a href="/agent/dashboard?tab=dossiers" style="color: var(--admin-cyan); text-decoration: none; font-size: 0.9rem;">
+          &larr; Return to Candidate Roster
         </a>
-      </li>
-      <li>
-        <a href="/agent/dashboard?tab=dossiers" class="admin-nav-link active">
-          <i class="fa-solid fa-users"></i>
-          <span>My Candidates</span>
-        </a>
-      </li>
-      <li>
-        <a href="/agent/candidates/new" class="admin-nav-link">
-          <i class="fa-solid fa-user-plus"></i>
-          <span>New Intake</span>
-        </a>
-      </li>
-    </ul>
+      </div>
+      <h1>Candidate Dossier: <%= candidate.full_name %></h1>
+      <p>
+        #NG-<%= candidate.id %> &bull;
+        <%= candidate.job_code ? ('Job Quota: ' + candidate.job_code + ' • ') : '' %>
+        <%= candidate.trade %> &bull; <%= candidate.destination %>
+      </p>
+    </div>
 
-    <div class="admin-user-pill">
-      <span class="user-badge" style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); border: 1px solid rgba(212, 175, 55, 0.35);">
-        <i class="fa-solid fa-certificate"></i> <%= agent.agency_name %>
+    <% if (candidate.merged_dossier_pdf) { %>
+      <div>
+        <a href="<%= candidate.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="padding: 12px 20px;">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Download Master Dossier PDF</span>
+        </a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Feedback Alerts -->
+  <% if (typeof created !== 'undefined' && created) { %>
+    <div class="admin-alert admin-alert-success">
+      <i class="fa-solid fa-circle-check"></i>
+      <span>Candidate intake submitted! Documents have been compressed and compiled into the consolidated Master PDF.</span>
+    </div>
+  <% } %>
+  <% if (typeof profileUpdated !== 'undefined' && profileUpdated) { %>
+    <div class="admin-alert admin-alert-success">
+      <i class="fa-solid fa-circle-check"></i>
+      <span>Candidate details, Job Post, and Country allocation updated successfully.</span>
+    </div>
+  <% } %>
+  <% if (typeof statusUpdated !== 'undefined' && statusUpdated) { %>
+    <div class="admin-alert admin-alert-success">
+      <i class="fa-solid fa-circle-check"></i>
+      <span>Candidate stage updated and NG Global HQ Admin has been notified.</span>
+    </div>
+  <% } %>
+
+  <% if (candidate.status === 'Backed Out') { %>
+    <div class="admin-alert admin-alert-error" style="border: 1.5px solid #ef4444; color: #fff;">
+      <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1.3rem;"></i>
+      <div>
+        <strong style="color: #fca5a5;">Candidate Marked as Backed Out</strong>
+        <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: #fecaca;">
+          <strong>Reason:</strong> <%= candidate.backout_reason || 'No detailed reason specified.' %>
+          <br><small style="color: #cbd5e1;">Reported by <%= candidate.backed_out_by || 'Agent' %> on <%= candidate.backed_out_at ? new Date(candidate.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
+        </p>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- 5-Stage Mobilization Timeline -->
+  <%
+    const s = (candidate.status || 'New').toLowerCase();
+    const isBackedOut = s === 'backed out';
+    const step1Done = true;
+    const step2Done = ['confirmed', 'in-progress', 'placed'].includes(s);
+    const step3Done = ['in-progress', 'placed'].includes(s) && ((candidate.gamca_status || '').toLowerCase().includes('pass') || (candidate.gamca_status || '').toLowerCase().includes('fit'));
+    const step4Done = s === 'in-progress' || s === 'placed';
+    const step5Done = s === 'placed';
+  %>
+  <div class="card-panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+      <span style="font-size: 0.84rem; font-weight: 700; color: var(--admin-gold); text-transform: uppercase; letter-spacing: 0.05em;">
+        <i class="fa-solid fa-bars-progress"></i> Overseas Mobilization Track
       </span>
-      <a href="/agent/logout" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        <span>Sign Out</span>
-      </a>
-    </div>
-  </header>
-
-  <main class="admin-container">
-
-    <div class="admin-page-header">
-      <div class="admin-page-title">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
-          <a href="/agent/dashboard?tab=dossiers" style="color: var(--admin-cyan); text-decoration: none; font-size: 0.9rem;">
-            &larr; Return to Candidate Roster
-          </a>
-        </div>
-        <h1 style="font-size: 1.7rem;">Candidate Dossier: <%= candidate.full_name %></h1>
-        <p>Overseas recruitment dossier with compressed documents and consolidated Master PDF.</p>
-      </div>
-
-      <% if (candidate.merged_dossier_pdf) { %>
-        <div>
-          <a href="<%= candidate.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="padding: 12px 22px; font-size: 0.92rem;">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>Download Master Dossier PDF</span>
-          </a>
-        </div>
-      <% } %>
+      <span class="status-badge <%= candidate.status === 'Placed' ? 'placed' : (candidate.status === 'Backed Out' ? 'error' : (candidate.status === 'In-Progress' ? 'in-progress' : 'contacted')) %>">
+        <%= candidate.status %>
+      </span>
     </div>
 
-    <!-- Alerts -->
-    <% if (typeof created !== 'undefined' && created) { %>
-      <div class="admin-alert admin-alert-success" style="margin-bottom: 24px;">
-        <i class="fa-solid fa-circle-check"></i>
-        <span>Candidate intake submitted successfully! Documents have been compressed and compiled into the master dossier PDF.</span>
+    <div class="timeline-stepper">
+      <div class="timeline-step <%= step1Done ? 'completed' : '' %>">
+        <div class="timeline-node"><i class="fa-solid fa-file-signature"></i></div>
+        <div class="timeline-label">1. Intake Received</div>
       </div>
-    <% } %>
-
-    <% if (typeof statusUpdated !== 'undefined' && statusUpdated) { %>
-      <div class="admin-alert admin-alert-success" style="margin-bottom: 24px;">
-        <i class="fa-solid fa-circle-check"></i>
-        <span>Candidate status has been updated successfully and NG Global HQ Admin has been notified immediately!</span>
+      <div class="timeline-step <%= step2Done ? 'completed' : (s === 'new' ? 'active' : '') %>">
+        <div class="timeline-node"><i class="fa-solid fa-folder-check"></i></div>
+        <div class="timeline-label">2. Dossier Verified</div>
       </div>
-    <% } %>
-
-    <% if (candidate.status === 'Backed Out') { %>
-      <div class="admin-alert admin-alert-error" style="margin-bottom: 24px; background: rgba(239, 68, 68, 0.15); border: 1.5px solid #ef4444; color: #fff;">
-        <div style="display: flex; gap: 12px; align-items: flex-start;">
-          <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1.4rem; margin-top: 2px;"></i>
-          <div>
-            <strong style="color: #fca5a5; font-size: 1rem;">Candidate Marked as Backed Out</strong>
-            <p style="margin: 4px 0 0 0; font-size: 0.88rem; color: #fecaca;">
-              <strong>Reason:</strong> <%= candidate.backout_reason || 'No detailed reason specified.' %>
-              <br><small style="color: #cbd5e1;">Reported by <%= candidate.backed_out_by || 'Agent' %> on <%= candidate.backed_out_at ? new Date(candidate.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
-            </p>
-          </div>
-        </div>
+      <div class="timeline-step <%= step3Done ? 'completed' : (s === 'confirmed' ? 'active' : '') %>">
+        <div class="timeline-node"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div class="timeline-label">3. GAMCA Medical</div>
       </div>
-    <% } %>
-
-    <!-- 5-Stage Recruitment Progress Timeline -->
-    <% 
-      const s = (candidate.status || 'New').toLowerCase();
-      const isBackedOut = s === 'backed out';
-      const step1Done = true;
-      const step2Done = ['confirmed', 'in-progress', 'placed'].includes(s);
-      const step3Done = ['in-progress', 'placed'].includes(s) && ((candidate.gamca_status || '').toLowerCase().includes('pass') || (candidate.gamca_status || '').toLowerCase().includes('fit'));
-      const step4Done = s === 'in-progress' || s === 'placed';
-      const step5Done = s === 'placed';
-    %>
-    <div class="card-panel" style="margin-bottom: 24px; padding: 20px 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <span style="font-size: 0.85rem; font-weight: 700; color: var(--admin-gold); text-transform: uppercase; letter-spacing: 0.05em;">
-          <i class="fa-solid fa-bars-progress"></i> Overseas Mobilization Track
-        </span>
-        <span class="status-badge <%= candidate.status === 'Placed' ? 'placed' : (candidate.status === 'Backed Out' ? 'error' : (candidate.status === 'In-Progress' ? 'in-progress' : 'contacted')) %>">
-          <%= candidate.status %>
-        </span>
+      <div class="timeline-step <%= step4Done ? (step5Done ? 'completed' : 'active') : '' %>">
+        <div class="timeline-node"><i class="fa-solid fa-passport"></i></div>
+        <div class="timeline-label">4. Visa Stamping</div>
       </div>
-
-      <div class="timeline-stepper">
-        <div class="timeline-step <%= step1Done ? 'completed' : '' %>">
-          <div class="timeline-node"><i class="fa-solid fa-file-signature"></i></div>
-          <div class="timeline-label">1. Intake Received</div>
-        </div>
-
-        <div class="timeline-step <%= step2Done ? 'completed' : (s === 'new' ? 'active' : '') %>">
-          <div class="timeline-node"><i class="fa-solid fa-folder-check"></i></div>
-          <div class="timeline-label">2. Dossier Verified</div>
-        </div>
-
-        <div class="timeline-step <%= step3Done ? 'completed' : (s === 'confirmed' ? 'active' : '') %>">
-          <div class="timeline-node"><i class="fa-solid fa-heart-pulse"></i></div>
-          <div class="timeline-label">3. GAMCA Medical</div>
-        </div>
-
-        <div class="timeline-step <%= step4Done ? (step5Done ? 'completed' : 'active') : '' %>">
-          <div class="timeline-node"><i class="fa-solid fa-passport"></i></div>
-          <div class="timeline-label">4. Visa Stamping</div>
-        </div>
-
-        <div class="timeline-step <%= isBackedOut ? 'backed-out' : (step5Done ? 'completed' : '') %>">
-          <div class="timeline-node">
-            <i class="fa-solid <%= isBackedOut ? 'fa-user-xmark' : 'fa-plane-departure' %>"></i>
-          </div>
-          <div class="timeline-label"><%= isBackedOut ? 'Backed Out' : '5. Deployed' %></div>
-        </div>
+      <div class="timeline-step <%= isBackedOut ? 'backed-out' : (step5Done ? 'completed' : '') %>">
+        <div class="timeline-node"><i class="fa-solid <%= isBackedOut ? 'fa-user-xmark' : 'fa-plane-departure' %>"></i></div>
+        <div class="timeline-label"><%= isBackedOut ? 'Backed Out' : '5. Deployed' %></div>
       </div>
     </div>
+  </div>
 
-    <!-- Main Content Grid -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
-      
-      <!-- Left Column: Details & Documents -->
-      <div>
-        
-        <!-- Candidate Profile Card -->
-        <div class="card-panel" style="margin-bottom: 24px;">
-          <h2 style="font-size: 1.15rem; color: #fff; margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
-            <i class="fa-solid fa-id-card-clip" style="color: var(--admin-gold); margin-right: 6px;"></i> Candidate Identification &amp; Credentials
+  <!-- Main Responsive Detail Grid -->
+  <div class="crm-detail-grid">
+
+    <!-- Left Column: Profile + Edit Job/Country + Document Vault/Merger -->
+    <div>
+      <div class="card-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
+          <h2 style="font-size: 1.12rem; color: #fff; margin: 0;">
+            <i class="fa-solid fa-id-card-clip" style="color: var(--admin-gold); margin-right: 6px;"></i> Candidate Profile &amp; Job Allocation
           </h2>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.9rem;">
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Full Name</span>
-              <strong style="color: #fff; font-size: 1.05rem;"><%= candidate.full_name %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Trade / Skill Position</span>
-              <strong style="color: var(--admin-cyan);"><%= candidate.trade %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Contact Phone</span>
-              <strong style="color: #fff;"><%= candidate.phone %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">WhatsApp</span>
-              <strong style="color: #34d399;"><%= candidate.whatsapp || candidate.phone %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Target Destination</span>
-              <strong style="color: #fff;"><%= candidate.destination %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Experience</span>
-              <strong style="color: #fff;"><%= candidate.experience || 'Not Specified' %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Passport Number</span>
-              <strong style="color: var(--admin-gold); font-family: 'Space Grotesk', monospace;"><%= candidate.passport_no || 'Not Provided' %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">Passport Expiry</span>
-              <strong style="color: #fff;"><%= candidate.passport_expiry ? new Date(candidate.passport_expiry).toLocaleDateString('en-GB') : 'N/A' %></strong>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">GAMCA Medical Status</span>
-              <span style="font-weight: 700; color: <%= (candidate.gamca_status === 'Passed / Fit') ? '#34d399' : '#e2e8f0' %>;">
-                <%= candidate.gamca_status || 'Pending' %>
-              </span>
-            </div>
-
-            <div>
-              <span style="color: var(--admin-text-muted); display: block;">City &amp; State</span>
-              <strong style="color: #fff;"><%= [candidate.city, candidate.state, candidate.nationality].filter(Boolean).join(', ') %></strong>
-            </div>
-          </div>
-
-          <% if (candidate.notes) { %>
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--admin-border);">
-              <span style="color: var(--admin-text-muted); display: block; font-size: 0.8rem; text-transform: uppercase;">Intake Notes &amp; History:</span>
-              <p style="margin: 4px 0 0 0; color: #cbd5e1; font-size: 0.88rem; white-space: pre-wrap;"><%= candidate.notes %></p>
-            </div>
-          <% } %>
+          <button type="button" onclick="toggleAgentEditProfile()" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; min-height: auto;">
+            <i class="fa-solid fa-pen-to-square"></i><span>Edit Details / Job</span>
+          </button>
         </div>
 
-        <!-- Documents Dossier Card -->
-        <div class="card-panel">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
-            <h2 style="font-size: 1.15rem; color: #fff; margin: 0;">
-              <i class="fa-solid fa-folder-open" style="color: var(--admin-cyan); margin-right: 6px;"></i> Attached Document Files
-            </h2>
-            <span style="font-size: 0.8rem; color: var(--admin-text-muted);">
-              <%= (candidate.documents || []).length %> Attached Files
-            </span>
+        <div class="crm-grid-2" style="font-size: 0.9rem;">
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Full Name</span>
+            <strong style="color: #fff;"><%= candidate.full_name %></strong>
           </div>
-
-          <% if (candidate.documents && candidate.documents.length > 0) { %>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              <% candidate.documents.forEach((doc, idx) => { %>
-                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); border: 1px solid var(--admin-border); border-radius: 8px; padding: 10px 14px;">
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <i class="fa-solid <%= doc.mimetype === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image' %>" style="color: var(--admin-gold); font-size: 1.2rem;"></i>
-                    <div>
-                      <div style="font-size: 0.9rem; font-weight: 600; color: #fff;">
-                        <%= doc.originalName || doc.filename %>
-                      </div>
-                      <small style="color: var(--admin-text-muted); font-size: 0.78rem;">
-                        Type: <span style="text-transform: capitalize;"><%= doc.type ? doc.type.replace(/_/g, ' ') : 'General' %></span>
-                      </small>
-                    </div>
-                  </div>
-
-                  <div>
-                    <a href="<%= doc.path %>" target="_blank" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
-                      <i class="fa-solid fa-download"></i> View
-                    </a>
-                  </div>
-                </div>
-              <% }); %>
-            </div>
-          <% } else { %>
-            <p style="color: var(--admin-text-muted); font-size: 0.9rem; margin: 0;">
-              No separate document files uploaded for this candidate.
-            </p>
-          <% } %>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Allocated Job Post &amp; Position</span>
+            <strong style="color: var(--admin-cyan);"><%= candidate.job_code ? `[${candidate.job_code}] ` : '' %><%= candidate.trade %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Target Country</span>
+            <strong style="color: #fff;"><%= candidate.destination %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Phone / WhatsApp</span>
+            <strong style="color: #34d399;"><%= candidate.phone %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Experience</span>
+            <strong style="color: #fff;"><%= candidate.experience || 'Not Specified' %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Passport No &amp; Expiry</span>
+            <strong style="color: var(--admin-gold); font-family: 'Space Grotesk', monospace;"><%= candidate.passport_no || 'Not Provided' %><%= candidate.passport_expiry ? ' (' + new Date(candidate.passport_expiry).toLocaleDateString('en-GB') + ')' : '' %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">GAMCA Medical Status</span>
+            <strong style="color: <%= (candidate.gamca_status === 'Passed / Fit') ? '#34d399' : '#e2e8f0' %>;"><%= candidate.gamca_status || 'Pending' %></strong>
+          </div>
+          <div>
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">City / Nationality</span>
+            <strong style="color: #fff;"><%= [candidate.city, candidate.state, candidate.nationality].filter(Boolean).join(', ') %></strong>
+          </div>
         </div>
 
-      </div>
-
-      <!-- Right Column: Dossier Card & Agency Attribution -->
-      <div>
-        
-        <!-- Merged Master Dossier Box -->
-        <div class="card-panel" style="border: 1.5px solid var(--admin-border-gold); background: linear-gradient(135deg, rgba(8, 22, 54, 0.95) 0%, rgba(3, 10, 26, 0.98) 100%);">
-          <div style="text-align: center; padding: 12px 0 20px 0;">
-            <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(212, 175, 55, 0.15); border: 1px solid var(--admin-border-gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; color: var(--admin-gold); font-size: 1.6rem;">
-              <i class="fa-solid fa-file-pdf"></i>
-            </div>
-            <h3 style="color: #fff; margin: 0 0 6px 0; font-size: 1.1rem;">Official Candidate Dossier</h3>
-            <p style="color: var(--admin-text-muted); font-size: 0.8rem; margin: 0;">
-              Compiled Master PDF Document
-            </p>
+        <% if (candidate.notes) { %>
+          <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--admin-border);">
+            <span style="color: var(--admin-text-muted); display: block; font-size: 0.76rem; text-transform: uppercase;">Notes &amp; Remarks</span>
+            <p style="margin: 4px 0 0 0; color: #cbd5e1; font-size: 0.86rem; white-space: pre-wrap;"><%= candidate.notes %></p>
           </div>
+        <% } %>
 
-          <% if (candidate.merged_dossier_pdf) { %>
-            <a href="<%= candidate.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem;">
-              <i class="fa-solid fa-download"></i>
-              <span>Download Master Dossier</span>
-            </a>
-            <div style="font-size: 0.75rem; color: var(--admin-text-muted); text-align: center; margin-top: 10px;">
-              Ready for Embassy, Client Interview &amp; Visa Stamping
+        <!-- Collapsible Inline Profile & Job Editor -->
+        <div id="agentEditProfileBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(212, 175, 55, 0.35);">
+          <form action="/agent/candidates/<%= candidate.id %>/edit" method="POST">
+            <div class="crm-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="edit_job_code">Assigned Active Job Post</label>
+                <select id="edit_job_code" name="job_code" class="form-control" style="background: #081636;" onchange="syncAgentEditJob(this)">
+                  <option value="__custom__" <%= !candidate.job_code ? 'selected' : '' %>>-- Custom Position --</option>
+                  <% (activeJobs || []).forEach(j => { %>
+                    <option value="<%= j.job_code %>" data-title="<%= j.title %>" data-country="<%= j.country %>" <%= candidate.job_code === j.job_code ? 'selected' : '' %>>
+                      <%= j.flag %> [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit_destination">Target Country</label>
+                <select id="edit_destination" name="destination" class="form-control" style="background: #081636;">
+                  <% if (candidate.destination && !(standardCountries || []).some(c => c.toLowerCase() === candidate.destination.toLowerCase())) { %>
+                    <option value="<%= candidate.destination %>" selected><%= candidate.destination %></option>
+                  <% } %>
+                  <% (standardCountries || []).forEach(cOpt => { %>
+                    <option value="<%= cOpt %>" <%= (candidate.destination || '').toLowerCase() === cOpt.toLowerCase() ? 'selected' : '' %>><%= cOpt %></option>
+                  <% }); %>
+                </select>
+              </div>
             </div>
-          <% } else { %>
-            <div style="text-align: center; color: var(--admin-text-muted); font-size: 0.85rem; padding: 10px;">
-              No documents available to compile.
+            <div class="crm-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="edit_trade">Position / Trade *</label>
+                <input type="text" id="edit_trade" name="trade" class="form-control" value="<%= candidate.trade %>" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit_full_name">Full Name *</label>
+                <input type="text" id="edit_full_name" name="full_name" class="form-control" value="<%= candidate.full_name %>" required />
+              </div>
             </div>
-          <% } %>
-        </div>
-
-        <!-- Candidate Pipeline Status & Backout Actions -->
-        <div class="card-panel" style="margin-top: 20px; border: 1.5px solid <%= candidate.status === 'Backed Out' ? '#ef4444' : 'var(--admin-border-gold)' %>;">
-          <h4 style="color: #fff; margin-top: 0; margin-bottom: 12px; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center;">
-            <span><i class="fa-solid fa-arrows-spin" style="color: var(--admin-gold); margin-right: 6px;"></i> Update Candidate Stage</span>
-          </h4>
-
-          <form action="/agent/candidates/<%= candidate.id %>/status" method="POST" id="agentStatusForm">
-            <div class="form-group">
-              <label class="form-label" for="agent_status_select" style="font-size: 0.8rem;">Recruitment Stage</label>
-              <select name="status" id="agent_status_select" class="form-control" style="background: #081636;" onchange="handleAgentStatusChange(this.value)">
-                <option value="Confirmed" <%= candidate.status === 'Confirmed' ? 'selected' : '' %>>Confirmed (Ready to Pay &amp; Mobilize)</option>
-                <option value="In-Progress" <%= candidate.status === 'In-Progress' ? 'selected' : '' %>>In-Progress (Trade / GAMCA / Embassy)</option>
-                <option value="Placed" <%= candidate.status === 'Placed' ? 'selected' : '' %>>Placed (Visa Issued &amp; Deployed)</option>
-                <option value="Backed Out" <%= candidate.status === 'Backed Out' ? 'selected' : '' %>>🚨 Backed Out (Candidate Withdrawn)</option>
-              </select>
+            <div class="crm-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="edit_phone">Phone *</label>
+                <input type="tel" id="edit_phone" name="phone" class="form-control" value="<%= candidate.phone %>" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit_passport_no">Passport Number</label>
+                <input type="text" id="edit_passport_no" name="passport_no" class="form-control" value="<%= candidate.passport_no || '' %>" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="edit_gamca_status">GAMCA Status</label>
+                <select id="edit_gamca_status" name="gamca_status" class="form-control" style="background: #081636;">
+                  <option value="Pending" <%= candidate.gamca_status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                  <option value="In-Process" <%= candidate.gamca_status === 'In-Process' ? 'selected' : '' %>>In-Process</option>
+                  <option value="Passed / Fit" <%= candidate.gamca_status === 'Passed / Fit' ? 'selected' : '' %>>Passed / Fit</option>
+                  <option value="Unfit" <%= candidate.gamca_status === 'Unfit' ? 'selected' : '' %>>Unfit</option>
+                </select>
+              </div>
             </div>
-
-            <!-- Backout Reason (Conditional / Highlighted) -->
-            <div class="form-group" id="backoutReasonGroup" style="<%= candidate.status === 'Backed Out' ? 'display: block;' : 'display: none;' %> background: rgba(239, 68, 68, 0.08); padding: 12px; border-radius: 8px; border: 1px dashed #ef4444;">
-              <label class="form-label" for="reason" style="color: #fca5a5; font-size: 0.82rem;">
-                <i class="fa-solid fa-triangle-exclamation"></i> Reason for Backout (Admin Alert) *
-              </label>
-              <textarea name="reason" id="backout_reason" class="form-control" rows="2" placeholder="e.g. Candidate accepted another job / Family refused overseas travel..."><%= candidate.backout_reason || '' %></textarea>
-              <small style="color: #f87171; font-size: 0.74rem;">NG Global Admin will be notified immediately upon submission.</small>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="agent_notes" style="font-size: 0.8rem;">Agent Notes / Status Update</label>
-              <textarea name="notes" id="agent_notes" class="form-control" rows="2" placeholder="Interview remarks, client feedback..."></textarea>
-            </div>
-
-            <button type="submit" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.88rem;">
-              <i class="fa-solid fa-floppy-disk"></i>
-              <span>Save Status &amp; Notify Admin</span>
+            <button type="submit" class="btn-admin btn-admin-primary">
+              <i class="fa-solid fa-floppy-disk"></i><span>Save Profile &amp; Allocation</span>
             </button>
           </form>
-
-          <% if (candidate.status !== 'Backed Out') { %>
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--admin-border); text-align: center;">
-              <button type="button" onclick="triggerBackoutPrompt()" class="btn-admin btn-admin-danger" style="width: 100%; justify-content: center; padding: 8px; font-size: 0.82rem; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5;">
-                <i class="fa-solid fa-user-xmark"></i>
-                <span>Report Candidate Backed Out</span>
-              </button>
-            </div>
-          <% } %>
         </div>
-
-        <!-- Agency Source Attribution -->
-        <div class="card-panel" style="margin-top: 20px;">
-          <h4 style="color: #fff; margin-top: 0; margin-bottom: 12px; font-size: 0.95rem;">
-            <i class="fa-solid fa-handshake" style="color: var(--admin-gold); margin-right: 6px;"></i> Sourcing Partner
-          </h4>
-          <p style="color: #e2e8f0; font-size: 0.9rem; margin: 0 0 4px 0; font-weight: 600;">
-            <%= agent.agency_name %>
-          </p>
-          <p style="color: var(--admin-text-muted); font-size: 0.8rem; margin: 0;">
-            Handle: <strong style="color: var(--admin-gold);"><%= agent.username %></strong>
-          </p>
-          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: 0.8rem; color: var(--admin-text-muted);">
-            Submission Date: <%= new Date(candidate.created_at || Date.now()).toLocaleDateString('en-GB') %>
-          </div>
-        </div>
-
       </div>
 
+      <!-- Unified Document Vault, Compression & Master PDF Merge Controls -->
+      <%- include('../partials/dossier-manager', {
+        candidate,
+        baseActionPath: '/agent/candidates/' + candidate.id,
+        docSlots,
+        formatBytes,
+        getDocMeta,
+        docsUploaded,
+        merged,
+        docDeleted,
+        docError
+      }) %>
     </div>
 
-  </main>
+    <!-- Right Column: Stage & Backout + Attribution -->
+    <div>
+      <div class="card-panel" style="border: 1.5px solid <%= candidate.status === 'Backed Out' ? '#ef4444' : 'var(--admin-border-gold)' %>;">
+        <h4 style="color: #fff; margin-top: 0; margin-bottom: 12px; font-size: 0.98rem;">
+          <i class="fa-solid fa-arrows-spin" style="color: var(--admin-gold); margin-right: 6px;"></i> Update Candidate Stage
+        </h4>
 
-  <script>
-    function handleAgentStatusChange(val) {
-      const reasonGroup = document.getElementById('backoutReasonGroup');
-      const reasonText = document.getElementById('backout_reason');
-      if (val === 'Backed Out') {
-        reasonGroup.style.display = 'block';
-        reasonText.required = true;
-        reasonText.focus();
-      } else {
-        reasonGroup.style.display = 'none';
-        reasonText.required = false;
+        <form action="/agent/candidates/<%= candidate.id %>/status" method="POST" id="agentStatusForm">
+          <div class="form-group">
+            <label class="form-label" for="agent_status_select" style="font-size: 0.82rem;">Recruitment Stage</label>
+            <select name="status" id="agent_status_select" class="form-control" style="background: #081636;" onchange="handleAgentStatusChange(this.value)">
+              <option value="Confirmed" <%= candidate.status === 'Confirmed' ? 'selected' : '' %>>Confirmed (Ready to Pay &amp; Mobilize)</option>
+              <option value="In-Progress" <%= candidate.status === 'In-Progress' ? 'selected' : '' %>>In-Progress (Trade / GAMCA / Embassy)</option>
+              <option value="Placed" <%= candidate.status === 'Placed' ? 'selected' : '' %>>Placed (Visa Issued &amp; Deployed)</option>
+              <option value="Backed Out" <%= candidate.status === 'Backed Out' ? 'selected' : '' %>>Backed Out (Candidate Withdrawn)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="backoutReasonGroup" style="<%= candidate.status === 'Backed Out' ? 'display: block;' : 'display: none;' %> background: rgba(239, 68, 68, 0.08); padding: 12px; border-radius: 8px; border: 1px dashed #ef4444;">
+            <label class="form-label" for="backout_reason" style="color: #fca5a5; font-size: 0.82rem;">Reason for Backout (Admin Alert) *</label>
+            <textarea name="reason" id="backout_reason" class="form-control" rows="2" placeholder="Explain withdrawal reason..."><%= candidate.backout_reason || '' %></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="agent_notes" style="font-size: 0.82rem;">Agent Notes / Status Update</label>
+            <textarea name="notes" id="agent_notes" class="form-control" rows="2" placeholder="Interview remarks, client feedback..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-floppy-disk"></i><span>Save Stage &amp; Notify HQ</span>
+          </button>
+        </form>
+
+        <% if (candidate.status !== 'Backed Out') { %>
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--admin-border);">
+            <button type="button" onclick="triggerBackoutPrompt()" class="btn-admin btn-admin-danger" style="width: 100%; justify-content: center;">
+              <i class="fa-solid fa-user-xmark"></i><span>Report Candidate Backed Out</span>
+            </button>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card-panel">
+        <h4 style="color: #fff; margin-top: 0; margin-bottom: 10px; font-size: 0.95rem;">
+          <i class="fa-solid fa-handshake" style="color: var(--admin-gold); margin-right: 6px;"></i> Sourcing Partner
+        </h4>
+        <p style="color: #e2e8f0; font-size: 0.9rem; margin: 0 0 4px 0; font-weight: 600;"><%= agent.agency_name %></p>
+        <p style="color: var(--admin-text-muted); font-size: 0.8rem; margin: 0;">Handle: <strong style="color: var(--admin-gold);"><%= agent.username %></strong></p>
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: 0.78rem; color: var(--admin-text-muted);">
+          Submitted: <%= new Date(candidate.created_at || Date.now()).toLocaleDateString('en-GB') %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  function toggleAgentEditProfile() {
+    const el = document.getElementById('agentEditProfileBox');
+    if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+  function syncAgentEditJob(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt) return;
+    const t = opt.getAttribute('data-title');
+    const c = opt.getAttribute('data-country');
+    if (t) document.getElementById('edit_trade').value = t;
+    if (c) {
+      const ds = document.getElementById('edit_destination');
+      let m = Array.from(ds.options).find(o => o.value.toLowerCase() === c.toLowerCase());
+      if (!m) { m = new Option(c, c, true, true); ds.add(m, 0); }
+      ds.value = m.value;
+    }
+  }
+  function handleAgentStatusChange(val) {
+    const reasonGroup = document.getElementById('backoutReasonGroup');
+    const reasonText = document.getElementById('backout_reason');
+    if (val === 'Backed Out') {
+      reasonGroup.style.display = 'block';
+      reasonText.required = true;
+      reasonText.focus();
+    } else {
+      reasonGroup.style.display = 'none';
+      reasonText.required = false;
+    }
+  }
+  function triggerBackoutPrompt() {
+    const select = document.getElementById('agent_status_select');
+    select.value = 'Backed Out';
+    handleAgentStatusChange('Backed Out');
+    const customReason = prompt('Enter reason for candidate backout:');
+    if (customReason && customReason.trim()) {
+      document.getElementById('backout_reason').value = customReason.trim();
+      if (confirm('Confirm reporting this candidate as BACKED OUT to NG Global Admin?')) {
+        document.getElementById('agentStatusForm').submit();
       }
     }
-
-    function triggerBackoutPrompt() {
-      const select = document.getElementById('agent_status_select');
-      select.value = 'Backed Out';
-      handleAgentStatusChange('Backed Out');
-      
-      const customReason = prompt('Please enter the reason for candidate backout (NG Global Admin will be alerted immediately):');
-      if (customReason && customReason.trim()) {
-        document.getElementById('backout_reason').value = customReason.trim();
-        if (confirm('Confirm reporting this candidate as BACKED OUT to NG Global Admin?')) {
-          document.getElementById('agentStatusForm').submit();
-        }
-      }
-    }
-  </script>
+  }
+</script>
 
 </body>
 </html>

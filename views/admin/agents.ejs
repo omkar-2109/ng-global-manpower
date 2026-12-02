@@ -54,7 +54,7 @@
   <% } %>
 
   <!-- Agent Summary Metrics -->
-  <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 24px;">
+  <div class="crm-metrics-3">
     <div class="metric-card">
       <div class="metric-card-header">
         <span class="metric-label">Active Partner Agencies</span>
@@ -94,7 +94,7 @@
   <!-- Agents Table -->
   <div class="table-card">
     <div class="table-responsive">
-      <table class="admin-table">
+      <table class="admin-table mobile-stack-table">
         <thead>
           <tr>
             <th>Agency / Agent Name</th>
@@ -110,7 +110,7 @@
           <% if (agents && agents.length > 0) { %>
             <% agents.forEach(agent => { %>
               <tr>
-                <td>
+                <td data-label="Agency">
                   <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">
                     <%= agent.agency_name || agent.name %>
                   </div>
@@ -118,7 +118,7 @@
                     <i class="fa-solid fa-user-tie" style="margin-right: 4px;"></i> <%= agent.name %>
                   </div>
                 </td>
-                <td>
+                <td data-label="Handle / URL">
                   <div style="font-family: monospace; color: var(--admin-gold); font-size: 0.85rem; font-weight: 600;">
                     <%= agent.username %>
                   </div>
@@ -128,38 +128,38 @@
                     </a>
                   </div>
                 </td>
-                <td>
+                <td data-label="Contact">
                   <div style="color: #fff; font-size: 0.85rem;">
                     <i class="fa-solid fa-phone" style="margin-right: 4px; color: var(--admin-gold);"></i> <%= agent.phone || 'N/A' %>
                   </div>
-                  <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
+                  <div style="font-size: 0.8rem; color: var(--admin-text-muted); overflow-wrap: anywhere;">
                     <%= agent.email %>
                   </div>
                   <% if (agent.city || agent.state) { %>
                     <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 2px;">
-                      📍 <%= [agent.city, agent.state, agent.country].filter(Boolean).join(', ') %>
+                      <%= [agent.city, agent.state, agent.country].filter(Boolean).join(', ') %>
                     </div>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="License">
                   <span style="font-family: monospace; font-size: 0.8rem; color: #e2e8f0; background: rgba(255, 255, 255, 0.05); padding: 2px 6px; border-radius: 4px;">
                     <%= agent.license_no || 'Pending Verification' %>
                   </span>
                 </td>
-                <td>
+                <td data-label="Candidates">
                   <span style="font-size: 1rem; font-weight: 700; color: #34d399;">
                     <%= agent.candidates_count || 0 %>
                   </span>
                   <div style="font-size: 0.75rem; color: var(--admin-text-muted);">dossiers</div>
                 </td>
-                <td>
+                <td data-label="Status">
                   <% if (agent.status === 'active') { %>
                     <span class="status-badge placed">Active</span>
                   <% } else { %>
-                    <span class="status-badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171;">Suspended</span>
+                    <span class="status-badge error">Suspended</span>
                   <% } %>
                 </td>
-                <td style="text-align: right; white-space: nowrap;">
+                <td data-label="Actions" style="text-align: right; white-space: nowrap;">
                   <button type="button" class="btn-admin btn-admin-secondary" style="padding: 6px 10px; font-size: 0.82rem; margin-right: 4px; color: #f59e0b; border-color: rgba(245, 158, 11, 0.4);" onclick="openResetModal('<%= agent.id %>', '<%= (agent.agency_name || agent.name).replace(/'/g, '\\\'') %>', '<%= agent.username %>')" title="Reset Agent Password">
                     <i class="fa-solid fa-key"></i>
                     <span>Reset Pass</span>

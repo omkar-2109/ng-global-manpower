@@ -1,5 +1,6 @@
 const authService = require('../services/authService');
 const documentService = require('../services/documentService');
+const candidatePortalService = require('../services/candidatePortalService');
 const Lead = require('../models/Lead');
 const Agent = require('../models/Agent');
 const Notification = require('../models/Notification');
@@ -109,10 +110,13 @@ const agentController = {
         }
       ];
 
+      const activeJobs = candidatePortalService.getActiveJobsForForm();
+
       res.render('agent/dashboard', {
         title: `${req.agent.agency_name} | Agent Intelligence Portal | NG Global`,
         agent: req.agent,
         candidates,
+        activeJobs,
         metrics,
         analytics,
         notifications: agentNotifications,
@@ -188,96 +192,46 @@ const agentController = {
 
   // New Candidate Intake Form
   showCandidateForm(req, res) {
+    const activeJobs = candidatePortalService.getActiveJobsForForm();
+    const preselectedKey = (req.query.job || '').trim();
+    const preselectedJob = preselectedKey
+      ? activeJobs.find(j => j.job_code === preselectedKey || String(j.id) === preselectedKey) || null
+      : null;
+
     res.render('agent/candidate-new', {
       title: 'New Candidate Intake & Document Dossier | NG Global',
       agent: req.agent,
+      activeJobs,
+      preselectedJob,
+      docSlots: documentService.DOC_SLOT_CONFIG,
+      standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+      formAction: '/agent/candidates',
+      cancelUrl: '/agent/dashboard',
       path: '/agent/candidates/new',
-      error: null
+      error: req.query.error || null
     });
   },
 
-  // Submit Candidate with Compressed Documents & PDF Merging
-  async createCandidate(req, res, next) {
+  // Submit Candidate with Job Post + Country, Compressed Documents & PDF Merging
+  async createCandidate(req, res) {
     try {
-      const {
-        full_name,
-        phone,
-        whatsapp,
-        email,
-        trade,
-        destination,
-        experience,
-        city,
-        state,
-        nationality,
-        passport_no,
-        passport_expiry,
-        dob,
-        gamca_status,
-        notes
-      } = req.body;
-
-      if (!full_name || !phone || !trade) {
-        throw new Error('Full Name, Contact Phone, and Trade Applied are required.');
-      }
-
-      // Process uploaded files with compression
-      let processedFiles = [];
-      let mergedPdfPath = null;
-
-      if (req.files && Object.keys(req.files).length > 0) {
-        const { candidateFolder, files } = await documentService.processCandidateFiles(full_name, req.files);
-        processedFiles = files;
-
-        // Automatically merge all files (PDF, JPG, PNG) into a single master PDF
-        if (processedFiles.length > 0) {
-          mergedPdfPath = await documentService.mergeCandidateDossier(full_name, processedFiles, candidateFolder);
-        }
-      }
-
-      const candidate = Lead.create({
-        full_name,
-        phone,
-        whatsapp: whatsapp || phone,
-        email: email || '',
-        trade,
-        destination: destination || 'Gulf Countries',
-        experience: experience || '1 to 2 Years',
-        city: city || 'Not Specified',
-        state: state || '',
-        nationality: nationality || 'Indian',
-        passport_no,
-        passport_expiry,
-        dob,
-        gamca_status: gamca_status || 'Pending',
-        source: 'agent_portal',
-        lead_type: 'confirmed_candidate',
-        agent_id: req.agent.id,
-        agent_username: req.agent.username,
-        documents: processedFiles,
-        merged_dossier_pdf: mergedPdfPath,
-        status: 'Confirmed',
-        notes: notes ? `[Agent: ${req.agent.name}] ${notes}` : `Submitted via partner agency: ${req.agent.agency_name} (Confirmed & Ready to Pay)`
-      });
-
-      Agent.incrementCandidateCount(req.agent.id);
-
-      // Notify Admin immediately of new confirmed candidate with documentation
-      Notification.create({
-        type: 'new_confirmed_candidate',
-        title: `⭐ New Confirmed Candidate: ${candidate.full_name}`,
-        message: `Partner agency ${req.agent.agency_name} registered confirmed candidate #${candidate.id} (${candidate.full_name} - ${candidate.trade}) ready to pay and mobilize.`,
-        lead_id: candidate.id,
-        agent_id: req.agent.id,
-        agent_name: req.agent.agency_name,
-        priority: 'high'
-      });
-
+      const candidate = await candidatePortalService.createCandidateWithDossier(
+        req.body,
+        req.files,
+        { agent: req.agent }
+      );
       res.redirect(`/agent/candidates/${candidate.id}?created=true`);
     } catch (err) {
+      const activeJobs = candidatePortalService.getActiveJobsForForm();
       res.render('agent/candidate-new', {
         title: 'New Candidate Intake & Document Dossier | NG Global',
         agent: req.agent,
+        activeJobs,
+        preselectedJob: null,
+        docSlots: documentService.DOC_SLOT_CONFIG,
+        standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+        formAction: '/agent/candidates',
+        cancelUrl: '/agent/dashboard',
         path: '/agent/candidates/new',
         error: err.message,
         formData: req.body
@@ -285,7 +239,7 @@ const agentController = {
     }
   },
 
-  // View Candidate Details & Dossier Download
+  // View Candidate Details, Document Vault & Dossier Merge
   showCandidateDetail(req, res, next) {
     try {
       const candidate = Lead.findById(req.params.id);
@@ -297,12 +251,84 @@ const agentController = {
         title: `Candidate: ${candidate.full_name} | NG Global`,
         candidate,
         agent: req.agent,
+        activeJobs: candidatePortalService.getActiveJobsForForm(),
+        docSlots: documentService.DOC_SLOT_CONFIG,
+        standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+        formatBytes: documentService.formatBytes,
+        getDocMeta: documentService.getDocMeta,
         created: req.query.created === 'true',
         statusUpdated: req.query.statusUpdated === 'true',
+        profileUpdated: req.query.profileUpdated === 'true',
+        docsUploaded: req.query.docsUploaded === 'true',
+        merged: req.query.merged === 'true',
+        docDeleted: req.query.docDeleted === 'true',
+        docError: req.query.docError || null,
         path: '/agent/dashboard'
       });
     } catch (err) {
       next(err);
+    }
+  },
+
+  // Update Candidate Profile, Job Post & Country (Agent Action)
+  updateCandidateProfile(req, res, next) {
+    try {
+      const candidate = Lead.findById(req.params.id);
+      if (!candidate || candidate.agent_id !== req.agent.id) {
+        return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
+      }
+      candidatePortalService.updateCandidateDetails(candidate, req.body);
+      res.redirect(`/agent/candidates/${candidate.id}?profileUpdated=true`);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Append / Compress Additional Documents & Auto-Compile Master PDF (Agent Action)
+  async uploadCandidateDocuments(req, res) {
+    try {
+      const candidate = Lead.findById(req.params.id);
+      if (!candidate || candidate.agent_id !== req.agent.id) {
+        return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
+      }
+      if (!req.files || Object.keys(req.files).length === 0) {
+        return res.redirect(`/agent/candidates/${candidate.id}?docError=${encodeURIComponent('Please select at least one document file to upload.')}`);
+      }
+      await candidatePortalService.appendCandidateDocuments(candidate, req.files, `agent:${req.agent.username}`, req.body);
+      res.redirect(`/agent/candidates/${candidate.id}?docsUploaded=true`);
+    } catch (err) {
+      res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
+    }
+  },
+
+  // Merge All or Selected Documents into Single Master PDF (Agent Action)
+  async mergeCandidateDocuments(req, res) {
+    try {
+      const candidate = Lead.findById(req.params.id);
+      if (!candidate || candidate.agent_id !== req.agent.id) {
+        return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
+      }
+      await candidatePortalService.mergeCandidateDocuments(candidate, {
+        selectedDocIds: req.body.docIds,
+        includeCoverSheet: req.body.include_cover_sheet !== '0'
+      });
+      res.redirect(`/agent/candidates/${candidate.id}?merged=true`);
+    } catch (err) {
+      res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
+    }
+  },
+
+  // Remove Individual Document from Vault & Refresh Master PDF (Agent Action)
+  async deleteCandidateDocument(req, res) {
+    try {
+      const candidate = Lead.findById(req.params.id);
+      if (!candidate || candidate.agent_id !== req.agent.id) {
+        return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
+      }
+      await candidatePortalService.removeCandidateDocument(candidate, req.body.docKey);
+      res.redirect(`/agent/candidates/${candidate.id}?docDeleted=true`);
+    } catch (err) {
+      res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
     }
   },
 

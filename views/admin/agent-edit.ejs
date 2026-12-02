@@ -26,7 +26,7 @@
       
       <form action="<%= isEdit ? '/admin/agents/' + agent.id + '/edit' : '/admin/agents' %>" method="POST">
         
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="name">Agent / Principal Name *</label>
             <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Vikram Sharma" value="<%= agent.name || '' %>" required />
@@ -38,7 +38,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="username">Subdomain Slug / Login Handle *</label>
             <div style="position: relative;">
@@ -55,7 +55,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="phone">Contact Phone / WhatsApp *</label>
             <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g. +91 98123 45670" value="<%= agent.phone || '' %>" required />
@@ -67,7 +67,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div class="crm-grid-3">
           <div class="form-group">
             <label class="form-label" for="city">City</label>
             <input type="text" id="city" name="city" class="form-control" placeholder="e.g. Chandigarh" value="<%= agent.city || '' %>" />
@@ -101,9 +101,9 @@
           <% } %>
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <div class="crm-grid-2">
           <div class="form-group">
-            <label class="form-label" for="commission_notes">Commission & Placement Notes</label>
+            <label class="form-label" for="commission_notes">Commission &amp; Placement Notes</label>
             <input type="text" id="commission_notes" name="commission_notes" class="form-control" placeholder="e.g. 15% referral bonus on successful GCC placement" value="<%= agent.commission_notes || '' %>" />
           </div>
 

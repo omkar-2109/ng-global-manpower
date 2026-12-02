@@ -7,8 +7,12 @@
       <h1>Candidate Application Dossiers</h1>
       <p>Filter, evaluate trade credentials, and coordinate official embassy visa processing.</p>
     </div>
-    <div style="display: flex; gap: 12px;">
-      <a href="/admin/leads/export" class="btn-admin btn-admin-primary">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="/admin/leads/new" class="btn-admin btn-admin-primary">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Add Candidate &amp; Docs</span>
+      </a>
+      <a href="/admin/leads/export" class="btn-admin btn-admin-secondary">
         <i class="fa-solid fa-download"></i>
         <span>Download CSV Roster</span>
       </a>
@@ -70,12 +74,30 @@
         <!-- Trade Filter -->
         <select name="trade" class="filter-select" onchange="this.form.submit()">
           <option value="">All Trade Categories</option>
-          <option value="Construction" <%= filter && filter.trade === 'Construction' ? 'selected' : '' %>>Construction & Infrastructure</option>
-          <option value="Manufacturing" <%= filter && filter.trade === 'Manufacturing' ? 'selected' : '' %>>Manufacturing & Welding</option>
-          <option value="Logistics" <%= filter && filter.trade === 'Logistics' ? 'selected' : '' %>>Logistics & Heavy Driving</option>
-          <option value="Electrical" <%= filter && filter.trade === 'Electrical' ? 'selected' : '' %>>Electrical & MEP</option>
-          <option value="Hospitality" <%= filter && filter.trade === 'Hospitality' ? 'selected' : '' %>>Hospitality & Catering</option>
+          <option value="Construction" <%= filter && filter.trade === 'Construction' ? 'selected' : '' %>>Construction &amp; Infrastructure</option>
+          <option value="Manufacturing" <%= filter && filter.trade === 'Manufacturing' ? 'selected' : '' %>>Manufacturing &amp; Welding</option>
+          <option value="Logistics" <%= filter && filter.trade === 'Logistics' ? 'selected' : '' %>>Logistics &amp; Heavy Driving</option>
+          <option value="Electrical" <%= filter && filter.trade === 'Electrical' ? 'selected' : '' %>>Electrical &amp; MEP</option>
+          <option value="Hospitality" <%= filter && filter.trade === 'Hospitality' ? 'selected' : '' %>>Hospitality &amp; Catering</option>
         </select>
+
+        <!-- Destination Filter -->
+        <select name="destination" class="filter-select" onchange="this.form.submit()">
+          <option value="">All Countries</option>
+          <% (typeof standardCountries !== 'undefined' ? standardCountries : []).forEach(cOpt => { %>
+            <option value="<%= cOpt.split('(')[0].trim() %>" <%= filter && filter.destination === cOpt.split('(')[0].trim() ? 'selected' : '' %>><%= cOpt.split('(')[0].trim() %></option>
+          <% }); %>
+        </select>
+
+        <!-- Job Code Filter -->
+        <% if (typeof activeJobs !== 'undefined' && activeJobs && activeJobs.length > 0) { %>
+          <select name="job_code" class="filter-select" onchange="this.form.submit()">
+            <option value="">All Job Quotas</option>
+            <% activeJobs.forEach(j => { %>
+              <option value="<%= j.job_code %>" <%= filter && filter.job_code === j.job_code ? 'selected' : '' %>>[<%= j.job_code %>] <%= j.title.slice(0, 22) %></option>
+            <% }); %>
+          </select>
+        <% } %>
       </div>
 
       <div style="display: flex; gap: 10px;">
@@ -83,7 +105,7 @@
           <i class="fa-solid fa-filter"></i>
           <span>Apply Filters</span>
         </button>
-        <% if (filter && (filter.status || filter.trade || filter.search)) { %>
+        <% if (filter && (filter.status || filter.trade || filter.search || filter.destination || filter.job_code)) { %>
           <a href="/admin/leads" class="btn-admin btn-admin-secondary" title="Clear all filters">
             <i class="fa-solid fa-rotate-left"></i>
             <span>Reset</span>
@@ -97,7 +119,7 @@
   <!-- Candidates Table -->
   <div class="table-card">
     <div class="table-responsive">
-      <table class="admin-table">
+      <table class="admin-table mobile-stack-table">
         <thead>
           <tr>
             <th>Application Ref</th>
@@ -115,23 +137,23 @@
           <% if (leads && leads.length > 0) { %>
             <% leads.forEach(lead => { %>
               <tr style="<%= lead.status === 'Backed Out' ? 'background: rgba(239, 68, 68, 0.04);' : '' %>">
-                <td>
+                <td data-label="Ref #">
                   <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);">#NG-<%= lead.id %></strong>
                   <% if (lead.job_code) { %>
                     <br><small style="color: var(--admin-cyan);">Quota: <%= lead.job_code %></small>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Candidate">
                   <div style="font-weight: 600; color: #fff;"><%= lead.full_name %></div>
                   <small style="color: var(--admin-text-muted);"><i class="fa-solid fa-location-dot"></i> <%= lead.city %></small>
                 </td>
-                <td>
+                <td data-label="Phone / WA">
                   <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #34D399; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-brands fa-whatsapp"></i>
                     <span><%= lead.phone %></span>
                   </a>
                 </td>
-                <td>
+                <td data-label="Channel">
                   <% if (lead.lead_type === 'confirmed_candidate') { %>
                     <span style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap;">
                       <i class="fa-solid fa-check-double"></i> Confirmed
@@ -142,11 +164,11 @@
                     </span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Trade & Country">
                   <div style="font-weight: 500; color: #fff;"><%= lead.trade %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.destination %> &bull; <%= lead.experience %></small>
                 </td>
-                <td>
+                <td data-label="Dossier PDF">
                   <% if (lead.merged_dossier_pdf) { %>
                     <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #34d399; text-decoration: none; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; background: rgba(52, 211, 153, 0.1); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(52, 211, 153, 0.3);">
                       <i class="fa-solid fa-file-pdf"></i>
@@ -154,16 +176,16 @@
                     </a>
                   <% } else { %>
                     <span style="color: var(--admin-text-muted); font-size: 0.78rem;">
-                      <i class="fa-solid fa-clock"></i> Docs Pending
+                      <i class="fa-solid fa-clock"></i> <%= (lead.documents || []).length > 0 ? lead.documents.length + ' File(s)' : 'Docs Pending' %>
                     </span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Registered">
                   <small style="color: var(--admin-text-muted);">
                     <%= new Date(lead.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
                   </small>
                 </td>
-                <td>
+                <td data-label="Stage">
                   <% 
                     let statusClass = 'new';
                     if (lead.status === 'Contacted') statusClass = 'contacted';
@@ -179,7 +201,7 @@
                     </div>
                   <% } %>
                 </td>
-                <td style="text-align: right; white-space: nowrap;">
+                <td data-label="Action" style="text-align: right; white-space: nowrap;">
                   <a href="/admin/leads/<%= lead.id %>" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
                     <i class="fa-solid fa-folder-open"></i>
                     <span>Dossier & Docs</span>

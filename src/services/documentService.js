@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
-const { PDFDocument } = require('pdf-lib');
+const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 const multer = require('multer');
 
 const UPLOADS_DIR = path.join(__dirname, '../../public/uploads/candidates');
@@ -14,37 +14,217 @@ const JOB_BANNERS_DIR = path.join(__dirname, '../../public/uploads/job-banners')
   }
 });
 
-// Helper: Sanitize candidate name for safe file naming
+// 9-slot overseas recruitment document taxonomy in strict merge order
+const DOC_SLOT_CONFIG = [
+  {
+    key: 'resume',
+    priority: 1,
+    label: 'Candidate CV / Bio-Data',
+    shortLabel: 'CV / Resume',
+    icon: 'fa-file-lines',
+    color: '#D4AF37',
+    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp',
+    hint: 'PDF, DOC, DOCX, or clear image (auto-compressed)',
+    maxCount: 2,
+    allowWord: true
+  },
+  {
+    key: 'certificates',
+    priority: 2,
+    label: 'Experience & Trade Certificates',
+    shortLabel: 'Experience / Trade',
+    icon: 'fa-award',
+    color: '#34D399',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: 'GCC work experience, 6G/trade test cards (up to 5)',
+    maxCount: 5,
+    allowWord: false
+  },
+  {
+    key: 'passport_copy',
+    priority: 3,
+    label: 'Passport Copy (Front, Back & ECR/ECNR)',
+    shortLabel: 'Passport',
+    icon: 'fa-passport',
+    color: '#38BDF8',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: 'Front + address page scan or PDF (up to 4)',
+    maxCount: 4,
+    allowWord: false
+  },
+  {
+    key: 'photo',
+    priority: 4,
+    label: 'Studio Passport Photo (White BG)',
+    shortLabel: 'Studio Photo',
+    icon: 'fa-camera',
+    color: '#C084FC',
+    accept: '.jpg,.jpeg,.png,.webp',
+    hint: 'Clear white-background passport portrait',
+    maxCount: 1,
+    allowWord: false
+  },
+  {
+    key: 'education_certs',
+    priority: 5,
+    label: 'Educational / Degree / ITI Certificates',
+    shortLabel: 'Education / ITI',
+    icon: 'fa-graduation-cap',
+    color: '#60A5FA',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: '10th/12th/ITI/Diploma/Degree certificates (up to 3)',
+    maxCount: 3,
+    allowWord: false
+  },
+  {
+    key: 'driving_license',
+    priority: 6,
+    label: 'Driving License (Indian / GCC)',
+    shortLabel: 'Driving License',
+    icon: 'fa-id-card',
+    color: '#F59E0B',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: 'Front/back scan if applicable (up to 2)',
+    maxCount: 2,
+    allowWord: false
+  },
+  {
+    key: 'medical_report',
+    priority: 7,
+    label: 'GAMCA Medical Slip / Fitness Report',
+    shortLabel: 'GAMCA / Medical',
+    icon: 'fa-heart-pulse',
+    color: '#FB7185',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: 'GAMCA slip or approved fitness report (up to 2)',
+    maxCount: 2,
+    allowWord: false
+  },
+  {
+    key: 'pcc_clearance',
+    priority: 8,
+    label: 'Police Clearance Certificate (PCC)',
+    shortLabel: 'PCC Clearance',
+    icon: 'fa-shield-halved',
+    color: '#2DD4BF',
+    accept: '.pdf,.jpg,.jpeg,.png,.webp',
+    hint: 'PSK / SP PCC document if required by country (up to 2)',
+    maxCount: 2,
+    allowWord: false
+  },
+  {
+    key: 'additional_docs',
+    priority: 9,
+    label: 'Offer Letter, Visa, Ticket & Other Docs',
+    shortLabel: 'Other Docs',
+    icon: 'fa-folder-plus',
+    color: '#94A3B8',
+    accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp',
+    hint: 'Visa copy, client offer, flight ticket, misc docs (up to 5)',
+    maxCount: 5,
+    allowWord: true
+  }
+];
+
+const DOC_SLOT_MAP = DOC_SLOT_CONFIG.reduce((acc, item) => {
+  acc[item.key] = item;
+  return acc;
+}, {});
+
+// Legacy form field aliases preserved for full backward compatibility
+const FIELD_ALIASES = {
+  cv: 'resume',
+  passport_file: 'passport_copy',
+  experience_cert: 'certificates'
+};
+
+function normalizeDocType(fieldName) {
+  const raw = String(fieldName || '').trim().toLowerCase();
+  if (FIELD_ALIASES[raw]) return FIELD_ALIASES[raw];
+  return DOC_SLOT_MAP[raw] ? raw : 'additional_docs';
+}
+
+function getDocMeta(type) {
+  const normalized = normalizeDocType(type);
+  return DOC_SLOT_MAP[normalized] || DOC_SLOT_MAP.additional_docs;
+}
+
+// Sanitize candidate name for safe file naming
 function sanitizeName(name) {
   if (!name) return 'Candidate';
-  return name
+  const cleaned = String(name)
     .trim()
     .replace(/[^a-zA-Z0-9\s_-]/g, '')
     .replace(/\s+/g, '_')
     .substring(0, 50);
+  return cleaned || 'Candidate';
 }
 
-// Multer storage memory storage for pre-processing/compression
+// Keep WinAnsi-safe ASCII text inside pdf-lib StandardFonts
+function toPdfSafeText(val, fallback = 'N/A') {
+  const str = val === undefined || val === null || String(val).trim() === ''
+    ? fallback
+    : String(val);
+  return str
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u20B9/g, 'INR ')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim() || fallback;
+}
+
+function formatBytes(bytes) {
+  const num = Number(bytes) || 0;
+  if (num < 1024) return `${num} B`;
+  if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+  return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/jpg']);
+const WORD_MIMES = new Set([
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+]);
+const WORD_EXTS = new Set(['.doc', '.docx']);
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+
 const storage = multer.memoryStorage();
 
-const upload = multer({
+const dossierMulter = multer({
   storage,
   limits: {
-    fileSize: 25 * 1024 * 1024 // 25 MB per file
+    fileSize: 25 * 1024 * 1024 // 25 MB per raw scan before compression
   },
   fileFilter: (req, file, cb) => {
-    const allowedMimes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/jpg',
-      'application/pdf'
-    ];
-    if (allowedMimes.includes(file.mimetype.toLowerCase())) {
-      cb(null, true);
-    } else {
-      cb(new Error(`Invalid file type (${file.mimetype}). Only PDF, JPG, and PNG are accepted.`));
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = (file.mimetype || '').toLowerCase();
+    const canonicalType = normalizeDocType(file.fieldname);
+    const meta = getDocMeta(canonicalType);
+
+    const isImage = IMAGE_MIMES.has(mime) || IMAGE_EXTS.has(ext);
+    const isPdf = mime === 'application/pdf' || ext === '.pdf';
+    const isWord = WORD_EXTS.has(ext) && (WORD_MIMES.has(mime) || mime === 'application/octet-stream' || !mime);
+
+    if (canonicalType === 'photo') {
+      if (isImage) return cb(null, true);
+      return cb(new Error('Candidate photo must be a JPG, PNG, or WEBP image.'));
     }
+
+    if (isImage || isPdf) {
+      return cb(null, true);
+    }
+
+    if (isWord && meta.allowWord) {
+      return cb(null, true);
+    }
+
+    if (isWord) {
+      return cb(new Error(`${meta.label} only accepts PDF, JPG, PNG, or WEBP. Upload Word documents under CV/Resume or Additional Docs.`));
+    }
+
+    cb(new Error(`Unsupported file "${file.originalname}" (${mime || ext}). Accepted formats: PDF, JPG, PNG, WEBP, DOC, DOCX.`));
   }
 });
 
@@ -59,7 +239,7 @@ const ALLOWED_RESUME_EXTS = new Set(['.pdf', '.doc', '.docx']);
 const resumeUpload = multer({
   storage,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10 MB max for candidate resumes
+    fileSize: 10 * 1024 * 1024 // 10 MB max for public candidate resume
   },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname || '').toLowerCase();
@@ -72,44 +252,157 @@ const resumeUpload = multer({
   }
 });
 
-// Strict user requirement: Merge order must always be:
-// 1. CV (Resume) -> 2. Experience (Certificates) -> 3. Passport -> 4. Pic (Photo) -> 5. Others
+const dossierMulterFields = [
+  ...DOC_SLOT_CONFIG.map(slot => ({ name: slot.key, maxCount: slot.maxCount })),
+  { name: 'cv', maxCount: 2 },
+  { name: 'passport_file', maxCount: 4 },
+  { name: 'experience_cert', maxCount: 5 }
+];
+
+// Strict merge priority: 1. CV -> 2. Experience -> 3. Passport -> 4. Photo -> 5. Education -> 6. License -> 7. Medical -> 8. PCC -> 9. Others
 function getDocPriority(type) {
-  const t = (type || '').toLowerCase();
-  if (t === 'resume' || t === 'cv' || t.includes('resume') || t.includes('cv') || t.includes('bio')) return 1;
-  if (t === 'certificates' || t === 'experience' || t.includes('experience') || t.includes('cert')) return 2;
-  if (t === 'passport_copy' || t === 'passport' || t.includes('passport')) return 3;
-  if (t === 'photo' || t === 'pic' || t.includes('photo') || t.includes('pic')) return 4;
-  if (t === 'driving_license' || t.includes('license') || t.includes('driving')) return 5;
-  if (t === 'medical_report' || t.includes('medical') || t.includes('gamca')) return 6;
-  return 7;
+  const normalized = normalizeDocType(type);
+  const meta = DOC_SLOT_MAP[normalized];
+  if (meta) return meta.priority;
+
+  const t = String(type || '').toLowerCase();
+  if (t.includes('resume') || t.includes('cv') || t.includes('bio')) return 1;
+  if (t.includes('experience') || t.includes('cert')) return 2;
+  if (t.includes('passport')) return 3;
+  if (t.includes('photo') || t.includes('pic')) return 4;
+  if (t.includes('edu') || t.includes('degree') || t.includes('diploma')) return 5;
+  if (t.includes('license') || t.includes('driving')) return 6;
+  if (t.includes('medical') || t.includes('gamca')) return 7;
+  if (t.includes('pcc') || t.includes('police')) return 8;
+  return 9;
+}
+
+async function compressImageBuffer(buffer) {
+  try {
+    const compressed = await sharp(buffer)
+      .rotate() // Apply EXIF orientation from phone cameras before resize
+      .resize({
+        width: 1600,
+        height: 1600,
+        fit: 'inside',
+        withoutEnlargement: true
+      })
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality: 78, mozjpeg: true, progressive: true })
+      .toBuffer();
+    return { buffer: compressed, mime: 'image/jpeg', ext: '.jpg' };
+  } catch (err) {
+    console.warn('[DocService] Image compression fallback used:', err.message);
+    return { buffer, mime: 'image/jpeg', ext: '.jpg' };
+  }
+}
+
+async function compressPdfBuffer(buffer) {
+  try {
+    const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+    pdfDoc.setTitle('');
+    pdfDoc.setSubject('');
+    pdfDoc.setKeywords([]);
+    pdfDoc.setProducer('NG Global Document Engine');
+    pdfDoc.setCreator('NG Global Document Engine');
+    const compacted = Buffer.from(
+      await pdfDoc.save({ useObjectStreams: true, addDefaultPage: false })
+    );
+    if (compacted.length > 0 && compacted.length < buffer.length) {
+      return compacted;
+    }
+    return buffer;
+  } catch (err) {
+    console.warn('[DocService] PDF compaction skipped (keeping original):', err.message);
+    return buffer;
+  }
+}
+
+function resolveCandidateSubdir(candidate, existingSubdir = null) {
+  if (existingSubdir) {
+    const resolved = path.resolve(existingSubdir);
+    if (resolved.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(resolved)) {
+      return resolved;
+    }
+  }
+  const docs = (candidate && Array.isArray(candidate.documents)) ? candidate.documents : [];
+  for (const doc of docs) {
+    if (doc.absolutePath && fs.existsSync(doc.absolutePath)) {
+      return path.dirname(doc.absolutePath);
+    }
+    if (doc.path && doc.path.startsWith('/uploads/candidates/')) {
+      const folderPart = doc.path.replace('/uploads/candidates/', '').split('/')[0];
+      const absFolder = path.resolve(UPLOADS_DIR, folderPart);
+      if (absFolder.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(absFolder)) {
+        return absFolder;
+      }
+    }
+  }
+  if (candidate && candidate.merged_dossier_pdf && candidate.merged_dossier_pdf.startsWith('/uploads/candidates/')) {
+    const folderPart = candidate.merged_dossier_pdf.replace('/uploads/candidates/', '').split('/')[0];
+    const absFolder = path.resolve(UPLOADS_DIR, folderPart);
+    if (absFolder.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(absFolder)) {
+      return absFolder;
+    }
+  }
+
+  const safeName = sanitizeName(candidate ? candidate.full_name : 'Candidate');
+  const folderName = `${safeName}_${Date.now()}`;
+  const created = path.join(UPLOADS_DIR, folderName);
+  if (!fs.existsSync(created)) {
+    fs.mkdirSync(created, { recursive: true });
+  }
+  return created;
+}
+
+function getAbsoluteDocPath(doc) {
+  if (!doc) return null;
+  if (doc.absolutePath && fs.existsSync(doc.absolutePath)) {
+    return doc.absolutePath;
+  }
+  if (doc.path && doc.path.startsWith('/uploads/candidates/')) {
+    const rel = doc.path.replace('/uploads/candidates/', '');
+    const candidatePath = path.resolve(UPLOADS_DIR, rel);
+    if (candidatePath.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(candidatePath)) {
+      return candidatePath;
+    }
+  }
+  return null;
 }
 
 const documentService = {
+  DOC_SLOT_CONFIG,
+  DOC_SLOT_MAP,
+  normalizeDocType,
+  getDocMeta,
   getDocPriority,
+  formatBytes,
+  resolveCandidateSubdir,
 
-  uploadFields: upload.fields([
-    { name: 'resume', maxCount: 1 },
-    { name: 'certificates', maxCount: 3 },
-    { name: 'passport_copy', maxCount: 2 },
-    { name: 'photo', maxCount: 1 },
-    { name: 'driving_license', maxCount: 1 },
-    { name: 'medical_report', maxCount: 1 },
-    { name: 'additional_docs', maxCount: 2 }
-  ]),
+  uploadFields: dossierMulter.fields(dossierMulterFields),
+  adminUploadFields: dossierMulter.fields(dossierMulterFields),
+  uploadFlyer: dossierMulter.single('job_flyer'),
+  uploadJobGraphic: dossierMulter.single('job_graphic'),
 
-  adminUploadFields: upload.fields([
-    { name: 'resume', maxCount: 1 },
-    { name: 'certificates', maxCount: 3 },
-    { name: 'passport_copy', maxCount: 2 },
-    { name: 'photo', maxCount: 1 },
-    { name: 'driving_license', maxCount: 1 },
-    { name: 'medical_report', maxCount: 1 },
-    { name: 'additional_docs', maxCount: 3 }
-  ]),
-
-  uploadFlyer: upload.single('job_flyer'),
-  uploadJobGraphic: upload.single('job_graphic'),
+  // Safe Express middleware wrapper returning 400 / error query cleanly on upload limit or invalid file
+  handleDossierUpload(redirectOnErrorBuilder = null) {
+    return (req, res, next) => {
+      dossierMulter.fields(dossierMulterFields)(req, res, (err) => {
+        if (!err) return next();
+        const message = err.code === 'LIMIT_FILE_SIZE'
+          ? 'One of the uploaded files exceeds the 25 MB limit.'
+          : (err.message || 'Document upload error.');
+        if (req.xhr || req.headers.accept?.includes('json')) {
+          return res.status(400).json({ success: false, message });
+        }
+        if (typeof redirectOnErrorBuilder === 'function') {
+          return res.redirect(redirectOnErrorBuilder(req, message));
+        }
+        req.uploadError = message;
+        next(new Error(message));
+      });
+    };
+  },
 
   // Conditional Multer middleware for public candidate application (supports both JSON & multipart/form-data)
   handlePublicResumeUpload(req, res, next) {
@@ -125,8 +418,8 @@ const documentService = {
     });
   },
 
-  // Persist public applicant resume (PDF / DOC / DOCX)
-  processCandidateResume(candidateName, file) {
+  // Persist public applicant resume (PDF / DOC / DOCX) with PDF compaction when applicable
+  async processCandidateResume(candidateName, file) {
     if (!file || !file.buffer) return null;
     const safeName = sanitizeName(candidateName);
     const timestamp = Date.now();
@@ -136,18 +429,30 @@ const documentService = {
       fs.mkdirSync(candidateSubdir, { recursive: true });
     }
     const ext = path.extname(file.originalname || '').toLowerCase() || '.pdf';
+    const rawSize = file.buffer.length;
+    const finalBuffer = ext === '.pdf' ? await compressPdfBuffer(file.buffer) : file.buffer;
+    const finalSize = finalBuffer.length;
+    const savingsPct = rawSize > 0 ? Math.max(0, Math.round(((rawSize - finalSize) / rawSize) * 100)) : 0;
+
     const filename = `${safeName}_Resume_${timestamp}${ext}`;
     const filePath = path.join(candidateSubdir, filename);
-    fs.writeFileSync(filePath, file.buffer);
+    fs.writeFileSync(filePath, finalBuffer);
 
     return {
+      id: `resume_${timestamp}`,
       type: 'resume',
+      label: DOC_SLOT_MAP.resume.label,
       originalName: file.originalname || filename,
       filename,
       path: `/uploads/candidates/${folderName}/${filename}`,
       absolutePath: filePath,
-      mime: file.mimetype || 'application/octet-stream',
-      size: file.buffer.length
+      mime: file.mimetype || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream'),
+      rawSize,
+      size: finalSize,
+      savingsPct,
+      compressed: savingsPct > 0,
+      mergeable: ext === '.pdf',
+      uploadedAt: new Date().toISOString()
     };
   },
 
@@ -161,8 +466,9 @@ const documentService = {
       const outputPath = path.join(JOB_BANNERS_DIR, filename);
 
       await sharp(file.buffer)
+        .rotate()
         .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: 88, progressive: true })
+        .jpeg({ quality: 86, mozjpeg: true, progressive: true })
         .toFile(outputPath);
 
       return `/uploads/job-banners/${filename}`;
@@ -173,12 +479,12 @@ const documentService = {
   },
 
   /**
-   * Process, compress, and save candidate files named after the candidate
+   * Process, compress, and store candidate files inside candidateSubdir
    */
-  async processCandidateFiles(candidateName, filesByField, existingSubdir = null) {
+  async processCandidateFiles(candidateName, filesByField, existingSubdir = null, uploadedBy = 'portal') {
     const safeName = sanitizeName(candidateName);
     const timestamp = Date.now();
-    const candidateSubdir = existingSubdir && fs.existsSync(existingSubdir)
+    const candidateSubdir = (existingSubdir && fs.existsSync(existingSubdir))
       ? existingSubdir
       : path.join(UPLOADS_DIR, `${safeName}_${timestamp}`);
 
@@ -186,57 +492,102 @@ const documentService = {
       fs.mkdirSync(candidateSubdir, { recursive: true });
     }
 
+    const actualFolderName = path.basename(candidateSubdir);
     const processedFiles = [];
 
-    for (const [fieldName, files] of Object.entries(filesByField)) {
+    for (const [rawFieldName, files] of Object.entries(filesByField || {})) {
       if (!files || !files.length) continue;
+
+      const canonicalType = normalizeDocType(rawFieldName);
+      const slotMeta = getDocMeta(canonicalType);
+      const docLabel = canonicalType.replace(/_/g, '-');
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const isPdf = file.mimetype.toLowerCase() === 'application/pdf';
-        const docLabel = fieldName.replace(/_/g, '-');
+        const rawSize = file.buffer ? file.buffer.length : (file.size || 0);
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const mime = (file.mimetype || '').toLowerCase();
+        const uniqueSuffix = `${timestamp}_${i + 1}`;
         const indexSuffix = files.length > 1 ? `_${i + 1}` : '';
 
+        const isPdf = mime === 'application/pdf' || ext === '.pdf';
+        const isWord = WORD_EXTS.has(ext) || WORD_MIMES.has(mime);
+
         if (isPdf) {
-          // Name: CandidateName_DocType_timestamp.pdf
-          const filename = `${safeName}_${docLabel}${indexSuffix}_${timestamp}.pdf`;
+          const compactedBuffer = await compressPdfBuffer(file.buffer);
+          const finalSize = compactedBuffer.length;
+          const savingsPct = rawSize > 0 ? Math.max(0, Math.round(((rawSize - finalSize) / rawSize) * 100)) : 0;
+
+          const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.pdf`;
+          const filePath = path.join(candidateSubdir, filename);
+          fs.writeFileSync(filePath, compactedBuffer);
+
+          processedFiles.push({
+            id: `${canonicalType}_${uniqueSuffix}`,
+            type: canonicalType,
+            label: slotMeta.label,
+            originalName: file.originalname || filename,
+            filename,
+            path: `/uploads/candidates/${actualFolderName}/${filename}`,
+            absolutePath: filePath,
+            mime: 'application/pdf',
+            rawSize,
+            size: finalSize,
+            savingsPct,
+            compressed: savingsPct > 0,
+            mergeable: true,
+            uploadedBy,
+            uploadedAt: new Date().toISOString()
+          });
+        } else if (isWord) {
+          const safeExt = ext === '.doc' ? '.doc' : '.docx';
+          const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}${safeExt}`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, file.buffer);
 
           processedFiles.push({
-            type: fieldName,
-            originalName: file.originalname,
+            id: `${canonicalType}_${uniqueSuffix}`,
+            type: canonicalType,
+            label: slotMeta.label,
+            originalName: file.originalname || filename,
             filename,
-            path: `/uploads/candidates/${safeName}_${timestamp}/${filename}`,
+            path: `/uploads/candidates/${actualFolderName}/${filename}`,
             absolutePath: filePath,
-            mime: 'application/pdf',
-            size: file.buffer.length
+            mime: mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            rawSize,
+            size: rawSize,
+            savingsPct: 0,
+            compressed: false,
+            mergeable: false,
+            uploadedBy,
+            uploadedAt: new Date().toISOString()
           });
         } else {
-          // Image file: compress with Sharp (high quality JPEG, max width 1920)
-          const filename = `${safeName}_${docLabel}${indexSuffix}_${timestamp}.jpg`;
+          // Image scan: orient + resize <=1600px + progressive MozJPEG compression
+          const { buffer: compressedBuffer } = await compressImageBuffer(file.buffer);
+          const finalSize = compressedBuffer.length;
+          const savingsPct = rawSize > 0 ? Math.max(0, Math.round(((rawSize - finalSize) / rawSize) * 100)) : 0;
+
+          const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.jpg`;
           const filePath = path.join(candidateSubdir, filename);
-
-          const compressedBuffer = await sharp(file.buffer)
-            .resize({
-              width: 1920,
-              height: 1920,
-              fit: 'inside',
-              withoutEnlargement: true
-            })
-            .jpeg({ quality: 85 })
-            .toBuffer();
-
           fs.writeFileSync(filePath, compressedBuffer);
 
           processedFiles.push({
-            type: fieldName,
-            originalName: file.originalname,
+            id: `${canonicalType}_${uniqueSuffix}`,
+            type: canonicalType,
+            label: slotMeta.label,
+            originalName: file.originalname || filename,
             filename,
-            path: `/uploads/candidates/${safeName}_${timestamp}/${filename}`,
+            path: `/uploads/candidates/${actualFolderName}/${filename}`,
             absolutePath: filePath,
             mime: 'image/jpeg',
-            size: compressedBuffer.length
+            rawSize,
+            size: finalSize,
+            savingsPct,
+            compressed: savingsPct > 0,
+            mergeable: true,
+            uploadedBy,
+            uploadedAt: new Date().toISOString()
           });
         }
       }
@@ -249,85 +600,251 @@ const documentService = {
   },
 
   /**
-   * Merge all documents (JPG + PNG + PDF) into a single master PDF
+   * Build Official Candidate Cover Sheet as Page 1 of the Master Dossier PDF
    */
-  async mergeCandidateDossier(candidateName, processedFiles, candidateSubdir) {
-    if (!processedFiles || processedFiles.length === 0) {
-      return null;
+  async addCandidateCoverPage(mergedDoc, candidateInfo, includedDocs, skippedWordDocs) {
+    const A4_WIDTH = 595.28;
+    const A4_HEIGHT = 841.89;
+    const page = mergedDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+    const fontRegular = await mergedDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await mergedDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const navy = rgb(0.06, 0.16, 0.26);
+    const royal = rgb(0.15, 0.39, 0.92);
+    const gold = rgb(0.83, 0.69, 0.22);
+    const slate = rgb(0.32, 0.38, 0.45);
+    const dark = rgb(0.09, 0.14, 0.22);
+    const lightBg = rgb(0.96, 0.97, 0.99);
+    const borderCol = rgb(0.84, 0.87, 0.92);
+
+    // Header band
+    page.drawRectangle({ x: 0, y: A4_HEIGHT - 110, width: A4_WIDTH, height: 110, color: navy });
+    page.drawRectangle({ x: 0, y: A4_HEIGHT - 114, width: A4_WIDTH, height: 4, color: gold });
+
+    page.drawText('NG GLOBAL MANPOWER SERVICES', {
+      x: 40,
+      y: A4_HEIGHT - 44,
+      size: 16,
+      font: fontBold,
+      color: rgb(1, 1, 1)
+    });
+    page.drawText('OFFICIAL CANDIDATE DOSSIER & EMBASSY SUBMISSION PACKAGE', {
+      x: 40,
+      y: A4_HEIGHT - 66,
+      size: 10,
+      font: fontBold,
+      color: gold
+    });
+    page.drawText(toPdfSafeText(`Compiled on ${new Date().toLocaleDateString('en-IN')} | www.ngglobalmp.in`), {
+      x: 40,
+      y: A4_HEIGHT - 88,
+      size: 8.5,
+      font: fontRegular,
+      color: rgb(0.8, 0.85, 0.92)
+    });
+
+    // Candidate Summary Card
+    const cName = toPdfSafeText(candidateInfo.full_name, 'Candidate');
+    let y = A4_HEIGHT - 150;
+    page.drawText(cName.toUpperCase(), { x: 40, y, size: 18, font: fontBold, color: navy });
+    y -= 20;
+
+    const jobLine = candidateInfo.job_code
+      ? `${toPdfSafeText(candidateInfo.job_title || candidateInfo.trade)} (${toPdfSafeText(candidateInfo.job_code)})`
+      : toPdfSafeText(candidateInfo.trade);
+    page.drawText(`Position: ${jobLine}  |  Destination: ${toPdfSafeText(candidateInfo.destination)}`, {
+      x: 40,
+      y,
+      size: 10.5,
+      font: fontBold,
+      color: royal
+    });
+
+    y -= 24;
+    const rows = [
+      ['Application Ref', candidateInfo.id ? `#NG-${candidateInfo.id}` : 'New Submission'],
+      ['Contact Phone / WA', toPdfSafeText(candidateInfo.phone)],
+      ['Passport Number', toPdfSafeText(candidateInfo.passport_no, 'Not Provided')],
+      ['Passport Expiry', toPdfSafeText(candidateInfo.passport_expiry, 'N/A')],
+      ['Experience', toPdfSafeText(candidateInfo.experience, '1 to 2 Years')],
+      ['GAMCA Medical Status', toPdfSafeText(candidateInfo.gamca_status, 'Pending')],
+      ['City / Nationality', toPdfSafeText([candidateInfo.city, candidateInfo.state, candidateInfo.nationality].filter(Boolean).join(', '), 'India')],
+      ['Sourcing Partner', candidateInfo.agent_username ? `Partner Agent: ${toPdfSafeText(candidateInfo.agent_username)}` : 'NG Global Direct HQ']
+    ];
+
+    const boxHeight = rows.length * 24 + 16;
+    page.drawRectangle({
+      x: 40,
+      y: y - boxHeight,
+      width: A4_WIDTH - 80,
+      height: boxHeight,
+      color: lightBg,
+      borderColor: borderCol,
+      borderWidth: 1
+    });
+
+    let rowY = y - 22;
+    for (const [k, v] of rows) {
+      page.drawText(toPdfSafeText(k), { x: 54, y: rowY, size: 9, font: fontBold, color: slate });
+      page.drawText(toPdfSafeText(v), { x: 210, y: rowY, size: 9.5, font: fontRegular, color: dark });
+      rowY -= 24;
     }
 
-    const safeName = sanitizeName(candidateName);
-    const mergedDoc = await PDFDocument.create();
+    // Document Index List
+    y = y - boxHeight - 30;
+    page.drawText('INCLUDED DOSSIER DOCUMENTS (STRICT VERIFICATION ORDER)', {
+      x: 40,
+      y,
+      size: 10.5,
+      font: fontBold,
+      color: navy
+    });
+    y -= 18;
 
-    // Standard A4 dimensions in points: 595.28 x 841.89
+    includedDocs.forEach((doc, idx) => {
+      if (y < 90) return;
+      const docTitle = `${idx + 1}. ${getDocMeta(doc.type).shortLabel}: ${toPdfSafeText(doc.originalName || doc.filename)}`;
+      const sizeStr = formatBytes(doc.size || 0);
+      page.drawText(docTitle.slice(0, 72), { x: 46, y, size: 9, font: fontRegular, color: dark });
+      page.drawText(sizeStr, { x: A4_WIDTH - 95, y, size: 8.5, font: fontBold, color: slate });
+      y -= 17;
+    });
+
+    if (skippedWordDocs.length > 0 && y > 75) {
+      y -= 10;
+      page.drawText('SEPARATELY STORED WORD CVs / DOCS (DOWNLOAD FROM PORTAL VAULT):', {
+        x: 40,
+        y,
+        size: 9,
+        font: fontBold,
+        color: rgb(0.7, 0.35, 0.05)
+      });
+      y -= 15;
+      skippedWordDocs.forEach(wd => {
+        if (y < 55) return;
+        page.drawText(`- ${toPdfSafeText(wd.originalName || wd.filename)} (${formatBytes(wd.size || 0)})`, {
+          x: 46,
+          y,
+          size: 8.5,
+          font: fontRegular,
+          color: slate
+        });
+        y -= 14;
+      });
+    }
+
+    page.drawText('Verified by NG Global Manpower Services | Contacts: +91 89289 39343 / +91 80800 25670', {
+      x: 40,
+      y: 30,
+      size: 8,
+      font: fontRegular,
+      color: slate
+    });
+  },
+
+  /**
+   * Merge candidate documents (PDF + JPG + PNG + WEBP) into a single compressed A4 Master PDF.
+   * Returns { url, meta } with full compilation statistics.
+   */
+  async compileCandidateDossier(candidateOrName, allFiles, candidateSubdir, options = {}) {
+    if (!allFiles || allFiles.length === 0 || !candidateSubdir) {
+      return { url: null, meta: null };
+    }
+
+    const candidateInfo = typeof candidateOrName === 'object' && candidateOrName !== null
+      ? candidateOrName
+      : { full_name: String(candidateOrName || 'Candidate') };
+    const safeName = sanitizeName(candidateInfo.full_name);
+
+    const selectedSet = Array.isArray(options.selectedDocIds) && options.selectedDocIds.length > 0
+      ? new Set(options.selectedDocIds.map(String))
+      : null;
+
+    const targetFiles = selectedSet
+      ? allFiles.filter(f => selectedSet.has(String(f.id)) || selectedSet.has(String(f.filename)))
+      : allFiles;
+
+    if (targetFiles.length === 0) {
+      return { url: null, meta: null };
+    }
+
+    const sortedFiles = [...targetFiles].sort((a, b) => getDocPriority(a.type) - getDocPriority(b.type));
+
+    const mergeableFiles = [];
+    const skippedWordDocs = [];
+
+    for (const f of sortedFiles) {
+      const abs = getAbsoluteDocPath(f);
+      if (!abs) continue;
+      const ext = path.extname(f.filename || f.originalName || '').toLowerCase();
+      const mime = (f.mime || f.mimetype || '').toLowerCase();
+      if (WORD_EXTS.has(ext) || WORD_MIMES.has(mime)) {
+        skippedWordDocs.push(f);
+      } else {
+        mergeableFiles.push({ ...f, _absPath: abs });
+      }
+    }
+
+    const mergedDoc = await PDFDocument.create();
     const A4_WIDTH = 595.28;
     const A4_HEIGHT = 841.89;
 
-    // Strict user requirement: Merge order: 1. CV, 2. Experience, 3. Passport, 4. Pic, 5. Others
-    const sortedFiles = [...processedFiles].sort((a, b) => {
-      const pA = getDocPriority(a.type);
-      const pB = getDocPriority(b.type);
-      return pA - pB;
-    });
+    const includeCoverSheet = options.includeCoverSheet !== false;
+    if (includeCoverSheet && (mergeableFiles.length > 0 || skippedWordDocs.length > 0)) {
+      await this.addCandidateCoverPage(mergedDoc, candidateInfo, mergeableFiles, skippedWordDocs);
+    }
 
-    for (const fileInfo of sortedFiles) {
-      const filePath = fileInfo.absolutePath;
-      if (!fs.existsSync(filePath)) continue;
+    let mergedDocCount = 0;
 
-      const fileBuffer = fs.readFileSync(filePath);
+    for (const fileInfo of mergeableFiles) {
+      const fileBuffer = fs.readFileSync(fileInfo._absPath);
+      const mime = (fileInfo.mime || fileInfo.mimetype || '').toLowerCase();
+      const ext = path.extname(fileInfo._absPath).toLowerCase();
 
-      if (fileInfo.mime === 'application/pdf') {
+      if (mime === 'application/pdf' || ext === '.pdf') {
         try {
           const sourcePdf = await PDFDocument.load(fileBuffer, { ignoreEncryption: true });
           const copiedPages = await mergedDoc.copyPages(sourcePdf, sourcePdf.getPageIndices());
           copiedPages.forEach(page => mergedDoc.addPage(page));
+          mergedDocCount++;
         } catch (pdfErr) {
           console.error(`[DocService] Could not embed PDF ${fileInfo.filename}:`, pdfErr.message);
         }
       } else {
-        // Image embedding (JPG or PNG) with automatic fallback
         try {
           let embeddedImage;
-          if (fileInfo.mime === 'image/png') {
+          if (mime === 'image/png' || ext === '.png') {
             try {
               embeddedImage = await mergedDoc.embedPng(fileBuffer);
             } catch {
-              const jpgBuf = await sharp(fileBuffer).jpeg({ quality: 85 }).toBuffer();
+              const { buffer: jpgBuf } = await compressImageBuffer(fileBuffer);
               embeddedImage = await mergedDoc.embedJpg(jpgBuf);
             }
           } else {
             try {
               embeddedImage = await mergedDoc.embedJpg(fileBuffer);
             } catch {
-              const pngBuf = await sharp(fileBuffer).png().toBuffer();
-              embeddedImage = await mergedDoc.embedPng(pngBuf);
+              const { buffer: jpgBuf } = await compressImageBuffer(fileBuffer);
+              embeddedImage = await mergedDoc.embedJpg(jpgBuf);
             }
           }
 
-          const imgWidth = embeddedImage.width;
-          const imgHeight = embeddedImage.height;
-
-          // Add A4 page
           const page = mergedDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-          // Scale image to fit within margins
-          const margin = 36; // 0.5 inch margin
+          const margin = 32;
           const maxW = A4_WIDTH - margin * 2;
           const maxH = A4_HEIGHT - margin * 2;
 
-          const scale = Math.min(maxW / imgWidth, maxH / imgHeight, 1);
-          const scaledW = imgWidth * scale;
-          const scaledH = imgHeight * scale;
-
-          const x = (A4_WIDTH - scaledW) / 2;
-          const y = (A4_HEIGHT - scaledH) / 2;
+          const scale = Math.min(maxW / embeddedImage.width, maxH / embeddedImage.height, 1);
+          const scaledW = embeddedImage.width * scale;
+          const scaledH = embeddedImage.height * scale;
 
           page.drawImage(embeddedImage, {
-            x,
-            y,
+            x: (A4_WIDTH - scaledW) / 2,
+            y: (A4_HEIGHT - scaledH) / 2,
             width: scaledW,
             height: scaledH
           });
+          mergedDocCount++;
         } catch (imgErr) {
           console.error(`[DocService] Could not embed image ${fileInfo.filename}:`, imgErr.message);
         }
@@ -335,17 +852,55 @@ const documentService = {
     }
 
     if (mergedDoc.getPageCount() === 0) {
-      return null;
+      return { url: null, meta: { pageCount: 0, mergedDocCount: 0, skippedWordDocs: skippedWordDocs.map(d => d.originalName || d.filename) } };
     }
 
-    const mergedBytes = await mergedDoc.save();
+    const mergedBytes = await mergedDoc.save({ useObjectStreams: true });
     const mergedFilename = `${safeName}_COMPLETE_DOSSIER.pdf`;
     const mergedPath = path.join(candidateSubdir, mergedFilename);
-
     fs.writeFileSync(mergedPath, mergedBytes);
 
     const folderRelative = path.basename(candidateSubdir);
-    return `/uploads/candidates/${folderRelative}/${mergedFilename}`;
+    const url = `/uploads/candidates/${folderRelative}/${mergedFilename}?v=${Date.now()}`;
+
+    return {
+      url,
+      meta: {
+        pageCount: mergedDoc.getPageCount(),
+        mergedDocCount,
+        fileSize: mergedBytes.length,
+        includeCoverSheet,
+        skippedWordDocs: skippedWordDocs.map(d => d.originalName || d.filename),
+        mergedAt: new Date().toISOString()
+      }
+    };
+  },
+
+  // Backward-compatible wrapper returning URL string directly
+  async mergeCandidateDossier(candidateName, processedFiles, candidateSubdir, options = {}) {
+    const { url } = await this.compileCandidateDossier(candidateName, processedFiles, candidateSubdir, options);
+    return url;
+  },
+
+  deleteCandidateDocFile(doc) {
+    try {
+      const absPath = getAbsoluteDocPath(doc);
+      if (absPath && fs.existsSync(absPath)) {
+        fs.unlinkSync(absPath);
+        return true;
+      }
+    } catch (err) {
+      console.error('[DocService] Failed to delete file:', err.message);
+    }
+    return false;
+  },
+
+  removeMasterDossierFile(candidateSubdir, candidateName) {
+    try {
+      if (!candidateSubdir || !fs.existsSync(candidateSubdir)) return;
+      const mergedPath = path.join(candidateSubdir, `${sanitizeName(candidateName)}_COMPLETE_DOSSIER.pdf`);
+      if (fs.existsSync(mergedPath)) fs.unlinkSync(mergedPath);
+    } catch {}
   }
 };
 

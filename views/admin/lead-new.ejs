@@ -1,0 +1,43 @@
+<%- include('../partials/admin-header') %>
+
+<main class="admin-container">
+
+  <div class="admin-page-header">
+    <div class="admin-page-title">
+      <div style="margin-bottom: 6px;">
+        <a href="/admin/leads" style="color: var(--admin-cyan); text-decoration: none; font-size: 0.88rem;">
+          &larr; Return to Candidate Dossiers
+        </a>
+      </div>
+      <h1>Register New Candidate &amp; Compressed Dossier</h1>
+      <p>Allocate a candidate to any active overseas job post &amp; country, upload CV + verification docs, and automatically compile their Master PDF.</p>
+    </div>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="admin-alert admin-alert-error" style="max-width: 980px;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span><%= error %></span>
+    </div>
+  <% } %>
+
+  <div style="max-width: 980px;">
+    <div class="card-panel">
+      <%- include('../partials/candidate-intake-form', {
+        isAdminMode: true,
+        activeJobs,
+        agents,
+        preselectedJob,
+        docSlots,
+        standardCountries,
+        formAction,
+        cancelUrl,
+        formData: typeof formData !== 'undefined' ? formData : null
+      }) %>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>

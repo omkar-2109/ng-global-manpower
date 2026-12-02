@@ -24,11 +24,16 @@ router.get('/dashboard', adminController.showDashboard);
 
 // Leads / Candidates
 router.get('/leads', adminController.showLeads);
+router.get('/leads/new', adminController.showNewLeadForm);
+router.post('/leads', documentService.handleDossierUpload((req, msg) => `/admin/leads/new?error=${encodeURIComponent(msg)}`), adminController.createAdminLead);
 router.get('/leads/export', leadController.exportCsv);
 router.get('/leads/:id', adminController.showLeadDetail);
+router.post('/leads/:id/edit', adminController.updateLeadProfile);
 router.post('/leads/:id/status', leadController.updateStatus);
 router.post('/leads/:id/followup', adminController.updateLeadFollowup);
-router.post('/leads/:id/documents', documentService.adminUploadFields, adminController.uploadCandidateDocuments);
+router.post('/leads/:id/documents', documentService.handleDossierUpload((req, msg) => `/admin/leads/${req.params.id}?docError=${encodeURIComponent(msg)}`), adminController.uploadCandidateDocuments);
+router.post('/leads/:id/merge', adminController.mergeLeadDocuments);
+router.post('/leads/:id/documents/delete', adminController.deleteLeadDocument);
 router.post('/leads/:id/delete', leadController.deleteLead);
 
 // Dashboard Notifications

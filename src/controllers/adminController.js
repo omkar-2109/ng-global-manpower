@@ -6,6 +6,7 @@ const Lead = require('../models/Lead');
 const Job = require('../models/Job');
 const Notification = require('../models/Notification');
 const documentService = require('../services/documentService');
+const candidatePortalService = require('../services/candidatePortalService');
 const aiJobService = require('../services/aiJobService');
 const env = require('../config/env');
 
@@ -36,22 +37,72 @@ const adminController = {
   // Leads Management Page with Pipeline Tab Filtering
   showLeads(req, res, next) {
     try {
-      const { status, trade, search, lead_type } = req.query;
+      const { status, trade, search, lead_type, destination, job_code } = req.query;
       const filter = { status, trade, search };
       if (lead_type) filter.lead_type = lead_type;
+      if (destination) filter.destination = destination;
+      if (job_code) filter.job_code = job_code;
 
       const leads = leadService.getAllLeads(filter);
       const metrics = leadService.getDashboardMetrics();
+      const activeJobs = candidatePortalService.getActiveJobsForForm();
 
       res.render('admin/leads', {
         title: 'Candidate Applications & Dossiers | NG Global',
         leads,
         metrics,
-        filter: { status, trade, search, lead_type },
+        activeJobs,
+        standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+        filter: { status, trade, search, lead_type, destination, job_code },
         path: '/admin/leads'
       });
     } catch (err) {
       next(err);
+    }
+  },
+
+  // Admin Direct Add Candidate & Document Dossier Form
+  showNewLeadForm(req, res) {
+    const activeJobs = candidatePortalService.getActiveJobsForForm();
+    const agents = Agent.all();
+    const preselectedKey = (req.query.job || '').trim();
+    const preselectedJob = preselectedKey
+      ? activeJobs.find(j => j.job_code === preselectedKey || String(j.id) === preselectedKey) || null
+      : null;
+
+    res.render('admin/lead-new', {
+      title: 'Add Candidate & Document Dossier | NG Global CRM',
+      activeJobs,
+      agents,
+      preselectedJob,
+      docSlots: documentService.DOC_SLOT_CONFIG,
+      standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+      formAction: '/admin/leads',
+      cancelUrl: '/admin/leads',
+      path: '/admin/leads',
+      error: req.query.error || null
+    });
+  },
+
+  // Admin Direct Create Candidate + Compressed Docs + Master PDF
+  async createAdminLead(req, res) {
+    try {
+      const candidate = await candidatePortalService.createCandidateWithDossier(req.body, req.files);
+      res.redirect(`/admin/leads/${candidate.id}?docsUploaded=true`);
+    } catch (err) {
+      res.render('admin/lead-new', {
+        title: 'Add Candidate & Document Dossier | NG Global CRM',
+        activeJobs: candidatePortalService.getActiveJobsForForm(),
+        agents: Agent.all(),
+        preselectedJob: null,
+        docSlots: documentService.DOC_SLOT_CONFIG,
+        standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+        formAction: '/admin/leads',
+        cancelUrl: '/admin/leads',
+        path: '/admin/leads',
+        error: err.message,
+        formData: req.body
+      });
     }
   },
 
@@ -70,14 +121,14 @@ const adminController = {
       // WhatsApp explanation of procedure link
       const procedureMessage = `Hello ${lead.full_name},\n\n` +
         `Thank you for your interest in overseas deployment with NG Global Manpower Services (#NG-${lead.id} - ${lead.trade}).\n\n` +
-        `📋 OVERSEAS RECRUITMENT & MOBILIZATION PROCEDURE:\n` +
-        `1️⃣ Step 1: Profile & Document Verification (CV, Experience, Passport Copy & 1 Photo)\n` +
-        `2️⃣ Step 2: Trade test evaluation or direct client video interview\n` +
-        `3️⃣ Step 3: Offer letter signing & GAMCA medical examination\n` +
-        `4️⃣ Step 4: Official Embassy Visa stamping & work permit clearance\n` +
-        `5️⃣ Step 5: Pre-departure orientation & flight ticket deployment\n\n` +
-        `Please share your updated CV, Passport copy front/back, and 1 studio photo so our documentation team can compile your official dossier for upcoming client interviews.\n\n` +
-        `Best regards,\nNG Global Manpower Services | Helpline: +91 80800 25670`;
+        `OVERSEAS RECRUITMENT & MOBILIZATION PROCEDURE:\n` +
+        `1. Profile & Document Verification (CV, Experience, Passport Copy & 1 Photo)\n` +
+        `2. Trade test evaluation or direct client video interview\n` +
+        `3. Offer letter signing & GAMCA medical examination\n` +
+        `4. Official Embassy Visa stamping & work permit clearance\n` +
+        `5. Pre-departure orientation & flight ticket deployment\n\n` +
+        `Please share your updated CV, Passport copy front/back, and 1 studio photo so our documentation team can compile your official dossier.\n\n` +
+        `Best regards,\nNG Global Manpower Services | WhatsApp Desks: +91 89289 39343 / +91 80800 25670`;
 
       const procedureWhatsAppUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(procedureMessage)}`;
 
@@ -86,8 +137,16 @@ const adminController = {
         lead,
         quickWhatsAppUrl,
         procedureWhatsAppUrl,
+        activeJobs: candidatePortalService.getActiveJobsForForm(),
+        docSlots: documentService.DOC_SLOT_CONFIG,
+        standardCountries: candidatePortalService.STANDARD_COUNTRIES,
+        formatBytes: documentService.formatBytes,
+        getDocMeta: documentService.getDocMeta,
         docsUploaded: req.query.docsUploaded === 'true',
         updated: req.query.updated === 'true',
+        merged: req.query.merged === 'true',
+        docDeleted: req.query.docDeleted === 'true',
+        docError: req.query.docError || null,
         path: '/admin/leads'
       });
     } catch (err) {
@@ -406,56 +465,62 @@ const adminController = {
   },
 
   // Direct Admin Document Upload & Dossier Compilation
-  async uploadCandidateDocuments(req, res, next) {
+  async uploadCandidateDocuments(req, res) {
     try {
-      const { id } = req.params;
-      const lead = leadService.getLeadById(id);
+      const lead = leadService.getLeadById(req.params.id);
       if (!lead) {
         return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
       }
-
-      let existingDocs = lead.documents || [];
-      let candidateFolder = null;
-
-      // If lead already had documents with absolute paths, reuse folder
-      if (existingDocs.length > 0 && existingDocs[0].absolutePath) {
-        const pathModule = require('path');
-        candidateFolder = pathModule.dirname(existingDocs[0].absolutePath);
+      if (!req.files || Object.keys(req.files).length === 0) {
+        return res.redirect(`/admin/leads/${lead.id}?docError=${encodeURIComponent('Please choose at least one document file to upload.')}`);
       }
-
-      if (req.files && Object.keys(req.files).length > 0) {
-        const { candidateFolder: newFolder, files } = await documentService.processCandidateFiles(
-          lead.full_name,
-          req.files,
-          candidateFolder
-        );
-        candidateFolder = newFolder;
-
-        // Merge newly processed files into existing docs (avoid duplicate doc types)
-        const newTypes = new Set(files.map(f => f.type));
-        existingDocs = existingDocs.filter(doc => !newTypes.has(doc.type));
-        existingDocs = [...existingDocs, ...files];
-      }
-
-      let mergedPdfPath = lead.merged_dossier_pdf;
-      if (existingDocs.length > 0 && candidateFolder) {
-        // Enforce strict merge order: 1. CV, 2. Experience, 3. Passport, 4. Pic, 5. Others
-        mergedPdfPath = await documentService.mergeCandidateDossier(
-          lead.full_name,
-          existingDocs,
-          candidateFolder
-        );
-      }
-
-      // Upgrade lead to confirmed_candidate with ready dossier
-      Lead.update(lead.id, {
-        documents: existingDocs,
-        merged_dossier_pdf: mergedPdfPath,
-        lead_type: 'confirmed_candidate',
-        status: lead.status === 'New' ? 'Confirmed' : lead.status
-      });
-
+      await candidatePortalService.appendCandidateDocuments(lead, req.files, 'admin', req.body);
       res.redirect(`/admin/leads/${lead.id}?docsUploaded=true`);
+    } catch (err) {
+      res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
+    }
+  },
+
+  // Admin: Merge All or Selected Documents into Single Master PDF
+  async mergeLeadDocuments(req, res) {
+    try {
+      const lead = leadService.getLeadById(req.params.id);
+      if (!lead) {
+        return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
+      }
+      await candidatePortalService.mergeCandidateDocuments(lead, {
+        selectedDocIds: req.body.docIds,
+        includeCoverSheet: req.body.include_cover_sheet !== '0'
+      });
+      res.redirect(`/admin/leads/${lead.id}?merged=true`);
+    } catch (err) {
+      res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
+    }
+  },
+
+  // Admin: Remove Single Stored Document & Refresh Master PDF
+  async deleteLeadDocument(req, res) {
+    try {
+      const lead = leadService.getLeadById(req.params.id);
+      if (!lead) {
+        return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
+      }
+      await candidatePortalService.removeCandidateDocument(lead, req.body.docKey);
+      res.redirect(`/admin/leads/${lead.id}?docDeleted=true`);
+    } catch (err) {
+      res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
+    }
+  },
+
+  // Admin: Edit Candidate Bio, Job Code, Country, Passport & GAMCA
+  updateLeadProfile(req, res, next) {
+    try {
+      const lead = leadService.getLeadById(req.params.id);
+      if (!lead) {
+        return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
+      }
+      candidatePortalService.updateCandidateDetails(lead, req.body);
+      res.redirect(`/admin/leads/${lead.id}?updated=true`);
     } catch (err) {
       next(err);
     }

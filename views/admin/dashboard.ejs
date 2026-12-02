@@ -8,12 +8,16 @@
       <h1>Recruitment Command Center</h1>
       <p>Real-time candidate eligibility assessments, application pipelines, and overseas quotas.</p>
     </div>
-    <div style="display: flex; gap: 12px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="/admin/leads/new" class="btn-admin btn-admin-primary">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Add Candidate</span>
+      </a>
       <a href="/admin/leads/export" class="btn-admin btn-admin-secondary">
         <i class="fa-solid fa-file-csv"></i>
-        <span>Export All Leads (CSV)</span>
+        <span>Export CSV</span>
       </a>
-      <a href="/admin/jobs/new" class="btn-admin btn-admin-primary">
+      <a href="/admin/jobs/new" class="btn-admin btn-admin-secondary">
         <i class="fa-solid fa-plus"></i>
         <span>Add Job Quota</span>
       </a>
@@ -63,7 +67,7 @@
   <% } %>
 
   <!-- KPI Cards Grid -->
-  <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+  <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));">
     <div class="kpi-card">
       <div class="kpi-header">
         <span class="kpi-title">Total Applications</span>
@@ -132,7 +136,7 @@
   <!-- Recent Leads Table -->
   <div class="table-card">
     <div class="table-responsive">
-      <table class="admin-table">
+      <table class="admin-table mobile-stack-table">
         <thead>
           <tr>
             <th>Ref #</th>
@@ -149,20 +153,20 @@
           <% if (recentLeads && recentLeads.length > 0) { %>
             <% recentLeads.forEach(lead => { %>
               <tr>
-                <td>
+                <td data-label="Ref #">
                   <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);">#NG-<%= lead.id %></strong>
                 </td>
-                <td>
+                <td data-label="Candidate">
                   <div style="font-weight: 600; color: #fff;"><%= lead.full_name %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.city %></small>
                 </td>
-                <td>
+                <td data-label="Phone / WA">
                   <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #34D399; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-brands fa-whatsapp"></i>
                     <span><%= lead.phone %></span>
                   </a>
                 </td>
-                <td>
+                <td data-label="Channel">
                   <% if (lead.lead_type === 'confirmed_candidate') { %>
                     <span style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 600;">
                       <i class="fa-solid fa-check-double"></i> Confirmed
@@ -173,21 +177,21 @@
                     </span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Trade &amp; Country">
                   <div style="font-weight: 500;"><%= lead.trade %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.destination %></small>
                 </td>
-                <td>
+                <td data-label="Dossier PDF">
                   <% if (lead.merged_dossier_pdf) { %>
                     <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #34d399; text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
                       <i class="fa-solid fa-file-pdf"></i>
                       <span>Dossier Ready</span>
                     </a>
                   <% } else { %>
-                    <span style="color: var(--admin-text-muted); font-size: 0.76rem;">Pending Docs</span>
+                    <span style="color: var(--admin-text-muted); font-size: 0.76rem;"><%= (lead.documents || []).length > 0 ? lead.documents.length + ' File(s)' : 'Pending Docs' %></span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Status">
                   <% 
                     let statusClass = 'new';
                     if (lead.status === 'Contacted') statusClass = 'contacted';
@@ -198,7 +202,7 @@
                   %>
                   <span class="status-badge <%= statusClass %>"><%= lead.status %></span>
                 </td>
-                <td style="text-align: right;">
+                <td data-label="Action" style="text-align: right;">
                   <a href="/admin/leads/<%= lead.id %>" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
                     <i class="fa-solid fa-folder-open"></i>
                     <span>Dossier</span>
@@ -219,7 +223,7 @@
   </div>
 
   <!-- Quick Navigation Highlights -->
-  <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+  <div class="crm-grid-2" style="margin-top: 28px;">
     
     <div class="card-panel">
       <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">

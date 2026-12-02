@@ -1,77 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= typeof title !== 'undefined' ? title : 'Agent Partner Portal & Analytics | NG Global' %></title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png" />
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- FontAwesome 6 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- Chart.js for Executive Analytics Visualizations -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Admin & Portal Luxury Stylesheet -->
-  <link rel="stylesheet" href="/css/admin.css" />
-</head>
-<body class="admin-body">
-
-  <!-- Top Executive Navigation Bar -->
-  <header class="admin-navbar">
-    <a href="/agent/dashboard" class="admin-nav-brand">
-      <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Emblem" />
-      <span>NG GLOBAL <small style="font-weight: 700; color: var(--admin-gold); font-size: 0.8rem; margin-left: 6px; letter-spacing: 0.05em;">AGENT INTELLIGENCE PORTAL</small></span>
-    </a>
-
-    <ul class="admin-nav-links">
-      <li>
-        <a href="javascript:void(0)" onclick="switchPortalTab('analytics')" class="admin-nav-link" id="navLinkAnalytics">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>Analytics &amp; Insights</span>
-        </a>
-      </li>
-      <li>
-        <a href="javascript:void(0)" onclick="switchPortalTab('dossiers')" class="admin-nav-link active" id="navLinkDossiers">
-          <i class="fa-solid fa-users-gear"></i>
-          <span>Candidates (<%= (candidates || []).length %>)</span>
-        </a>
-      </li>
-      <li>
-        <a href="javascript:void(0)" onclick="switchPortalTab('updates')" class="admin-nav-link" id="navLinkUpdates">
-          <i class="fa-solid fa-bell"></i>
-          <span>HQ Updates</span>
-          <% const unreadCount = (notifications || []).filter(n => !n.is_read).length; %>
-          <% if (unreadCount > 0) { %>
-            <span style="background: var(--admin-rose); color: #fff; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; font-weight: 700;"><%= unreadCount %></span>
-          <% } %>
-        </a>
-      </li>
-      <li>
-        <a href="/agent/candidates/new" class="admin-nav-link">
-          <i class="fa-solid fa-user-plus"></i>
-          <span>New Intake</span>
-        </a>
-      </li>
-    </ul>
-
-    <div class="admin-user-pill">
-      <span class="user-badge" style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); border: 1px solid rgba(212, 175, 55, 0.35);">
-        <i class="fa-solid fa-certificate"></i> <%= agent.agency_name %>
-      </span>
-      <a href="/agent/logout" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        <span>Sign Out</span>
-      </a>
-    </div>
-  </header>
+<%- include('../partials/agent-header', { agent, notifications, includeChartJs: true, path: '/agent/dashboard' }) %>
 
   <main class="admin-container">
 
@@ -223,11 +150,18 @@
         <span class="tab-badge"><%= (candidates || []).length %> Total</span>
       </button>
 
+      <button type="button" class="portal-tab-btn" id="tabBtnJobs" onclick="switchPortalTab('jobs')">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>Open Job Quotas</span>
+        <span class="tab-badge"><%= (typeof activeJobs !== 'undefined' && activeJobs) ? activeJobs.length : 0 %> Live</span>
+      </button>
+
       <button type="button" class="portal-tab-btn" id="tabBtnUpdates" onclick="switchPortalTab('updates')">
         <i class="fa-solid fa-bullhorn"></i>
         <span>Important Updates &amp; HQ Notices</span>
-        <% if (unreadCount > 0) { %>
-          <span class="tab-badge" style="background: var(--admin-rose); color: #fff;"><%= unreadCount %> New</span>
+        <% const unreadCountTab = (notifications || []).filter(n => !n.is_read).length; %>
+        <% if (unreadCountTab > 0) { %>
+          <span class="tab-badge" style="background: var(--admin-rose); color: #fff;"><%= unreadCountTab %> New</span>
         <% } %>
       </button>
     </div>
@@ -252,7 +186,7 @@
             </span>
           </div>
 
-          <div style="display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; margin-bottom: 20px;">
+          <div class="crm-donut-row">
             <div style="position: relative; width: 170px; height: 170px; margin: 0 auto;">
               <canvas id="countryDonutChart"></canvas>
             </div>
@@ -446,7 +380,7 @@
       <!-- Candidate Records Table -->
       <div class="table-card">
         <div class="table-responsive">
-          <table class="admin-table" id="candidatesRosterTable">
+          <table class="admin-table mobile-stack-table" id="candidatesRosterTable">
             <thead>
               <tr>
                 <th>Candidate Profile</th>
@@ -477,7 +411,7 @@
                       data-destination="<%= (c.destination || '').toLowerCase() %>"
                       data-status="<%= (c.status || '').toLowerCase() %>">
                     
-                    <td>
+                    <td data-label="Candidate Profile">
                       <div style="display: flex; align-items: center; gap: 12px;">
                         <div class="candidate-avatar"><%= initials %></div>
                         <div>
@@ -494,17 +428,20 @@
                       </div>
                     </td>
 
-                    <td>
-                      <div style="font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px;">
+                    <td data-label="Job Post &amp; Country">
+                      <div style="font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         <i class="fa-solid fa-briefcase" style="color: var(--admin-gold); font-size: 0.8rem;"></i>
                         <span><%= c.trade %></span>
+                        <% if (c.job_code) { %>
+                          <small style="color: var(--admin-cyan); font-family: 'Space Grotesk', monospace;">(<%= c.job_code %>)</small>
+                        <% } %>
                       </div>
                       <small style="color: var(--admin-text-muted); display: block; margin-top: 2px;">
                         <%= c.experience || '1-2 Yrs' %> &bull; <span style="color: #38bdf8;"><%= c.destination || 'Gulf' %></span>
                       </small>
                     </td>
 
-                    <td>
+                    <td data-label="Passport Details">
                       <% if (c.passport_no) { %>
                         <div style="font-family: 'Space Grotesk', monospace; font-weight: 700; color: var(--admin-gold); letter-spacing: 0.05em;">
                           <%= c.passport_no %>
@@ -519,7 +456,7 @@
                       <% } %>
                     </td>
 
-                    <td>
+                    <td data-label="GAMCA Medical">
                       <% 
                         const isFit = (c.gamca_status || '').toLowerCase().includes('pass') || (c.gamca_status || '').toLowerCase().includes('fit');
                         const isProc = (c.gamca_status || '').toLowerCase().includes('process');
@@ -530,7 +467,7 @@
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Master Dossier">
                       <% if (c.merged_dossier_pdf) { %>
                         <a href="<%= c.merged_dossier_pdf %>" target="_blank" class="btn-admin btn-admin-primary" style="padding: 5px 12px; font-size: 0.78rem; text-decoration: none;">
                           <i class="fa-solid fa-file-pdf"></i>
@@ -538,12 +475,12 @@
                         </a>
                       <% } else { %>
                         <span style="color: var(--admin-text-muted); font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); padding: 3px 8px; border-radius: 4px;">
-                          📁 <%= (c.documents || []).length %> files uploaded
+                          <%= (c.documents || []).length %> files uploaded
                         </span>
                       <% } %>
                     </td>
 
-                    <td>
+                    <td data-label="Stage">
                       <%
                         let agentBadgeClass = 'new';
                         if (c.status === 'Backed Out') agentBadgeClass = 'error';
@@ -556,10 +493,10 @@
                       </span>
                     </td>
 
-                    <td style="text-align: right;">
+                    <td data-label="Actions" style="text-align: right;">
                       <a href="/agent/candidates/<%= c.id %>" class="btn-admin btn-admin-secondary" style="padding: 6px 14px; font-size: 0.82rem;">
                         <i class="fa-solid fa-folder-open"></i>
-                        <span>Dossier</span>
+                        <span>Manage Dossier</span>
                       </a>
                     </td>
 
@@ -578,6 +515,55 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ======================================================================
+         TAB 2.5: OPEN ACTIVE JOB QUOTAS (ASSIGN CANDIDATES DIRECTLY)
+         ====================================================================== -->
+    <div id="tabContentJobs" class="portal-tab-content">
+      <div class="analytics-panel">
+        <div class="analytics-panel-header" style="flex-wrap: wrap; gap: 10px;">
+          <h3 class="analytics-panel-title">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Live Overseas Job Quotas (<%= (typeof activeJobs !== 'undefined' && activeJobs) ? activeJobs.length : 0 %>)</span>
+          </h3>
+          <a href="/agent/candidates/new" class="btn-admin btn-admin-primary" style="padding: 8px 14px; font-size: 0.84rem;">
+            <i class="fa-solid fa-plus"></i><span>Submit Custom Candidate</span>
+          </a>
+        </div>
+
+        <% if (typeof activeJobs !== 'undefined' && activeJobs && activeJobs.length > 0) { %>
+          <div class="crm-job-quota-grid">
+            <% activeJobs.forEach(job => { %>
+              <article class="crm-job-quota-card">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <span style="font-size: 0.78rem; color: var(--admin-cyan); font-weight: 700;"><%= job.flag %> <%= job.country %></span>
+                    <code style="font-family: 'Space Grotesk', monospace; font-size: 0.76rem; color: var(--admin-gold);"><%= job.job_code %></code>
+                  </div>
+                  <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1rem;"><%= job.title %></h4>
+                  <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-bottom: 8px;"><%= job.category %></div>
+                  <% if (job.salary_foreign || job.salary_inr) { %>
+                    <div style="font-size: 0.86rem; font-weight: 700; color: #34d399;"><%= job.salary_foreign || job.salary_inr %></div>
+                  <% } %>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <a href="/agent/candidates/new?job=<%= encodeURIComponent(job.job_code) %>" class="btn-admin btn-admin-primary" style="flex: 1; justify-content: center; font-size: 0.82rem;">
+                    <i class="fa-solid fa-user-plus"></i><span>Submit Candidate</span>
+                  </a>
+                  <a href="/jobs/<%= job.job_code %>" target="_blank" class="btn-admin btn-admin-secondary" style="font-size: 0.82rem;">
+                    <span>View</span>
+                  </a>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div style="text-align: center; padding: 32px; color: var(--admin-text-muted);">
+            No active job quotas published yet. Use "Submit Candidate Dossier" to register candidates directly.
+          </div>
+        <% } %>
+      </div>
     </div>
 
     <!-- ======================================================================
@@ -677,7 +663,7 @@
   <script>
     // Tab Switching Logic
     function switchPortalTab(tabName) {
-      const tabs = ['analytics', 'dossiers', 'updates'];
+      const tabs = ['analytics', 'dossiers', 'jobs', 'updates'];
       tabs.forEach(t => {
         const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));

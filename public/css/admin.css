@@ -1122,3 +1122,454 @@ textarea.form-control {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   CRM 2.0 MOBILE-FIRST GRIDS, DRAWER NAV, DOSSIER VAULT & STACKED TABLES
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body.admin-body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.status-badge.error {
+  background: rgba(244, 63, 94, 0.18);
+  color: #FCA5A5;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+}
+
+/* Responsive Multi-Column Grids */
+.crm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.crm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.crm-donut-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.crm-metrics-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.crm-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.crm-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.upload-card-zone {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 14px;
+  transition: all 0.2s ease;
+  min-width: 0;
+}
+
+.upload-card-zone:hover,
+.upload-card-zone.has-files {
+  border-color: var(--admin-gold);
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.upload-file-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.upload-file-chip {
+  font-size: 0.74rem;
+  color: #E2E8F0;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile Header Hamburger & Slide-Out Drawer */
+.crm-mobile-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.crm-mobile-drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 18, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9990;
+}
+
+.crm-mobile-drawer-backdrop.active {
+  display: block;
+}
+
+.crm-mobile-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(86vw, 340px);
+  background: #040D21;
+  border-left: 1px solid rgba(212, 175, 55, 0.35);
+  z-index: 9995;
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  transform: translateX(105%);
+  visibility: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
+}
+
+.crm-mobile-drawer.active {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.crm-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.crm-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #E2E8F0;
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.crm-drawer-link.active,
+.crm-drawer-link:hover {
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.35);
+  color: var(--admin-gold);
+}
+
+/* Dossier Vault & Compression Cards */
+.doc-vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-vault-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: rgba(2, 6, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  flex-wrap: wrap;
+}
+
+.doc-vault-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.doc-vault-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.doc-vault-title {
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.doc-vault-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--admin-text-muted);
+}
+
+.doc-compression-pill {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.doc-word-pill {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.doc-vault-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.doc-merge-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Open Jobs Quota Cards inside Agent Portal */
+.crm-job-quota-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 16px;
+}
+
+.crm-job-quota-card {
+  background: rgba(12, 30, 66, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.info-row {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.info-value {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+@media (max-width: 1080px) {
+  .admin-nav-links,
+  .admin-user-pill {
+    display: none;
+  }
+  .crm-mobile-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 960px) {
+  .crm-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-metrics-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-navbar {
+    padding: 12px 14px;
+  }
+  .admin-nav-brand span small {
+    display: none;
+  }
+  .admin-container {
+    padding: 18px 12px 32px;
+  }
+  .admin-page-title h1 {
+    font-size: 1.35rem;
+  }
+  .card-panel,
+  .portal-banner,
+  .analytics-panel {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+  .portal-agency-title {
+    font-size: 1.15rem;
+    flex-wrap: wrap;
+  }
+  .subdomain-code-badge {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+  }
+  .crm-grid-2,
+  .crm-grid-3,
+  .crm-donut-row,
+  .crm-upload-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .analytics-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 14px 12px;
+  }
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+  .dossier-search-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+  .filter-bar form,
+  .filter-group {
+    width: 100%;
+  }
+  .filter-input,
+  .filter-select,
+  .filter-select-control,
+  .form-control {
+    width: 100%;
+    min-width: 0 !important;
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .btn-admin {
+    min-height: 42px;
+  }
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .info-value {
+    text-align: left;
+  }
+  .doc-vault-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  /* Stacked Mobile Cards for wide CRM tables */
+  table.mobile-stack-table thead {
+    display: none;
+  }
+  table.mobile-stack-table,
+  table.mobile-stack-table tbody {
+    display: block;
+    width: 100%;
+  }
+  table.mobile-stack-table tr {
+    display: block;
+    background: rgba(8, 22, 54, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    margin: 10px 10px 14px;
+    padding: 10px 12px;
+  }
+  table.mobile-stack-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: right;
+    white-space: normal !important;
+  }
+  table.mobile-stack-table td:last-child {
+    border-bottom: none;
+    justify-content: flex-end;
+    padding-top: 10px;
+  }
+  table.mobile-stack-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .timeline-stepper {
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+  }
+  .timeline-stepper::before {
+    display: none;
+  }
+  .timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .timeline-node {
+    margin: 0;
+    flex-shrink: 0;
+  }
+}
+
+

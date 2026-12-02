@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title><%= typeof title !== 'undefined' ? title : 'Recruiter Command Center | NG Global' %></title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Admin Stylesheet -->
-  <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/admin.css?v=2.0.0" />
 </head>
 <body class="admin-body">
 
@@ -39,6 +39,12 @@
         <a href="/admin/leads" class="admin-nav-link <%= typeof path !== 'undefined' && path.startsWith('/admin/leads') ? 'active' : '' %>">
           <i class="fa-solid fa-user-group"></i>
           <span>Candidates</span>
+        </a>
+      </li>
+      <li>
+        <a href="/admin/leads/new" class="admin-nav-link">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Add Candidate</span>
         </a>
       </li>
       <li>
@@ -76,4 +82,61 @@
         </a>
       <% } %>
     </div>
+
+    <button type="button" class="crm-mobile-toggle" onclick="toggleCrmDrawer(true)" aria-label="Open Recruiter Menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
   </header>
+
+  <!-- Mobile Slide-Out Navigation Drawer -->
+  <div id="crmDrawerBackdrop" class="crm-mobile-drawer-backdrop" onclick="toggleCrmDrawer(false)"></div>
+  <nav id="crmMobileDrawer" class="crm-mobile-drawer" aria-label="Recruiter Mobile Navigation">
+    <div class="crm-drawer-header">
+      <strong style="color: var(--admin-gold); font-size: 0.95rem;">NG GLOBAL CRM</strong>
+      <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 36px; height: 36px;" onclick="toggleCrmDrawer(false)" aria-label="Close Menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <a href="/admin/dashboard" class="crm-drawer-link <%= typeof path !== 'undefined' && path === '/admin/dashboard' ? 'active' : '' %>">
+      <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+    </a>
+    <a href="/admin/leads" class="crm-drawer-link <%= typeof path !== 'undefined' && path.startsWith('/admin/leads') ? 'active' : '' %>">
+      <i class="fa-solid fa-user-group"></i><span>Candidates &amp; Dossiers</span>
+    </a>
+    <a href="/admin/leads/new" class="crm-drawer-link">
+      <i class="fa-solid fa-user-plus"></i><span>+ Add Candidate &amp; Docs</span>
+    </a>
+    <a href="/admin/jobs" class="crm-drawer-link <%= typeof path !== 'undefined' && path.startsWith('/admin/jobs') ? 'active' : '' %>">
+      <i class="fa-solid fa-briefcase"></i><span>Job Quotas</span>
+    </a>
+    <a href="/admin/agents" class="crm-drawer-link <%= typeof path !== 'undefined' && path.startsWith('/admin/agents') ? 'active' : '' %>">
+      <i class="fa-solid fa-handshake"></i><span>Partner Agents</span>
+    </a>
+    <a href="/admin/settings" class="crm-drawer-link <%= typeof path !== 'undefined' && path === '/admin/settings' ? 'active' : '' %>">
+      <i class="fa-solid fa-sliders"></i><span>Platform Settings</span>
+    </a>
+    <a href="<%= typeof publicSiteUrl !== 'undefined' ? publicSiteUrl : '/' %>" target="_blank" class="crm-drawer-link">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Public Website</span>
+    </a>
+
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--admin-border); display: flex; flex-direction: column; gap: 10px;">
+        <span class="user-badge" style="text-align: center;"><i class="fa-solid fa-shield-halved"></i> <%= currentUser.name %></span>
+        <a href="/auth/logout" class="btn-admin btn-admin-secondary" style="justify-content: center;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sign Out</span>
+        </a>
+      </div>
+    <% } %>
+  </nav>
+
+  <script>
+    function toggleCrmDrawer(open) {
+      const drawer = document.getElementById('crmMobileDrawer');
+      const backdrop = document.getElementById('crmDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+      drawer.classList.toggle('active', open);
+      backdrop.classList.toggle('active', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+  </script>

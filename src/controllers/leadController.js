@@ -3,7 +3,7 @@ const documentService = require('../services/documentService');
 
 const leadController = {
   // Public API to submit lead from wizard, quick apply, or full job application form
-  submitLead(req, res, next) {
+  async submitLead(req, res, next) {
     try {
       const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
       const payload = { ...req.body };
@@ -15,7 +15,7 @@ const leadController = {
 
       // Persist uploaded resume (PDF / DOC / DOCX) if attached
       if (req.file) {
-        const resumeDoc = documentService.processCandidateResume(payload.full_name, req.file);
+        const resumeDoc = await documentService.processCandidateResume(payload.full_name, req.file);
         if (resumeDoc) {
           payload.documents = [resumeDoc];
           if (resumeDoc.mime === 'application/pdf') {

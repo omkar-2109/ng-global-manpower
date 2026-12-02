@@ -68,7 +68,7 @@
     </div>
 
     <div class="table-responsive">
-      <table class="admin-table">
+      <table class="admin-table mobile-stack-table">
         <thead>
           <tr>
             <th style="width: 44px; text-align: center;">
@@ -88,27 +88,27 @@
           <% if (jobs && jobs.length > 0) { %>
             <% jobs.forEach(job => { %>
               <tr id="job-row-<%= job.id %>" class="job-data-row">
-                <td style="text-align: center;">
+                <td data-label="Select" style="text-align: center;">
                   <input type="checkbox" name="selectedJobIds" value="<%= job.id %>" class="job-checkbox" onchange="updateBulkToolbar()" style="cursor: pointer; width: 17px; height: 17px; accent-color: #ef4444;" />
                 </td>
-                <td>
+                <td data-label="Quota ID">
                   <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);"><%= job.job_code %></strong>
                 </td>
-                <td>
+                <td data-label="Job Title">
                   <div style="font-weight: 600; color: #fff;"><%= job.title %></div>
                   <small style="color: var(--admin-text-muted);"><%= job.category %></small>
                 </td>
-                <td>
+                <td data-label="Country">
                   <span style="margin-right: 6px;"><%= job.flag || '🌐' %></span>
                   <span><%= job.country %></span>
                 </td>
-                <td>
+                <td data-label="Salary">
                   <div style="font-weight: 600; color: #fff;"><%= job.salary_inr %></div>
                   <% if (job.salary_foreign) { %>
                     <small style="color: var(--admin-cyan);"><%= job.salary_foreign %></small>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Perks">
                   <div style="display: flex; gap: 4px; flex-wrap: wrap;">
                     <% (job.perks || []).slice(0, 2).forEach(p => { %>
                       <span style="background: rgba(255, 255, 255, 0.06); padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;"><%= p %></span>
@@ -118,21 +118,21 @@
                     <% } %>
                   </div>
                 </td>
-                <td>
+                <td data-label="Model">
                   <% if (job.employer_funded) { %>
                     <span style="color: #34D399; font-weight: 600; font-size: 0.82rem;"><i class="fa-solid fa-gift"></i> 100% Funded</span>
                   <% } else { %>
                     <span style="color: var(--admin-text-muted); font-size: 0.82rem;">Direct Embassy</span>
                   <% } %>
                 </td>
-                <td>
+                <td data-label="Status">
                   <% if (job.active) { %>
                     <span class="status-badge placed">Active</span>
                   <% } else { %>
                     <span class="status-badge" style="background: rgba(255, 255, 255, 0.08); color: var(--admin-text-muted);">Draft</span>
                   <% } %>
                 </td>
-                <td style="text-align: right; white-space: nowrap;">
+                <td data-label="Actions" style="text-align: right; white-space: nowrap;">
                   <a href="/admin/jobs/<%= job.id %>/edit" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>Edit</span>
