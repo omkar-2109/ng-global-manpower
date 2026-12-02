@@ -81,6 +81,11 @@ app.use((req, res, next) => {
 
   const allSettings = Setting.all();
   const cleanPhoneSetting = (val, fallback) => String(val || fallback || '').replace(/['"]+/g, '').trim();
+  const jobTaxonomy = require('./src/config/jobTaxonomy');
+  res.locals.COUNTRY_CATALOG = jobTaxonomy.COUNTRY_CATALOG;
+  res.locals.JOB_CATEGORIES = jobTaxonomy.JOB_CATEGORIES;
+  res.locals.getJobFlagInfo = jobTaxonomy.getFlagInfo;
+  res.locals.normalizeCountryEntry = jobTaxonomy.normalizeCountryEntry;
   res.locals.settings = {
     whatsappNumber: cleanPhoneSetting(allSettings.whatsapp_number, env.whatsappNumber).replace(/[^0-9]/g, '') || '918080025670',
     whatsappNumberSecondary: cleanPhoneSetting(allSettings.whatsapp_number_secondary, env.whatsappNumberSecondary).replace(/[^0-9]/g, '') || '918928939343',

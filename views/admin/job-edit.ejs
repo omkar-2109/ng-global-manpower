@@ -121,12 +121,15 @@
     <!-- Manual / Detailed Job Form -->
     <div class="card-panel">
       
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
         <h3 style="margin: 0; color: #fff; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
           <i class="fa-solid fa-sliders" style="color: var(--admin-gold);"></i>
           <span><%= isEdit ? 'Edit Quota Specifications' : 'Quota Details & Manual Specifications' %></span>
         </h3>
-        <small style="color: var(--admin-text-muted);">All fields can be edited before publishing</small>
+        <button type="button" id="aiIdentifyBtn" onclick="aiIdentifyCurrentJob()" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe; min-height: auto;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>✨ Auto-Identify Country, Category &amp; Tags (Qwen AI)</span>
+        </button>
       </div>
 
       <form action="<%= isEdit ? '/admin/jobs/' + job.id + '/edit' : '/admin/jobs' %>" method="POST" enctype="multipart/form-data" id="job-form">
@@ -139,43 +142,75 @@
 
           <div class="form-group">
             <label class="form-label" for="job_code">Quota / Job Code</label>
-            <input type="text" id="job_code" name="job_code" class="form-control" placeholder="e.g. NG-SGP-3390 (Auto-generated if empty)" value="<%= job.job_code || '' %>" />
+            <input type="text" id="job_code" name="job_code" class="form-control" placeholder="e.g. NG-NLD-3390 (Auto-generated if empty)" value="<%= job.job_code || '' %>" />
           </div>
         </div>
 
+        <%
+          const currCountryNorm = normalizeCountryEntry(job.country || 'Netherlands');
+          const currFlagUrl = currCountryNorm.flagUrl;
+        %>
         <div class="crm-grid-2">
           <div class="form-group">
-            <label class="form-label" for="category">Trade Category *</label>
+            <label class="form-label" for="category">Job Category / Department *</label>
             <select id="category" name="category" class="form-control" style="background: #081636;" required>
-              <option value="Logistics & Heavy Driving" <%= job.category === 'Logistics & Heavy Driving' ? 'selected' : '' %>>Logistics & Heavy Driving</option>
-              <option value="Hospitality & Catering" <%= job.category === 'Hospitality & Catering' ? 'selected' : '' %>>Hospitality & Catering</option>
-              <option value="Manufacturing & Industrial" <%= job.category === 'Manufacturing & Industrial' ? 'selected' : '' %>>Manufacturing & Industrial</option>
-              <option value="Electrical, Plumbing & MEP" <%= job.category === 'Electrical, Plumbing & MEP' ? 'selected' : '' %>>Electrical, Plumbing & MEP</option>
-              <option value="Construction & Infrastructure" <%= job.category === 'Construction & Infrastructure' ? 'selected' : '' %>>Construction & Infrastructure</option>
-              <option value="Oil & Gas" <%= job.category === 'Oil & Gas' ? 'selected' : '' %>>Oil & Gas</option>
+              <% (JOB_CATEGORIES || []).forEach(cat => { %>
+                <option value="<%= cat.name %>" <%= (job.category || '').toLowerCase() === cat.name.toLowerCase() ? 'selected' : '' %>><%= cat.name %></option>
+              <% }); %>
+              <% if (job.category && !(JOB_CATEGORIES || []).some(c => c.name.toLowerCase() === String(job.category).toLowerCase())) { %>
+                <option value="<%= job.category %>" selected><%= job.category %></option>
+              <% } %>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="country">Destination Country / Permit Type *</label>
-            <input type="text" id="country" name="country" class="form-control" placeholder="e.g. Singapore (Work Permit)" value="<%= job.country || '' %>" required />
+            <label class="form-label" for="country">Destination Country (Sorted A–Z) *</label>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img id="country_flag_preview" src="<%= currFlagUrl %>" alt="Country Flag" class="ng-flag-icon" style="width: 28px; height: 20px; border-radius: 3px;" />
+              <select id="country" name="country" class="form-control" style="background: #081636; flex: 1;" onchange="syncCountryFlagFromSelect(this)" required>
+                <% (COUNTRY_CATALOG || []).forEach(c => { %>
+                  <option value="<%= c.country %>" data-flag="<%= c.flag %>" data-flagurl="<%= c.flagUrl %>" data-iso3="<%= c.iso3 %>" <%= currCountryNorm.country.toLowerCase() === c.country.toLowerCase() ? 'selected' : '' %>>
+                    <%= c.country %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
           </div>
         </div>
 
         <div class="crm-grid-3">
           <div class="form-group">
-            <label class="form-label" for="flag">Flag Emoji</label>
-            <input type="text" id="flag" name="flag" class="form-control" placeholder="e.g. 🇸🇬" value="<%= job.flag || '🌐' %>" />
+            <label class="form-label" for="employment_type">Permit / Employment Type</label>
+            <input type="text" id="employment_type" name="employment_type" class="form-control" placeholder="e.g. Full-Time • Work Permit" value="<%= job.employment_type || (currCountryNorm.permitHint ? 'Full-Time • ' + currCountryNorm.permitHint : 'Full-Time • Work Permit') %>" />
           </div>
 
           <div class="form-group">
             <label class="form-label" for="salary_inr">Estimated INR Salary *</label>
-            <input type="text" id="salary_inr" name="salary_inr" class="form-control" placeholder="e.g. ₹1,26,000 / mo (Total Package)" value="<%= job.salary_inr || '' %>" required />
+            <input type="text" id="salary_inr" name="salary_inr" class="form-control" placeholder="e.g. ₹2.64 lakh – ₹3.05 lakh / mo" value="<%= job.salary_inr || '' %>" required />
           </div>
 
           <div class="form-group">
             <label class="form-label" for="salary_foreign">Foreign Currency Package</label>
-            <input type="text" id="salary_foreign" name="salary_foreign" class="form-control" placeholder="e.g. SGD 1,600 Basic + $400 Room" value="<%= job.salary_foreign || '' %>" />
+            <input type="text" id="salary_foreign" name="salary_foreign" class="form-control" placeholder="e.g. €2,600 – €3,000 / mo" value="<%= job.salary_foreign || '' %>" />
+          </div>
+        </div>
+
+        <input type="hidden" id="flag" name="flag" value="<%= job.flag || currCountryNorm.flag || '🌐' %>" />
+
+        <div class="crm-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="experience">Experience Criteria</label>
+            <input type="text" id="experience" name="experience" class="form-control" placeholder="e.g. Experienced Compulsory / Freshers Welcome" value="<%= job.experience || '' %>" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="qualification">Qualification / License</label>
+            <input type="text" id="qualification" name="qualification" class="form-control" placeholder="e.g. 10th / ITI / Valid Driving Licence" value="<%= job.qualification || '' %>" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="vacancies">Openings / Vacancies</label>
+            <input type="text" id="vacancies" name="vacancies" class="form-control" placeholder="e.g. 15 Positions" value="<%= job.vacancies || '' %>" />
           </div>
         </div>
 
@@ -196,10 +231,16 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="perks">Perks & Benefits (Comma separated)</label>
-          <input type="text" id="perks" name="perks" class="form-control" placeholder="Accommodation Provided, Free Duty Meals, 2 Days Off, Overtime Extra" value="<%= Array.isArray(job.perks) ? job.perks.join(', ') : (job.perks || '') %>" />
-          <small style="color: var(--admin-text-muted); font-size: 0.8rem;">Enter features separated by commas.</small>
+        <div class="crm-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="perks">Perks &amp; Benefits (Comma separated)</label>
+            <input type="text" id="perks" name="perks" class="form-control" placeholder="Accommodation Provided, Free Duty Meals, Overtime Extra" value="<%= Array.isArray(job.perks) ? job.perks.join(', ') : (job.perks || '') %>" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="tags">Searchable Skill &amp; Role Tags (Qwen AI / Comma separated)</label>
+            <input type="text" id="tags" name="tags" class="form-control" placeholder="Order Picker, Warehouse, Forklift, English, Accommodation" value="<%= Array.isArray(job.tags) ? job.tags.join(', ') : (job.tags || '') %>" />
+          </div>
         </div>
 
         <!-- Graphic Upload for Manual Form -->
@@ -523,20 +564,88 @@
     }
   }
 
+  function syncCountryFlagFromSelect(sel) {
+    const opt = sel && sel.options ? sel.options[sel.selectedIndex] : null;
+    if (!opt) return;
+    const f = opt.getAttribute('data-flag') || '🌐';
+    const fUrl = opt.getAttribute('data-flagurl') || '/images/flags/glb.svg';
+    const flagInput = document.getElementById('flag');
+    const previewImg = document.getElementById('country_flag_preview');
+    if (flagInput) flagInput.value = f;
+    if (previewImg) previewImg.src = fUrl;
+  }
+
+  async function aiIdentifyCurrentJob() {
+    const btn = document.getElementById('aiIdentifyBtn');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Identifying w/ Qwen AI...</span>';
+    }
+    try {
+      const payload = {
+        title: document.getElementById('title')?.value || '',
+        country: document.getElementById('country')?.value || '',
+        category: document.getElementById('category')?.value || '',
+        description: document.getElementById('description')?.value || '',
+        perks: (document.getElementById('perks')?.value || '').split(',').map(s => s.trim()).filter(Boolean)
+      };
+      const res = await (await fetch('/admin/jobs/ai-identify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })).json();
+      if (!res.success || !res.data) throw new Error(res.message || 'Identification failed');
+      applyParsedDataToForm(res.data);
+    } catch (err) {
+      alert('Qwen AI Tagging Error: ' + err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  }
+
   function applyParsedDataToForm(data) {
     if (!data) return;
 
     if (data.title !== undefined) document.getElementById('title').value = data.title || '';
     if (data.job_code !== undefined) document.getElementById('job_code').value = data.job_code || '';
-    if (data.country !== undefined) document.getElementById('country').value = data.country || '';
+    if (data.country !== undefined) {
+      const countrySel = document.getElementById('country');
+      const target = String(data.country || '').split('(')[0].trim().toLowerCase();
+      let matchedOpt = Array.from(countrySel.options).find(o => o.value.toLowerCase() === target);
+      if (!matchedOpt && target) {
+        matchedOpt = Array.from(countrySel.options).find(o => target.includes(o.value.toLowerCase()));
+      }
+      if (matchedOpt) {
+        countrySel.value = matchedOpt.value;
+        syncCountryFlagFromSelect(countrySel);
+      }
+    }
     if (data.flag !== undefined) document.getElementById('flag').value = data.flag || '🌐';
+    if (data.employment_type !== undefined && document.getElementById('employment_type')) {
+      document.getElementById('employment_type').value = data.employment_type || '';
+    }
+    if (data.experience !== undefined && document.getElementById('experience')) {
+      document.getElementById('experience').value = data.experience || '';
+    }
+    if (data.qualification !== undefined && document.getElementById('qualification')) {
+      document.getElementById('qualification').value = data.qualification || '';
+    }
+    if (data.vacancies !== undefined && document.getElementById('vacancies')) {
+      document.getElementById('vacancies').value = data.vacancies || '';
+    }
     if (data.salary_inr !== undefined) document.getElementById('salary_inr').value = data.salary_inr || '';
     if (data.salary_foreign !== undefined) document.getElementById('salary_foreign').value = data.salary_foreign || '';
     if (data.badge_text !== undefined) document.getElementById('badge_text').value = data.badge_text || '';
     if (data.age_limit !== undefined) document.getElementById('age_limit').value = data.age_limit || '';
     if (data.working_hours !== undefined) document.getElementById('working_hours').value = data.working_hours || '';
     if (data.eligibility_notes !== undefined) document.getElementById('eligibility_notes').value = data.eligibility_notes || '';
-    if (data.description !== undefined) document.getElementById('description').value = data.description || '';
+    if (data.description !== undefined && !document.getElementById('description').value.trim()) {
+      document.getElementById('description').value = data.description || '';
+    }
 
     if (data.employer_funded !== undefined) {
       document.getElementById('employer_funded').checked = !!data.employer_funded;
@@ -544,12 +653,15 @@
     if (data.perks) {
       document.getElementById('perks').value = Array.isArray(data.perks) ? data.perks.join(', ') : data.perks;
     }
+    if (data.tags && document.getElementById('tags')) {
+      document.getElementById('tags').value = Array.isArray(data.tags) ? data.tags.join(', ') : data.tags;
+    }
 
     if (data.category) {
       const catSelect = document.getElementById('category');
+      const targetCat = data.category.toLowerCase();
       for (let option of catSelect.options) {
-        if (option.value.toLowerCase().includes(data.category.toLowerCase()) || 
-            data.category.toLowerCase().includes(option.value.toLowerCase())) {
+        if (option.value.toLowerCase() === targetCat || option.value.toLowerCase().includes(targetCat) || targetCat.includes(option.value.toLowerCase())) {
           catSelect.value = option.value;
           break;
         }

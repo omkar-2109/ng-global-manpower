@@ -1,4 +1,11 @@
 const env = require('../config/env');
+const {
+  COUNTRY_CATALOG,
+  JOB_CATEGORIES,
+  normalizeCountryEntry,
+  classifyCategoryFromText,
+  cleanEntityText
+} = require('../config/jobTaxonomy');
 
 const CANDIDATE_MODELS = [
   env.openrouter.model || 'qwen/qwen3-32b:free',
@@ -7,40 +14,6 @@ const CANDIDATE_MODELS = [
   'qwen/qwen-2.5-72b-instruct:free',
   'qwen/qwen-2.5-coder-32b-instruct:free',
   'google/gemma-3-27b-it:free'
-];
-
-const COUNTRY_CATALOG = [
-  { country: 'Netherlands', flag: '🇳🇱', code: 'NLD', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['netherlands', 'holland', 'amersfoort', 'rotterdam', 'amsterdam', 'eindhoven', 'tilburg', 'venlo', 'utrecht', 'zwolle', 'apeldoorn', 'breda', '🇳🇱'] },
-  { country: 'Germany', flag: '🇩🇪', code: 'DEU', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['germany', 'deutschland', 'berlin', 'munich', 'frankfurt', 'hamburg', '🇩🇪'] },
-  { country: 'Luxembourg', flag: '🇱🇺', code: 'LUX', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['luxembourg', 'kirchberg', 'differdange', 'esch-sur-alzette', '🇱🇺'] },
-  { country: 'Norway', flag: '🇳🇴', code: 'NOR', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['norway', 'oslo', 'bergen', 'trondheim', 'drammen', 'kristiansand', 'fredrikstad', '🇳🇴'] },
-  { country: 'Poland', flag: '🇵🇱', code: 'POL', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['poland', 'warsaw', 'krakow', 'gdansk', 'wroclaw', '🇵🇱'] },
-  { country: 'Croatia', flag: '🇭🇷', code: 'HRV', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['croatia', 'zagreb', '🇭🇷'] },
-  { country: 'Slovakia', flag: '🇸🇰', code: 'SVK', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['slovakia', 'bratislava', '🇸🇰'] },
-  { country: 'Romania', flag: '🇷🇴', code: 'ROU', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['romania', 'bucharest', '🇷🇴'] },
-  { country: 'Malta', flag: '🇲🇹', code: 'MLT', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['malta', 'valletta', '🇲🇹'] },
-  { country: 'Italy', flag: '🇮🇹', code: 'ITA', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['italy', 'milan', 'rome', '🇮🇹'] },
-  { country: 'France', flag: '🇫🇷', code: 'FRA', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['france', 'paris', 'lyon', '🇫🇷'] },
-  { country: 'Austria', flag: '🇦🇹', code: 'AUT', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['austria', 'vienna', '🇦🇹'] },
-  { country: 'Greece', flag: '🇬🇷', code: 'GRC', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['greece', 'athens', '🇬🇷'] },
-  { country: 'Finland', flag: '🇫🇮', code: 'FIN', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['finland', 'helsinki', '🇫🇮'] },
-  { country: 'Cyprus', flag: '🇨🇾', code: 'CYP', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['cyprus', 'limassol', 'nicosia', '🇨🇾'] },
-  { country: 'Serbia', flag: '🇷🇸', code: 'SRB', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['serbia', 'belgrade', '🇷🇸'] },
-  { country: 'Albania', flag: '🇦🇱', code: 'ALB', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['albania', 'tirana', '🇦🇱'] },
-  { country: 'Montenegro', flag: '🇲🇪', code: 'MNE', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['montenegro', 'podgorica', '🇲🇪'] },
-  { country: 'United Kingdom', flag: '🇬🇧', code: 'GBR', currency: 'GBP', symbol: '£', inrRate: 108, patterns: ['united kingdom', 'england', 'london', 'manchester', 'uk work', '🇬🇧'] },
-  { country: 'Singapore', flag: '🇸🇬', code: 'SGP', currency: 'SGD', symbol: 'SGD', inrRate: 64, patterns: ['singapore', '🇸🇬'] },
-  { country: 'Saudi Arabia', flag: '🇸🇦', code: 'KSA', currency: 'SAR', symbol: 'SAR', inrRate: 23, patterns: ['saudi', 'ksa', 'riyadh', 'jeddah', 'neom', 'dammam', '🇸🇦'] },
-  { country: 'United Arab Emirates', flag: '🇦🇪', code: 'UAE', currency: 'AED', symbol: 'AED', inrRate: 23, patterns: ['united arab emirates', 'uae', 'dubai', 'abu dhabi', 'sharjah', '🇦🇪'] },
-  { country: 'Qatar', flag: '🇶🇦', code: 'QAT', currency: 'QAR', symbol: 'QAR', inrRate: 23.5, patterns: ['qatar', 'doha', '🇶🇦'] },
-  { country: 'Kuwait', flag: '🇰🇼', code: 'KWT', currency: 'KWD', symbol: 'KWD', inrRate: 278, patterns: ['kuwait', '🇰🇼'] },
-  { country: 'Oman', flag: '🇴🇲', code: 'OMN', currency: 'OMR', symbol: 'OMR', inrRate: 220, patterns: ['oman', 'muscat', '🇴🇲'] },
-  { country: 'Bahrain', flag: '🇧🇭', code: 'BHR', currency: 'BHD', symbol: 'BHD', inrRate: 225, patterns: ['bahrain', 'manama', '🇧🇭'] },
-  { country: 'United States', flag: '🇺🇸', code: 'USA', currency: 'USD', symbol: '$', inrRate: 85, patterns: ['united states', 'usa', 'h-2b', 'h2b', '🇺🇸'] },
-  { country: 'Canada', flag: '🇨🇦', code: 'CAN', currency: 'CAD', symbol: 'CAD', inrRate: 62, patterns: ['canada', 'toronto', 'vancouver', '🇨🇦'] },
-  { country: 'New Zealand', flag: '🇳🇿', code: 'NZL', currency: 'NZD', symbol: 'NZD', inrRate: 51, patterns: ['new zealand', 'auckland', 'wellington', '🇳🇿'] },
-  { country: 'Australia', flag: '🇦🇺', code: 'AUS', currency: 'AUD', symbol: 'AUD', inrRate: 56, patterns: ['australia', 'sydney', 'melbourne', '🇦🇺'] },
-  { country: 'Russia', flag: '🇷🇺', code: 'RUS', currency: 'EUR', symbol: '€', inrRate: 101.5, patterns: ['russia', 'moscow', '🇷🇺'] }
 ];
 
 const ACRONYMS = new Set(['MEP', 'HVAC', 'CNC', 'IT', 'AC', 'HR', 'QC', 'QA', 'F&B', '6G', '3G', '4G', 'HGV', 'LGV', 'UK', 'USA', 'UAE', 'EU']);
@@ -85,40 +58,16 @@ function matchCountryFromText(text) {
     const lowerBucket = String(bucket || '').toLowerCase();
     for (const entry of COUNTRY_CATALOG) {
       if (entry.patterns.some(pat => lowerBucket.includes(pat) || bucket.includes(pat))) {
-        return entry;
+        return { ...entry, code: entry.iso3 };
       }
     }
   }
-  return { country: 'International', flag: '🌐', code: 'GLB', currency: 'EUR', symbol: '€', inrRate: 101.5 };
-}
-
-function classifyTradeCategory(title, fullText) {
-  const combined = `${title} ${fullText}`.toLowerCase();
-  if (/\boil\b|\bgas\b|refinery|petrochemical|offshore|rig\b/.test(combined)) {
-    return 'Oil & Gas';
-  }
-  if (/electrician|electrical|plumber|plumbing|\bmep\b|hvac|pipe\s*fitter|ac technician/.test(combined)) {
-    return 'Electrical, Plumbing & MEP';
-  }
-  if (/event staff|hospitality|catering|hotel|restaurant|waiter|chef|cook|kitchen|housekeeping|banquet|steward|hospital|patient|nursing/.test(combined)) {
-    return 'Hospitality & Catering';
-  }
-  if (/driver|driving|trailer|truck|forklift|warehouse|logistics|order picker|parcel|distribution|sorting|storekeeper|supermarket|grocery/.test(combined)) {
-    return 'Logistics & Heavy Driving';
-  }
-  if (/pack|packing|packer|factory|production|manufacturing|assembly|operator|furniture|electronics|cosmetics|bakery|plastic|welder|fabricator|cnc|mechanic|appliance/.test(combined)) {
-    return 'Manufacturing & Industrial';
-  }
-  if (/construction|civil|mason|carpenter|rigger|scaffolder|steel fixer|painter|general worker|maintenance worker/.test(combined)) {
-    return 'Construction & Infrastructure';
-  }
-  return 'Manufacturing & Industrial';
+  return { country: 'International', flag: '🌐', iso2: 'glb', iso3: 'GLB', code: 'GLB', currency: 'EUR', symbol: '€', inrRate: 101.5 };
 }
 
 function extractTitleFromLines(rawText) {
   const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-  // 1. Explicit Position / Title label
   for (const line of lines) {
     const m = line.match(/^(?:🔧|📦|📢|💼)?\s*(?:position|job\s*title|role|designation|vacancy)\s*:\s*(.+)$/i);
     if (m && m[1]) {
@@ -126,7 +75,6 @@ function extractTitleFromLines(rawText) {
     }
   }
 
-  // 2. User's structured template: line right after banner ("NEW JOB OPENING IN ..." / "JOB OPPORTUNITY IN ...")
   const skipLinePattern = /^(?:📍|💶|💰|🇮🇳|👥|🏠|🎯|📲|🌐|📞|✅|ng global|whatsapp|http|www\.|build your|your career|apply|salary|monthly salary|approximate|location\s*:|country\s*:|eligibility|accommodation|working conditions|main responsibilities|benefits|candidate requirements|career development|important requirements|interview mandatory)/i;
   const bannerPattern = /(?:new job opening in|job opportunity in|hiring in|urgent recruitment|work permit\b|visa for\b)/i;
 
@@ -141,7 +89,7 @@ function extractTitleFromLines(rawText) {
       if (/^(?:📍\s*)?(?:country|location)\s*:/i.test(rawLine)) break;
       continue;
     }
-    let candidate = stripLeadingSymbols(rawLine)
+    const candidate = stripLeadingSymbols(rawLine)
       .replace(/\s+(?:requirement|opening|vacancies|vacancy)$/i, '')
       .replace(/^vacancies available in\s+/i, '')
       .trim();
@@ -150,7 +98,6 @@ function extractTitleFromLines(rawText) {
     }
   }
 
-  // 3. Keyword fallback
   const lower = String(rawText || '').toLowerCase();
   if (lower.includes('event staff')) return 'Event Staff';
   if (lower.includes('hospital') || lower.includes('patient') || lower.includes('nursing')) return 'Hospital Staff & Patient Care Attendant';
@@ -168,7 +115,6 @@ function extractSalaries(text, countryInfo) {
   let salaryForeign = '';
   let salaryInr = '';
 
-  // 1. Check explicit INR equivalent section (e.g. "APPROXIMATE INDIAN RUPEE EQUIVALENT: \n ₹2.64 lakh – ₹3.05 lakh per month.")
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/indian rupee|inr equivalent/i.test(line)) {
@@ -182,7 +128,6 @@ function extractSalaries(text, countryInfo) {
     }
   }
 
-  // 2. Check explicit SALARY section first (excluding accommodation lines)
   let salaryBlock = '';
   for (let i = 0; i < lines.length; i++) {
     if (/(?:^|\s)(?:monthly\s+)?salary\s*:/i.test(lines[i])) {
@@ -193,7 +138,7 @@ function extractSalaries(text, countryInfo) {
 
   const currencyHintMatch = (salaryBlock || text).match(/(€|\$|£|\bEUR\b|\bSGD\b|\bUSD\b|\bAED\b|\bSAR\b|\bQAR\b|\bKWD\b|\bGBP\b|\bNOK\b|\bCAD\b|\bAUD\b|\bNZD\b)/i);
   const currencyCode = currencyHintMatch
-    ? ({ '€': 'EUR', '£': 'GBP', '$': countryInfo.code === 'SGP' ? 'SGD' : 'USD' }[currencyHintMatch[1]] || currencyHintMatch[1].toUpperCase())
+    ? ({ '€': 'EUR', '£': 'GBP', '$': countryInfo.iso3 === 'SGP' ? 'SGD' : 'USD' }[currencyHintMatch[1]] || currencyHintMatch[1].toUpperCase())
     : countryInfo.currency;
 
   const parseNum = (s) => parseInt(String(s).replace(/,/g, ''), 10);
@@ -246,130 +191,225 @@ function extractSalaries(text, countryInfo) {
   return { salaryForeign, salaryInr };
 }
 
+function extractDeterministicTags(title = '', text = '', country = '', category = '') {
+  const combined = `${title} ${text}`.toLowerCase();
+  const tags = [];
+  const pushTag = (t) => {
+    const clean = String(t || '').trim();
+    if (clean && !tags.some(x => x.toLowerCase() === clean.toLowerCase())) {
+      tags.push(clean);
+    }
+  };
+
+  if (country && country !== 'International') pushTag(country);
+  if (/order picker|picker/.test(combined)) pushTag('Order Picker');
+  if (/pack|packing|packer/.test(combined)) pushTag('Packing');
+  if (/warehouse|logistics|fulfillment/.test(combined)) pushTag('Warehouse');
+  if (/forklift/.test(combined)) pushTag('Forklift');
+  if (/driving|driver|trailer|truck/.test(combined)) pushTag('Driving');
+  if (/driving licen[cs]e/.test(combined)) pushTag('Driving Licence');
+  if (/event staff|events/.test(combined)) pushTag('Event Staff');
+  if (/supermarket|retail/.test(combined)) pushTag('Retail');
+  if (/plumber|plumbing/.test(combined)) pushTag('Plumbing');
+  if (/electrician|electrical/.test(combined)) pushTag('Electrical');
+  if (/welder|fabrication/.test(combined)) pushTag('Welding');
+  if (/housekeeping|laundry|cleaner|cleaning/.test(combined)) pushTag('Housekeeping');
+  if (/accommodation provided|accommodation|housing/.test(combined)) pushTag('Accommodation');
+  if (/food provided|free food|meals/.test(combined)) pushTag('Meals');
+  if (/overtime/.test(combined)) pushTag('Overtime');
+  if (/fresher|no prior experience|no previous experience/.test(combined)) pushTag('Fresher Friendly');
+  else if (/experienced|mandatory|compulsory/.test(combined)) pushTag('Experienced');
+  if (/english/.test(combined)) pushTag('English');
+
+  if (tags.length < 3 && category) {
+    pushTag(category.split('&')[0].split(',')[0].trim());
+  }
+  return tags.slice(0, 6);
+}
+
+async function callQwenJson(systemPrompt, userPrompt) {
+  const apiKey = env.openrouter.apiKey;
+  if (!apiKey) return null;
+
+  let generatedText = '';
+  let lastError = null;
+
+  for (const model of CANDIDATE_MODELS) {
+    try {
+      console.log(`[AI] Querying model: ${model}`);
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': env.appUrl,
+          'X-Title': 'NG Global Manpower AI Recruiter'
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.1
+        }),
+        signal: AbortSignal.timeout(12000)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        generatedText = data.choices?.[0]?.message?.content || '';
+        if (generatedText) break;
+      } else {
+        const errorText = await response.text();
+        lastError = new Error(`OpenRouter (${model}) ${response.status}: ${errorText}`);
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!generatedText) {
+    if (lastError) console.warn('[AI] OpenRouter fallback triggered:', lastError.message);
+    return null;
+  }
+
+  let cleaned = generatedText.trim();
+  if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
+  }
+  try {
+    return JSON.parse(cleaned);
+  } catch (err) {
+    console.warn('[AI] JSON parse failed, falling back to deterministic engine');
+    return null;
+  }
+}
+
 const aiJobService = {
   /**
-   * Generate overseas job quota post from brief notes or flyer details
-   * Uses Qwen via OpenRouter, enriched & protected by deterministic parser
+   * Generate overseas job quota post using Qwen AI + deterministic taxonomy guardrails
    */
   async generateJobPost({ details, flyerInfo = null }) {
     const rawText = details || (flyerInfo ? flyerInfo.originalName : '');
     const deterministic = aiJobService.parseSocialJobPost(rawText);
-    const apiKey = env.openrouter.apiKey;
 
-    if (!apiKey) {
-      console.log('[AI] OpenRouter API key not set, using high-speed deterministic parser.');
-      return deterministic;
-    }
+    const countryListStr = COUNTRY_CATALOG.map(c => c.country).join(', ');
+    const catListStr = JOB_CATEGORIES.map(c => c.name).join(' | ');
 
-    const systemPrompt = `You are the Lead Recruitment Director at NG Global Manpower Services, a premier licensed overseas workforce consultancy.
+    const systemPrompt = `You are the Lead Recruitment Director at NG Global Manpower Services.
 Extract and structure an overseas job listing from the recruiter's description.
 Follow these strict rules:
-1. NEVER invent or substitute a different job title or country. If the text says "EVENT STAFF REQUIREMENT" in Germany, the title MUST be "Event Staff" and country "Germany (Work Permit)" with flag "🇩🇪" and job_code "NG-DEU-XXXX". If it says "HOUSEHOLD PRODUCTS PACKING OPERATOR" in Netherlands, title MUST be "Household Products Packing Operator", country "Netherlands (Work Permit)", flag "🇳🇱", job_code "NG-NLD-XXXX".
-2. Pick "category" strictly from: 'Logistics & Heavy Driving', 'Manufacturing & Industrial', 'Electrical, Plumbing & MEP', 'Construction & Infrastructure', 'Hospitality & Catering', or 'Oil & Gas'.
-   - Event Staff / Hotel / Kitchen / Catering -> 'Hospitality & Catering'
-   - Packing Operator / Factory / Assembly / Production -> 'Manufacturing & Industrial'
-   - Warehouse / Order Picker / Driver / Logistics -> 'Logistics & Heavy Driving'
-3. Extract exact salary ranges (both foreign and INR if provided).
-4. Always respond ONLY with a raw JSON object (no markdown fences, no backticks):
+1. NEVER invent a wrong job title or country.
+2. "country" MUST be one exact canonical country name from this sorted list (no permit words inside country): ${countryListStr}.
+3. Put the permit/visa type inside "employment_type" (e.g., "Full-Time • Work Permit", "Full-Time • E-Pass").
+4. Pick "category" strictly from one of these 18 exact department names: ${catListStr}.
+5. Generate 4-6 concise, high-signal searchable skill/benefit "tags" (array of strings, e.g. ["Warehouse", "Order Picker", "Forklift", "Accommodation", "English"]).
+6. Always respond ONLY with raw JSON (no markdown fences):
 {
   "title": "Clean Title Case job designation",
-  "job_code": "NG-XXX-XXXX using accurate 3-letter country code (DEU, NLD, LUX, NOR, SGP, UAE, KSA, QAT, GBR, USA, etc.)",
+  "job_code": "NG-XXX-XXXX",
   "category": "Exact category from list above",
-  "country": "Country Name (Permit Type)",
-  "flag": "Matching country flag emoji",
+  "country": "Exact canonical country name",
+  "flag": "Matching emoji flag",
+  "employment_type": "Full-Time • Work Permit",
+  "experience": "Experience requirement summary e.g. 1-2 Years or Fresher Eligible",
+  "qualification": "Education/license requirement if mentioned, else ''",
+  "vacancies": "Openings count if mentioned, else ''",
   "salary_inr": "INR salary string",
   "salary_foreign": "Foreign salary string",
   "perks": ["4-6 short perk labels"],
-  "badge_text": "Short uppercase badge e.g. 'GERMANY WORK PERMIT'",
+  "tags": ["4-6 concise skill/location/benefit tags"],
+  "badge_text": "Short uppercase badge e.g. 'NETHERLANDS WORK PERMIT'",
   "employer_funded": 0,
   "age_limit": "Age criteria if mentioned, else ''",
   "working_hours": "Shift / duty hours if mentioned, else ''",
-  "eligibility_notes": "Eligibility summary (gender, experience, nationalities)",
-  "description": "Clean formatted job description preserving all details",
+  "eligibility_notes": "Eligibility summary",
+  "description": "Clean formatted job description",
   "requirements": ["4-5 requirement bullets"]
 }`;
 
-    const userPrompt = `Job Requirements / Details provided by Recruiter:
-${rawText || 'Urgent Overseas Recruitment'}
-${flyerInfo ? `\nFlyer graphic filename: ${flyerInfo.filename || flyerInfo.originalName}` : ''}
+    const userPrompt = `Job Details:\n${rawText || 'Urgent Overseas Recruitment'}\n${flyerInfo ? `\nFlyer: ${flyerInfo.filename || flyerInfo.originalName}` : ''}`;
 
-Convert this into a fully compliant JSON job listing.`;
+    const parsed = await callQwenJson(systemPrompt, userPrompt);
+    if (!parsed) return deterministic;
 
-    let generatedText = '';
-    let lastError = null;
+    const genericAiTitle = !parsed.title || /overseas trade specialist/i.test(parsed.title);
+    const explicitCountryDetected = deterministic.flag !== '🌐';
+    const resolvedCountry = normalizeCountryEntry(explicitCountryDetected ? deterministic.country : (parsed.country || deterministic.country));
+    const resolvedCategory = classifyCategoryFromText(
+      genericAiTitle ? deterministic.title : parsed.title,
+      rawText,
+      parsed.category || deterministic.category
+    );
 
-    for (const model of CANDIDATE_MODELS) {
-      try {
-        console.log(`[AI] Attempting job post generation with model: ${model}`);
-        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': env.appUrl,
-            'X-Title': 'NG Global Manpower AI Recruiter'
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
-            ],
-            temperature: 0.15
-          }),
-          signal: AbortSignal.timeout(12000)
-        });
+    return {
+      ...deterministic,
+      ...parsed,
+      title: genericAiTitle ? deterministic.title : parsed.title,
+      country: resolvedCountry.country,
+      flag: resolvedCountry.flag,
+      job_code: explicitCountryDetected ? deterministic.job_code : (parsed.job_code || deterministic.job_code),
+      category: resolvedCategory,
+      tags: Array.isArray(parsed.tags) && parsed.tags.length > 0 ? parsed.tags.slice(0, 6) : deterministic.tags,
+      salary_inr: deterministic.salary_inr && deterministic.salary_inr !== 'Competitive Monthly Package' ? deterministic.salary_inr : (parsed.salary_inr || deterministic.salary_inr),
+      salary_foreign: deterministic.salary_foreign && !deterministic.salary_foreign.includes('Competitive') ? deterministic.salary_foreign : (parsed.salary_foreign || deterministic.salary_foreign),
+      description: rawText.trim() || parsed.description || deterministic.description,
+      image: deterministic.image
+    };
+  },
 
-        if (response.ok) {
-          const data = await response.json();
-          generatedText = data.choices?.[0]?.message?.content || '';
-          if (generatedText) {
-            console.log(`[AI] Successfully generated with model: ${model}`);
-            break;
-          }
-        } else {
-          const errorText = await response.text();
-          lastError = new Error(`OpenRouter (${model}) status ${response.status}: ${errorText}`);
-          console.warn(`[AI] Model ${model} returned error: ${lastError.message}`);
-        }
-      } catch (err) {
-        lastError = err;
-        console.warn(`[AI] Model ${model} network error: ${err.message}`);
-      }
-    }
+  /**
+   * Use Qwen AI (+ deterministic canonical normalization) to identify canonical Country,
+   * SVG Flag, best 18-Category Department, and searchable skill tags for any existing job.
+   */
+  async identifyAndTagJob(job) {
+    if (!job) throw new Error('Job record is required.');
+    const reqList = Array.isArray(job.requirements)
+      ? job.requirements
+      : (typeof job.requirements === 'string' && job.requirements.trim() ? [job.requirements.trim()] : []);
+    const perkList = Array.isArray(job.perks)
+      ? job.perks
+      : (typeof job.perks === 'string' && job.perks.trim() ? [job.perks.trim()] : []);
+    const combinedText = `${job.title || ''}\nCountry: ${job.country || ''}\n${job.description || ''}\nRequirements: ${reqList.join(', ')}\nPerks: ${perkList.join(', ')}`;
+    const detCountry = normalizeCountryEntry(job.country || combinedText);
+    const detCategory = classifyCategoryFromText(job.title, combinedText, job.category);
+    const detTags = extractDeterministicTags(job.title, combinedText, detCountry.country, detCategory);
 
-    if (!generatedText) {
-      console.warn('[AI] OpenRouter models unavailable, using deterministic parser:', lastError?.message);
-      return deterministic;
-    }
+    const countryListStr = COUNTRY_CATALOG.map(c => c.country).join(', ');
+    const catListStr = JOB_CATEGORIES.map(c => c.name).join(' | ');
 
-    let cleaned = generatedText.trim();
-    if (cleaned.startsWith('```')) {
-      cleaned = cleaned.replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
-    }
+    const systemPrompt = `You classify and tag an existing overseas recruitment job posting.
+Return ONLY raw JSON with:
+- "country": Exact canonical country from: ${countryListStr}
+- "category": Exact category from: ${catListStr}
+- "employment_type": e.g. "Full-Time • Work Permit" or "Full-Time • E-Pass"
+- "experience": concise experience criteria if clear (e.g. "Experienced Compulsory" or "Freshers & Experienced")
+- "tags": 4 to 6 short searchable skill/role/perk tags (array of strings)`;
 
-    try {
-      const parsed = JSON.parse(cleaned);
-      // Guardrail: keep accurate deterministic country/flag/code/title/salary if AI hallucinated generic placeholders
-      const genericAiTitle = !parsed.title || /overseas trade specialist/i.test(parsed.title);
-      const explicitCountryDetected = deterministic.flag !== '🌐';
+    const userPrompt = `Title: ${cleanEntityText(job.title)}
+Current Country: ${cleanEntityText(job.country)}
+Current Category: ${cleanEntityText(job.category)}
+Description: ${cleanEntityText(job.description)}
+Perks: ${perkList.join(', ')}`;
 
-      return {
-        ...deterministic,
-        ...parsed,
-        title: genericAiTitle ? deterministic.title : parsed.title,
-        country: explicitCountryDetected ? deterministic.country : (parsed.country || deterministic.country),
-        flag: explicitCountryDetected ? deterministic.flag : (parsed.flag || deterministic.flag),
-        job_code: explicitCountryDetected ? deterministic.job_code : (parsed.job_code || deterministic.job_code),
-        salary_inr: deterministic.salary_inr && deterministic.salary_inr !== 'Competitive Monthly Package' ? deterministic.salary_inr : (parsed.salary_inr || deterministic.salary_inr),
-        salary_foreign: deterministic.salary_foreign && !deterministic.salary_foreign.includes('Competitive') ? deterministic.salary_foreign : (parsed.salary_foreign || deterministic.salary_foreign),
-        description: rawText.trim() || parsed.description || deterministic.description,
-        image: deterministic.image
-      };
-    } catch (parseErr) {
-      console.error('[AI] JSON Parse Error on text, falling back to deterministic parser:', cleaned);
-      return deterministic;
-    }
+    const aiOut = await callQwenJson(systemPrompt, userPrompt);
+
+    const finalCountry = normalizeCountryEntry((aiOut && aiOut.country) || detCountry.country);
+    // Keep explicitly detected country if AI ever returned International
+    const chosenCountry = (finalCountry.iso2 === 'glb' && detCountry.iso2 !== 'glb') ? detCountry : finalCountry;
+    const chosenCategory = classifyCategoryFromText(job.title, combinedText, (aiOut && aiOut.category) || detCategory);
+    const aiTags = aiOut && Array.isArray(aiOut.tags) && aiOut.tags.length > 0 ? aiOut.tags : detTags;
+
+    return {
+      country: chosenCountry.country,
+      flag: chosenCountry.flag,
+      category: chosenCategory,
+      employment_type: (aiOut && aiOut.employment_type) || job.employment_type || (chosenCountry.permitHint ? `Full-Time • ${chosenCountry.permitHint}` : 'Full-Time • Work Permit'),
+      experience: (aiOut && aiOut.experience) || job.experience || '',
+      tags: Array.from(new Set([...aiTags.map(t => String(t).trim()).filter(Boolean)])).slice(0, 6),
+      aiPowered: Boolean(aiOut)
+    };
   },
 
   /**
@@ -383,10 +423,8 @@ Convert this into a fully compliant JSON job listing.`;
     const text = rawText.trim();
     const lower = text.toLowerCase();
 
-    // 1. Detect Country, Flag, ISO Code, Currency
     const countryInfo = matchCountryFromText(text);
 
-    // 2. Detect Permit / Visa Type
     let permitType = 'Work Permit';
     if (lower.includes('e-pass') && lower.includes('s-pass')) permitType = 'E-Pass & S-Pass';
     else if (lower.includes('e-pass') || lower.includes('epass')) permitType = 'E-Pass';
@@ -394,14 +432,11 @@ Convert this into a fully compliant JSON job listing.`;
     else if (lower.includes('blue card')) permitType = 'EU Blue Card';
     else if (lower.includes('employment visa')) permitType = 'Employment Visa';
 
-    // 3. Extract Accurate Title & Category
     const title = extractTitleFromLines(text);
-    const category = classifyTradeCategory(title, text);
+    const category = classifyCategoryFromText(title, text);
 
-    // 4. Extract Salaries (Foreign & INR)
     const { salaryForeign, salaryInr } = extractSalaries(text, countryInfo);
 
-    // 5. Extract Perks
     const perks = [];
     if (/first month free/i.test(text)) perks.push('First Month Free Accommodation');
     if (lower.includes('accommodation')) perks.push('Accommodation Provided');
@@ -419,11 +454,9 @@ Convert this into a fully compliant JSON job listing.`;
       perks.push('Accommodation Support', 'Verified Employer Contract', 'Interview Coordination');
     }
 
-    // 6. Generate Job Code
     const random4 = Math.floor(1000 + Math.random() * 9000);
-    const jobCode = `NG-${countryInfo.code}-${random4}`;
+    const jobCode = `NG-${countryInfo.iso3 || countryInfo.code || 'GLB'}-${random4}`;
 
-    // 7. Age Limit, Working Hours, Eligibility Notes & Requirements
     const requirements = [
       'Valid Passport with minimum 1+ year validity',
       'Updated CV / Biodata detailing work experience',
@@ -452,8 +485,10 @@ Convert this into a fully compliant JSON job listing.`;
     if (/ladies and gentlemen|both eligible|male\s*\/\s*female/i.test(lower)) {
       eligibilityParts.push('Male & Female eligible');
     }
+    let experienceSummary = 'Freshers & Experienced';
     if (/previous (?:event )?experience is (?:compulsory|mandatory)|experienced candidates only/i.test(lower)) {
       eligibilityParts.push('Previous experience mandatory');
+      experienceSummary = 'Experienced Compulsory';
       requirements.unshift('Mandatory previous relevant work experience');
     }
     if (/interview (?:is )?mandatory|interview is compulsory/i.test(lower)) {
@@ -471,19 +506,24 @@ Convert this into a fully compliant JSON job listing.`;
 
     let defaultImage = '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';
     if (category.includes('Hospitality')) defaultImage = '/images/job_croatia_hospitality.jpg';
-    else if (category.includes('Logistics')) defaultImage = '/images/job_saudi_driver.jpg';
-    else if (category.includes('Manufacturing')) defaultImage = '/images/job_poland_factory.jpg';
+    else if (category.includes('Logistics') || category.includes('Driving')) defaultImage = '/images/job_saudi_driver.jpg';
+    else if (category.includes('Manufacturing') || category.includes('Food')) defaultImage = '/images/job_poland_factory.jpg';
     else if (category.includes('Construction')) defaultImage = '/images/job_germany_construction.jpg';
+
+    const tags = extractDeterministicTags(title, text, countryInfo.country, category);
 
     return {
       title,
       job_code: jobCode,
       category,
-      country: `${countryInfo.country} (${permitType})`,
+      country: countryInfo.country,
       flag: countryInfo.flag,
+      employment_type: `Full-Time • ${permitType}`,
+      experience: experienceSummary,
       salary_inr: salaryInr,
       salary_foreign: salaryForeign,
       perks,
+      tags,
       badge_text: `${countryInfo.country.toUpperCase()} ${permitType.toUpperCase()}`,
       employer_funded: lower.includes('free visa') || lower.includes('100% free') ? 1 : 0,
       age_limit: ageLimit,
@@ -495,33 +535,27 @@ Convert this into a fully compliant JSON job listing.`;
     };
   },
 
-  /**
-   * Generate ready-to-broadcast WhatsApp/Telegram formatted social post
-   */
   generateSocialBroadcastCopy(job) {
     const flag = job.flag || '🇸🇬';
     const perksFormatted = Array.isArray(job.perks)
       ? job.perks.map(p => `✨ ${p}`).join('\n')
       : (job.perks || '').split(',').map(p => `✨ ${p.trim()}`).join('\n');
 
-    return `${flag} ${job.country.toUpperCase()} PERMIT QUOTA 🥳\n` +
+    return `${flag} ${job.country.toUpperCase()} PERMIT QUOTA\n` +
       `====================================\n\n` +
-      `🔥 VACANCY: ${job.title.toUpperCase()}\n` +
-      `📌 JOB REF: ${job.job_code}\n` +
-      `💰 SALARY: ${job.salary_foreign} (${job.salary_inr})\n\n` +
-      `🍱 PERKS & BENEFITS:\n` +
+      `VACANCY: ${job.title.toUpperCase()}\n` +
+      `JOB REF: ${job.job_code}\n` +
+      `SALARY: ${job.salary_foreign} (${job.salary_inr})\n\n` +
+      `PERKS & BENEFITS:\n` +
       `${perksFormatted}\n\n` +
-      `📑 REQUIRED DOCUMENTS (IN ORDER):\n` +
-      `1️⃣ Updated CV / Bio-Data\n` +
-      `2️⃣ Trade & Experience Certificates\n` +
-      `3️⃣ Original Passport Copy (Front & Back)\n` +
-      `4️⃣ White-Background Studio Photograph 📸\n\n` +
-      `⚡ CANDIDATE REQUIREMENT:\n` +
-      `Confirmed candidates ready to pay & go for immediate processing.\n\n` +
-      `📲 DM / CALL OFFICIAL HELPLINE:\n` +
+      `REQUIRED DOCUMENTS (IN ORDER):\n` +
+      `1. Updated CV / Bio-Data\n` +
+      `2. Trade & Experience Certificates\n` +
+      `3. Original Passport Copy (Front & Back)\n` +
+      `4. White-Background Studio Photograph\n\n` +
       `NG Global Manpower Services\n` +
-      `WhatsApp Desk 1: +91 80800 25670\n` +
-      `WhatsApp Desk 2: +91 89289 39343\n` +
+      `WhatsApp Desk 1: +91 89289 39343\n` +
+      `WhatsApp Desk 2: +91 80800 25670\n` +
       `Official Portal: https://ngglobalmp.in/jobs`;
   }
 };

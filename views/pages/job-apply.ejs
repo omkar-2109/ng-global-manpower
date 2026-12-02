@@ -29,10 +29,12 @@
       <div class="job-apply-card-header" style="text-align: left;">
         <span class="job-apply-eyebrow">OFFICIAL JOB APPLICATION</span>
         <h1 style="font-size: 1.5rem; color: var(--navy-primary); margin: 0 0 6px;"><%= cleanText(job.title) %></h1>
-        <p class="job-apply-card-sub" style="margin: 0;">
-          <%= job.flag || '🌐' %> <%= cleanText(job.country) %> &bull; Ref: <strong><%= job.job_code %></strong>
+        <p class="job-apply-card-sub" style="margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <% const applyFlag = getJobFlagInfo(job); %>
+          <img src="<%= applyFlag.flagUrl %>" alt="<%= applyFlag.countryDisplay %> flag" class="ng-flag-icon" />
+          <span><%= cleanText(job.country) %> &bull; Ref: <strong><%= job.job_code %></strong></span>
           <% if (job.salary_foreign || job.salary_inr) { %>
-            &bull; <%= cleanText(job.salary_foreign || job.salary_inr) %>
+            <span>&bull; <%= cleanText(job.salary_foreign || job.salary_inr) %></span>
           <% } %>
         </p>
       </div>

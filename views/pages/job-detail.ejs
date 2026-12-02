@@ -82,8 +82,9 @@
         <!-- Hero Header Card -->
         <section class="job-detail-card job-detail-hero-card">
           <div class="job-detail-badges-row">
+            <% const jdFlag = getJobFlagInfo(job); %>
             <span class="job-pill-country">
-              <span><%= job.flag || '🌐' %></span>
+              <img src="<%= jdFlag.flagUrl %>" alt="<%= jdFlag.countryDisplay %> flag" class="ng-flag-icon ng-flag-icon-lg" />
               <span><%= cleanText(job.country) %></span>
             </span>
 
@@ -109,6 +110,14 @@
             <span>&bull;</span>
             <span><i class="fa-regular fa-calendar" style="color: #059669;"></i> Posted <%= formatPostedDate(job.created_at) %></span>
           </div>
+
+          <% if (Array.isArray(job.tags) && job.tags.length > 0) { %>
+            <div class="ng-tag-pills-row" style="margin-bottom: 16px;">
+              <% job.tags.forEach(tag => { %>
+                <a href="/jobs?q=<%= encodeURIComponent(tag) %>" class="ng-tag-pill" style="text-decoration: none;">#<%= cleanText(tag) %></a>
+              <% }); %>
+            </div>
+          <% } %>
 
           <% if (job.salary_inr || job.salary_foreign) { %>
           <div class="job-salary-banner">
@@ -325,7 +334,11 @@
             <article class="job-detail-card job-related-card">
               <div>
                 <div class="job-related-top">
-                  <span class="job-pill-country"><%= rel.flag %> <%= cleanText(rel.country).split('(')[0].trim() %></span>
+                  <% const relFlag = getJobFlagInfo(rel); %>
+                  <span class="job-pill-country">
+                    <img src="<%= relFlag.flagUrl %>" alt="<%= relFlag.countryDisplay %> flag" class="ng-flag-icon" />
+                    <span><%= relFlag.countryDisplay %></span>
+                  </span>
                   <span class="job-related-code"><%= rel.job_code %></span>
                 </div>
                 <h3><a href="/jobs/<%= rel.job_code || rel.id %>" style="color: inherit; text-decoration: none;"><%= cleanText(rel.title) %></a></h3>

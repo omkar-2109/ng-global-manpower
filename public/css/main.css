@@ -7319,3 +7319,45 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 1.05rem;
   }
 }
+
+/* Vector Country Flag Icons & Job Search Tags */
+.ng-flag-icon {
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: cover;
+  display: inline-block;
+  vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(16, 42, 67, 0.16);
+  flex-shrink: 0;
+}
+
+.ng-flag-icon-lg {
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+}
+
+.ng-country-pill,
+.job-pill-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ng-tag-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ng-tag-pill {
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  color: #334E68;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}

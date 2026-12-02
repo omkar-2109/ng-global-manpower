@@ -120,14 +120,9 @@
           <i class="fa-solid fa-location-dot"></i>
           <select name="country" id="heroCountrySelect" aria-label="Filter by Destination">
             <option value="">All Locations</option>
-            <option value="Germany">Germany</option>
-            <option value="Netherlands">Netherlands</option>
-            <option value="Luxembourg">Luxembourg</option>
-            <option value="Norway">Norway</option>
-            <option value="Qatar">Qatar</option>
-            <option value="UAE">United Arab Emirates</option>
-            <option value="Saudi">Saudi Arabia</option>
-            <option value="Singapore">Singapore</option>
+            <% (typeof distinctCountries !== 'undefined' ? distinctCountries : []).forEach(c => { %>
+              <option value="<%= c.country %>"><%= c.country %> (<%= c.count %>)</option>
+            <% }); %>
           </select>
         </div>
 
@@ -137,12 +132,9 @@
           <i class="fa-solid fa-layer-group"></i>
           <select name="category" id="heroCategorySelect" aria-label="Filter by Department">
             <option value="">All Departments</option>
-            <option value="Manufacturing">Manufacturing &amp; Industrial</option>
-            <option value="Logistics">Logistics &amp; Heavy Driving</option>
-            <option value="Hospitality">Hospitality &amp; Catering</option>
-            <option value="Electrical">Electrical, Plumbing &amp; MEP</option>
-            <option value="Construction">Construction &amp; Infrastructure</option>
-            <option value="Oil & Gas">Oil &amp; Gas</option>
+            <% (typeof activeCategories !== 'undefined' ? activeCategories : []).forEach(cat => { %>
+              <option value="<%= cat.name %>"><%= cat.name %> (<%= cat.count %>)</option>
+            <% }); %>
           </select>
         </div>
 
@@ -203,7 +195,11 @@
             <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media">
               <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy" />
               <div class="ng-job-card-badges">
-                <span class="ng-country-pill"><%= job.flag || '🌐' %> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                <% const fInfo = getJobFlagInfo(job); %>
+                <span class="ng-country-pill">
+                  <img src="<%= fInfo.flagUrl %>" alt="<%= fInfo.countryDisplay %> flag" class="ng-flag-icon" />
+                  <span><%= fInfo.countryDisplay %></span>
+                </span>
                 <% if (job.employer_funded) { %>
                   <span class="ng-funded-pill">100% Employer Funded</span>
                 <% } else { %>
@@ -272,8 +268,12 @@
           <% latestJobs.forEach(job => { %>
             <article class="ng-job-card">
               <div class="ng-job-card-body">
+                <% const fInfoLatest = getJobFlagInfo(job); %>
                 <div class="ng-job-top-row">
-                  <span class="ng-country-pill"><%= job.flag || '🌐' %> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                  <span class="ng-country-pill">
+                    <img src="<%= fInfoLatest.flagUrl %>" alt="<%= fInfoLatest.countryDisplay %> flag" class="ng-flag-icon" />
+                    <span><%= fInfoLatest.countryDisplay %></span>
+                  </span>
                   <span class="ng-code-pill-light"><%= job.job_code %></span>
                 </div>
 
@@ -320,55 +320,30 @@
   </section>
 
   <!-- ========================================================================
-       5. JOB CATEGORIES & INDUSTRIES SERVED
+       5. JOB CATEGORIES & INDUSTRIES SERVED (DYNAMIC ACTIVE CATEGORIES ONLY)
        ======================================================================== -->
+  <% const visibleCategories = typeof activeCategories !== 'undefined' ? activeCategories : []; %>
+  <% if (visibleCategories.length > 0) { %>
   <section id="job-categories" class="section-spacing ng-section-white">
     <div class="container">
       <div class="section-header" style="text-align: center;">
         <span class="section-badge"><i class="fa-solid fa-layer-group"></i> Industries &amp; Trades</span>
         <h2 class="section-title">Explore by <span class="royal-gradient-text">Job Category</span></h2>
-        <p class="section-subtitle">Direct international placements across core skilled, semi-skilled, and industrial sectors.</p>
+        <p class="section-subtitle">Direct international placements across active overseas sectors.</p>
       </div>
 
       <div class="popular-categories-grid">
-        <a href="/jobs?category=Manufacturing" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-industry"></i></div>
-          <h3 class="category-chip-title">Manufacturing</h3>
-          <span class="category-chip-count">Packing, Assembly, Operators</span>
-        </a>
-
-        <a href="/jobs?category=Logistics" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-truck-fast"></i></div>
-          <h3 class="category-chip-title">Logistics &amp; Drivers</h3>
-          <span class="category-chip-count">Order Pickers, Warehouse, Drivers</span>
-        </a>
-
-        <a href="/jobs?category=Hospitality" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-utensils"></i></div>
-          <h3 class="category-chip-title">Hospitality &amp; Events</h3>
-          <span class="category-chip-count">Event Staff, Chefs, Housekeeping</span>
-        </a>
-
-        <a href="/jobs?category=Electrical" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-          <h3 class="category-chip-title">Electrical &amp; MEP</h3>
-          <span class="category-chip-count">Plumbers, Electricians, HVAC</span>
-        </a>
-
-        <a href="/jobs?category=Construction" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-trowel-bricks"></i></div>
-          <h3 class="category-chip-title">Construction</h3>
-          <span class="category-chip-count">Civil, Steel Fixers, Maintenance</span>
-        </a>
-
-        <a href="/jobs?category=Oil" class="category-chip-card" style="text-decoration: none;">
-          <div class="category-chip-icon"><i class="fa-solid fa-gas-pump"></i></div>
-          <h3 class="category-chip-title">Oil &amp; Gas</h3>
-          <span class="category-chip-count">Pipe Welders, Refinery Crews</span>
-        </a>
+        <% visibleCategories.forEach(cat => { %>
+          <a href="/jobs?category=<%= encodeURIComponent(cat.name) %>" class="category-chip-card" style="text-decoration: none;">
+            <div class="category-chip-icon"><i class="fa-solid <%= cat.icon %>"></i></div>
+            <h3 class="category-chip-title"><%= cat.name %></h3>
+            <span class="category-chip-count"><%= cat.count %> Active <%= cat.count === 1 ? 'Opening' : 'Openings' %> &bull; <%= cat.subtitle %></span>
+          </a>
+        <% }); %>
       </div>
     </div>
   </section>
+  <% } %>
 
   <!-- ========================================================================
        6. ABOUT NG GLOBAL (COMPANY OVERVIEW, MISSION, VISION, EXPERTISE)

@@ -606,6 +606,65 @@ const adminController = {
     }
   },
 
+  // Qwen AI: Identify canonical Country, Flag, Category & Tags for form preview
+  async aiIdentifyJobFields(req, res) {
+    try {
+      const data = await aiJobService.identifyAndTagJob(req.body || {});
+      res.json({ success: true, data });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  },
+
+  // Qwen AI: Auto-Tag & Normalize an Existing Job in Database
+  async aiTagSingleJob(req, res) {
+    try {
+      const job = jobService.getJobByCodeOrId(req.params.id);
+      if (!job) {
+        if (req.xhr || req.headers.accept?.includes('json')) {
+          return res.status(404).json({ success: false, message: 'Job not found.' });
+        }
+        return res.status(404).render('pages/404', { title: 'Job Not Found' });
+      }
+      const tagged = await aiJobService.identifyAndTagJob(job);
+      const updated = jobService.updateJob(job.id, tagged);
+      if (req.xhr || req.headers.accept?.includes('json')) {
+        return res.json({ success: true, job: updated, aiPowered: tagged.aiPowered });
+      }
+      res.redirect('/admin/jobs?tagged=1');
+    } catch (err) {
+      if (req.xhr || req.headers.accept?.includes('json')) {
+        return res.status(500).json({ success: false, message: err.message });
+      }
+      res.redirect('/admin/jobs?error=' + encodeURIComponent(err.message));
+    }
+  },
+
+  // Qwen AI: Batch Auto-Tag & Normalize Selected or All Jobs
+  async bulkAiTagJobs(req, res) {
+    try {
+      const rawParam = req.body.jobIds !== undefined ? req.body.jobIds : req.body['jobIds[]'];
+      const idList = Array.isArray(rawParam)
+        ? rawParam.map(s => String(s).trim()).filter(Boolean)
+        : String(rawParam || '').split(',').map(s => s.trim()).filter(Boolean);
+      const isAll = idList.length === 0 || (idList.length === 1 && idList[0].toLowerCase() === 'all');
+      const allJobs = jobService.getAllJobs();
+      const targets = isAll
+        ? allJobs
+        : allJobs.filter(j => idList.includes(String(j.id)));
+
+      let count = 0;
+      for (const job of targets) {
+        const tagged = await aiJobService.identifyAndTagJob(job);
+        jobService.updateJob(job.id, tagged);
+        count++;
+      }
+      res.redirect(`/admin/jobs?bulk_tagged=${count}`);
+    } catch (err) {
+      res.redirect('/admin/jobs?error=' + encodeURIComponent(err.message));
+    }
+  },
+
   // Fast 1-Click AI Generate & Auto-Publish Job Post
   async autoPublishJobAi(req, res, next) {
     try {

@@ -69,8 +69,13 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS age_limit VARCHAR(100);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS working_hours VARCHAR(150);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS eligibility_notes TEXT;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS perks JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tags JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS badge_text VARCHAR(100);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employer_funded INT DEFAULT 0;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(150);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS experience VARCHAR(150);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS qualification VARCHAR(150);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS vacancies VARCHAR(100);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS active INT DEFAULT 1;
 
 -- 4. LEADS & CANDIDATES TABLE
@@ -174,7 +179,7 @@ INSERT INTO settings (key, value) VALUES
 ('helpline_phone_secondary', '"+91 89289 39343"'::jsonb),
 ('support_email', '"hr@ngglobalmp.in"'::jsonb),
 ('anti_fraud_notice', '"Official visa & medical fees are paid directly to embassies. NG Global maintains transparent regulated service fees, with select 100% employer-funded positions."'::jsonb)
-ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+ON CONFLICT (key) DO NOTHING;
 
 -- 7. ROW LEVEL SECURITY (RLS) POLICIES
 -- Option A: Enable Row Level Security with permissive public access for API syncing:

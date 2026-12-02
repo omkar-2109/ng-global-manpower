@@ -1,6 +1,13 @@
 const jobService = require('../services/jobService');
 const Setting = require('../models/Setting');
 const env = require('../config/env');
+const {
+  normalizeCountryEntry,
+  getCategoryMeta,
+  getSortedActiveCountries,
+  getSortedActiveCategories,
+  LEGACY_CATEGORY_MAP
+} = require('../config/jobTaxonomy');
 
 function buildSettingsContext() {
   const settings = Setting.all();
@@ -37,12 +44,16 @@ const pageController = {
     try {
       const activeJobs = jobService.getActiveJobs();
       const stats = jobService.getLiveMarketStats();
+      const distinctCountries = getSortedActiveCountries(activeJobs);
+      const activeCategories = getSortedActiveCategories(activeJobs);
 
       res.render('pages/index', {
         title: 'NG Global Manpower Services | Find Your Next Career Opportunity',
         description: 'Connect with verified international employers across Gulf, Europe, UK, USA, and New Zealand. Transparent regulated processes, verified job quotas, and direct WhatsApp career guidance.',
         jobs: activeJobs,
         stats,
+        distinctCountries,
+        activeCategories,
         settings: buildSettingsContext(),
         path: '/'
       });
@@ -61,12 +72,10 @@ const pageController = {
       const salary = (req.query.salary || '').trim();
 
       const allActive = jobService.getActiveJobs();
-      const distinctCountries = Array.from(
-        new Set(allActive.map(j => String(j.country || '').split('(')[0].trim()).filter(Boolean))
-      ).sort();
-      const distinctCategories = Array.from(
-        new Set(allActive.map(j => String(j.category || '').trim()).filter(Boolean))
-      ).sort();
+      const countryObjs = getSortedActiveCountries(allActive);
+      const categoryObjs = getSortedActiveCategories(allActive);
+      const distinctCountries = countryObjs.map(c => c.country);
+      const distinctCategories = categoryObjs.map(c => c.name);
 
       let jobs = [...allActive];
 
@@ -77,14 +86,25 @@ const pageController = {
           (j.category || '').toLowerCase().includes(needle) ||
           (j.country || '').toLowerCase().includes(needle) ||
           (j.job_code || '').toLowerCase().includes(needle) ||
-          (j.description || '').toLowerCase().includes(needle)
+          (j.description || '').toLowerCase().includes(needle) ||
+          (Array.isArray(j.tags) ? j.tags.join(' ') : '').toLowerCase().includes(needle)
         );
       }
       if (category) {
-        jobs = jobs.filter(j => (j.category || '').toLowerCase().includes(category.toLowerCase()));
+        const needle = category.toLowerCase();
+        jobs = jobs.filter(j => {
+          const rawCat = String(j.category || '').toLowerCase();
+          const mappedCat = (LEGACY_CATEGORY_MAP[rawCat] || getCategoryMeta(rawCat).name || rawCat).toLowerCase();
+          return rawCat.includes(needle) || mappedCat.includes(needle) || needle.includes(mappedCat);
+        });
       }
       if (country) {
-        jobs = jobs.filter(j => (j.country || '').toLowerCase().includes(country.toLowerCase()));
+        const targetNorm = normalizeCountryEntry(country).country.toLowerCase();
+        const needle = country.toLowerCase();
+        jobs = jobs.filter(j => {
+          const jobNorm = normalizeCountryEntry(j.country).country.toLowerCase();
+          return jobNorm === targetNorm || (j.country || '').toLowerCase().includes(needle);
+        });
       }
       if (experience) {
         jobs = jobs.filter(j => {

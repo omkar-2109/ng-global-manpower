@@ -24,6 +24,16 @@
         <i class="fa-solid fa-circle-check" style="font-size: 1.2rem;"></i>
         <span>Job opening details updated.</span>
       </div>
+    <% } else if (query.tagged) { %>
+      <div style="background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45); color: #E9D5FF; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem; color: #C084FC;"></i>
+        <span>Job country, flag, category, and tags identified and updated via Qwen AI!</span>
+      </div>
+    <% } else if (query.bulk_tagged) { %>
+      <div style="background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45); color: #E9D5FF; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem; color: #C084FC;"></i>
+        <span>Successfully identified, normalized countries/flags, categorized, and tagged <strong><%= query.bulk_tagged %></strong> job(s) using Qwen AI!</span>
+      </div>
     <% } %>
   <% } %>
 
@@ -33,11 +43,23 @@
       <p>Manage employer openings displayed on the public website and candidate search directory.</p>
     </div>
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-      <!-- Bulk Delete Trigger Button (Hidden until checkboxes are selected) -->
+      <!-- Bulk Action Trigger Buttons -->
+      <button type="button" id="bulkAiTagBtn" class="btn-admin btn-admin-secondary" style="display: none; padding: 10px 16px; border-color: rgba(168, 85, 247, 0.5); color: #E9D5FF;" onclick="executeBulkAiTag(false)">
+        <i class="fa-solid fa-tags"></i>
+        <span>Auto-Tag Selected (<span id="selectedTagBadge">0</span>)</span>
+      </button>
+
       <button type="button" id="bulkDeleteBtn" class="btn-admin btn-admin-danger" style="display: none; padding: 10px 18px; font-weight: 600; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);" onclick="executeBulkDelete()">
         <i class="fa-solid fa-trash-can"></i>
         <span>Delete Selected (<span id="selectedCountBadge">0</span>)</span>
       </button>
+
+      <% if (jobs && jobs.length > 0) { %>
+        <button type="button" class="btn-admin btn-admin-secondary" onclick="executeBulkAiTag(true)" style="border-color: rgba(56, 189, 248, 0.45); color: #7DD3FC;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Auto-Tag &amp; Normalize All (Qwen AI)</span>
+        </button>
+      <% } %>
 
       <a href="/admin/jobs/new" class="btn-admin btn-admin-primary" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);">
         <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -96,11 +118,21 @@
                 </td>
                 <td data-label="Job Title">
                   <div style="font-weight: 600; color: #fff;"><%= job.title %></div>
-                  <small style="color: var(--admin-text-muted);"><%= job.category %></small>
+                  <small style="color: var(--admin-text-muted); display: block;"><%= job.category %></small>
+                  <% if (Array.isArray(job.tags) && job.tags.length > 0) { %>
+                    <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
+                      <% job.tags.slice(0, 3).forEach(tag => { %>
+                        <span class="crm-tag-pill">#<%= tag %></span>
+                      <% }); %>
+                    </div>
+                  <% } %>
                 </td>
                 <td data-label="Country">
-                  <span style="margin-right: 6px;"><%= job.flag || '🌐' %></span>
-                  <span><%= job.country %></span>
+                  <% const jFlag = getJobFlagInfo(job); %>
+                  <span style="display: inline-flex; align-items: center; gap: 7px;">
+                    <img src="<%= jFlag.flagUrl %>" alt="<%= jFlag.countryDisplay %> flag" class="ng-flag-icon" />
+                    <span><%= jFlag.countryDisplay %></span>
+                  </span>
                 </td>
                 <td data-label="Salary">
                   <div style="font-weight: 600; color: #fff;"><%= job.salary_inr %></div>
@@ -133,6 +165,10 @@
                   <% } %>
                 </td>
                 <td data-label="Actions" style="text-align: right; white-space: nowrap;">
+                  <button type="button" onclick="triggerSingleAiTag('<%= job.id %>')" class="btn-admin btn-admin-secondary" style="padding: 6px 10px; font-size: 0.78rem; margin-right: 4px; border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe;" title="Identify Country, Category & Tags with Qwen AI">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  </button>
+
                   <a href="/admin/jobs/<%= job.id %>/edit" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>Edit</span>
@@ -170,6 +206,12 @@
     <input type="hidden" name="jobIds" id="bulkJobIdsInput" value="" />
   </form>
 
+  <!-- Hidden Forms for Single & Bulk Qwen AI Auto-Tagging -->
+  <form id="bulkAiTagForm" action="/admin/jobs/bulk-ai-tag" method="POST" style="display: none;">
+    <input type="hidden" name="jobIds" id="bulkAiTagIdsInput" value="" />
+  </form>
+  <form id="singleAiTagForm" action="" method="POST" style="display: none;"></form>
+
 </main>
 
 <script>
@@ -195,12 +237,15 @@
     const total = document.querySelectorAll('.job-checkbox').length;
     
     const bulkBtn = document.getElementById('bulkDeleteBtn');
+    const bulkTagBtn = document.getElementById('bulkAiTagBtn');
     const badge = document.getElementById('selectedCountBadge');
+    const tagBadge = document.getElementById('selectedTagBadge');
     const statusBar = document.getElementById('selectionStatusBar');
     const barCount = document.getElementById('barSelectedCount');
     const masterCheckbox = document.getElementById('selectAllCheckbox');
 
     if (badge) badge.textContent = count;
+    if (tagBadge) tagBadge.textContent = count;
     if (barCount) barCount.textContent = count;
 
     if (masterCheckbox) {
@@ -218,9 +263,11 @@
 
     if (count > 0) {
       if (bulkBtn) bulkBtn.style.display = 'inline-flex';
+      if (bulkTagBtn) bulkTagBtn.style.display = 'inline-flex';
       if (statusBar) statusBar.style.display = 'flex';
     } else {
       if (bulkBtn) bulkBtn.style.display = 'none';
+      if (bulkTagBtn) bulkTagBtn.style.display = 'none';
       if (statusBar) statusBar.style.display = 'none';
     }
   }
@@ -250,6 +297,32 @@
     const form = document.getElementById('bulkDeleteForm');
     if (input && form) {
       input.value = checked.join(',');
+      form.submit();
+    }
+  }
+
+  function triggerSingleAiTag(jobId) {
+    const form = document.getElementById('singleAiTagForm');
+    if (form) {
+      form.action = `/admin/jobs/${jobId}/ai-tag`;
+      form.submit();
+    }
+  }
+
+  function executeBulkAiTag(tagAll = false) {
+    const checked = Array.from(document.querySelectorAll('.job-checkbox:checked')).map(cb => cb.value);
+    if (!tagAll && checked.length === 0) {
+      alert('Please select at least one job to auto-tag.');
+      return;
+    }
+    const msg = tagAll
+      ? 'Run Qwen AI identification & normalization across ALL job openings (normalizes countries, assigns best categories, and generates searchable tags)?'
+      : `Run Qwen AI auto-tagging on ${checked.length} selected job(s)?`;
+    if (!confirm(msg)) return;
+    const input = document.getElementById('bulkAiTagIdsInput');
+    const form = document.getElementById('bulkAiTagForm');
+    if (input && form) {
+      input.value = tagAll ? 'all' : checked.join(',');
       form.submit();
     }
   }

@@ -211,9 +211,12 @@
               <% analytics.countryBreakdown.forEach(country => { %>
                 <div class="country-stat-card">
                   <div style="display: flex; align-items: center;">
-                    <div class="country-flag-icon"><%= country.flag || '🌐' %></div>
+                    <% const cFlag = getJobFlagInfo(country.name); %>
+                    <div class="country-flag-icon">
+                      <img src="<%= cFlag.flagUrl %>" alt="<%= cFlag.countryDisplay %> flag" class="ng-flag-icon ng-flag-icon-lg" />
+                    </div>
                     <div>
-                      <div class="country-name-text"><%= country.name %></div>
+                      <div class="country-name-text"><%= cFlag.countryDisplay %></div>
                       <div class="country-sub-text">
                         <%= country.placed %> Placed &bull; <%= country.inProgress %> In Process
                       </div>
@@ -538,7 +541,11 @@
               <article class="crm-job-quota-card">
                 <div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 0.78rem; color: var(--admin-cyan); font-weight: 700;"><%= job.flag %> <%= job.country %></span>
+                    <% const qFlag = getJobFlagInfo(job); %>
+                    <span style="font-size: 0.78rem; color: var(--admin-cyan); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                      <img src="<%= qFlag.flagUrl %>" alt="<%= qFlag.countryDisplay %> flag" class="ng-flag-icon" />
+                      <span><%= qFlag.countryDisplay %></span>
+                    </span>
                     <code style="font-family: 'Space Grotesk', monospace; font-size: 0.76rem; color: var(--admin-gold);"><%= job.job_code %></code>
                   </div>
                   <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1rem;"><%= job.title %></h4>
