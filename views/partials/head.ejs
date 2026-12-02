@@ -2,112 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
   <!-- Primary SEO Metadata -->
-  <title><%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | Overseas Blue-Collar Careers & Verified Quotas' %></title>
-  <meta name="description" content="<%= typeof description !== 'undefined' ? description : 'Connect with verified international employers across Saudi Arabia (NEOM), UAE Dubai, Qatar, Germany Europe, USA, and New Zealand. Transparent service fees with 100% company-sponsored job quotas available. Direct embassy visa processing.' %>" />
-  <meta name="keywords" content="overseas recruitment, gulf jobs, saudi neom driver jobs, 6g welder jobs germany, dubai electrician vacancies, qatar construction helper, new zealand mechanic jobs, usa h2b visa jobs, international manpower consultancy, blue collar overseas employment" />
+  <title><%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | Find Your Next Career Opportunity' %></title>
+  <meta name="description" content="<%= typeof description !== 'undefined' ? description : 'Connect with verified international employers across Europe, the Gulf, USA, and New Zealand. Transparent recruitment processes and verified job vacancies.' %>" />
+  <meta name="keywords" content="overseas recruitment, international jobs, europe work permit jobs, gulf jobs, netherlands warehouse jobs, germany jobs, qatar jobs, manpower consultancy, ng global manpower" />
   <meta name="author" content="NG Global Manpower Services" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <link rel="canonical" href="<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %><%= typeof path !== 'undefined' ? path : '' %>" />
+  <% const canonicalBase = (typeof appUrl !== 'undefined' && appUrl && !appUrl.includes('localhost')) ? appUrl.replace(/\/+$/, '') : 'https://ngglobalmp.in'; %>
+  <link rel="canonical" href="<%= canonicalBase %><%= typeof path !== 'undefined' ? path : '' %>" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NG Global Manpower Services" />
-  <meta property="og:url" content="<%= typeof appUrl !== 'undefined' ? appUrl : 'https://ngglobalmp.in' %><%= typeof path !== 'undefined' ? path : '' %>" />
-  <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | International Blue-Collar Careers' %>" />
-  <meta property="og:description" content="Verified overseas job openings in Saudi Arabia, UAE, Germany, USA, Qatar, and New Zealand. Transparent agency fees & 100% employer-funded quotas." />
-  <meta property="og:image" content="<%= typeof appUrl !== 'undefined' ? appUrl : 'https://ngglobalmp.in' %>/images/og-preview.png" />
+  <meta property="og:url" content="<%= canonicalBase %><%= typeof path !== 'undefined' ? path : '' %>" />
+  <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | Find Your Next Career Opportunity' %>" />
+  <meta property="og:description" content="<%= typeof description !== 'undefined' ? description : 'Explore verified overseas vacancies across Europe, the Gulf, USA, and New Zealand.' %>" />
+  <meta property="og:image" content="<%= canonicalBase %>/images/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | Global Recruitment Quotas' %>" />
-  <meta name="twitter:description" content="Explore verified blue-collar job quotas for Gulf, Europe, USA, and NZ. Direct embassy processing." />
-  <meta name="twitter:image" content="<%= typeof appUrl !== 'undefined' ? appUrl : 'https://ngglobalmp.in' %>/images/og-preview.png" />
+  <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services' %>" />
+  <meta name="twitter:description" content="<%= typeof description !== 'undefined' ? description : 'Explore verified overseas job openings with transparent recruitment support.' %>" />
+  <meta name="twitter:image" content="<%= canonicalBase %>/images/og-preview.png" />
 
-  <!-- Theme & Mobile Icon -->
-  <meta name="theme-color" content="#030A1A" />
+  <!-- Theme & Mobile Icons -->
+  <meta name="theme-color" content="#102A43" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/brand/1_Favicons/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/brand/1_Favicons/android-chrome-192x192.png" />
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter & Space Grotesk -->
+  <!-- Google Fonts: Manrope & Inter & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
 
   <!-- FontAwesome 6 & Canvas Confetti -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-  <!-- Three.js for 3D Globe & WebGL Atmosphere -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- NG Global Design System Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css?v=3.0.0" />
 
-  <!-- Extracted Luxury Design System Stylesheet -->
-  <link rel="stylesheet" href="/css/main.css?v=2.3.0" />
-
-  <!-- Schema.org JSON-LD Structured Data for Google Jobs & Search -->
+  <!-- Schema.org JSON-LD Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "EmploymentAgency",
-        "@id": "<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %>/#agency",
+        "@id": "<%= canonicalBase %>/#agency",
         "name": "NG Global Manpower Services",
-        "url": "<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %>",
-        "logo": "<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %>/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png",
-        "description": "Premier international overseas recruitment consultancy connecting skilled trade specialists with verified employers across Gulf, Europe, USA, and New Zealand.",
-        "telephone": "+91-80800-25670",
-        "priceRange": "Transparent Service Charges & 100% Company-Sponsored Quotas",
+        "url": "<%= canonicalBase %>",
+        "logo": "<%= canonicalBase %>/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png",
+        "description": "International overseas recruitment consultancy connecting skilled trade specialists and professionals with verified employers across Europe, the Gulf, USA, and New Zealand.",
+        "telephone": ["+91-89289-39343", "+91-80800-25670"],
+        "email": "hr@ngglobalmp.in",
         "address": {
           "@type": "PostalAddress",
           "addressCountry": "IN"
         },
-        "areaServed": ["IN", "SA", "AE", "QA", "DE", "PL", "US", "NZ"]
+        "areaServed": ["IN", "DE", "NL", "LU", "NO", "PL", "SA", "AE", "QA", "US", "NZ"]
       }
-      <% if (typeof jobs !== 'undefined' && jobs && jobs.length > 0) { %>,
+      <% if (typeof job !== 'undefined' && job && job.title) { %>,
+      {
+        "@type": "JobPosting",
+        "title": <%- JSON.stringify(job.title) %>,
+        "description": <%- JSON.stringify(job.description || (job.title + ' in ' + job.country)) %>,
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "NG Global Manpower Services",
+          "value": <%- JSON.stringify(job.job_code || String(job.id)) %>
+        },
+        "datePosted": "<%= (job.created_at || new Date().toISOString()).slice(0, 10) %>",
+        "validThrough": "<%= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) %>",
+        "employmentType": "FULL_TIME",
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "NG Global Manpower Services",
+          "sameAs": "<%= canonicalBase %>"
+        },
+        "jobLocation": {
+          "@type": "Place",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": <%- JSON.stringify(String(job.country || '').split('(')[0].trim()) %>
+          }
+        },
+        "baseSalary": {
+          "@type": "MonetaryAmount",
+          "currency": "INR",
+          "value": {
+            "@type": "QuantitativeValue",
+            "value": <%- JSON.stringify(job.salary_inr || job.salary_foreign || '') %>,
+            "unitText": "MONTH"
+          }
+        }
+      }
+      <% } else if (typeof jobs !== 'undefined' && jobs && jobs.length > 0) { %>,
       {
         "@type": "ItemList",
         "itemListElement": [
-          <% jobs.slice(0, 6).forEach((job, index) => { %>
+          <% jobs.slice(0, 6).forEach((jItem, index) => { %>
           {
             "@type": "ListItem",
             "position": <%= index + 1 %>,
+            "url": "<%= canonicalBase %>/jobs/<%= encodeURIComponent(jItem.job_code || String(jItem.id)) %>",
             "item": {
               "@type": "JobPosting",
-              "title": "<%= job.title.replace(/"/g, '\\"') %>",
-              "description": "Verified overseas vacancy for <%= job.title.replace(/"/g, '\\"') %> in <%= job.country.replace(/"/g, '\\"') %>. Salary <%= job.salary_inr %> (<%= job.salary_foreign %>). Includes perks such as <%= (job.perks || []).join(', ') %>.",
-              "datePosted": "<%= new Date().toISOString().slice(0, 10) %>",
-              "validThrough": "<%= new Date(Date.now() + 90*24*60*60*1000).toISOString().slice(0, 10) %>",
+              "title": <%- JSON.stringify(jItem.title) %>,
+              "description": <%- JSON.stringify('Verified overseas vacancy for ' + jItem.title + ' in ' + jItem.country + '. Package: ' + (jItem.salary_foreign || jItem.salary_inr || '') + '.') %>,
+              "datePosted": "<%= (jItem.created_at || new Date().toISOString()).slice(0, 10) %>",
+              "validThrough": "<%= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) %>",
               "employmentType": "FULL_TIME",
               "hiringOrganization": {
                 "@type": "Organization",
-                "name": "NG Global Partner Employer",
-                "sameAs": "<%= typeof appUrl !== 'undefined' ? appUrl : 'http://localhost:3000' %>"
+                "name": "NG Global Manpower Services",
+                "sameAs": "<%= canonicalBase %>"
               },
               "jobLocation": {
                 "@type": "Place",
                 "address": {
                   "@type": "PostalAddress",
-                  "addressCountry": "<%= job.country.replace(/"/g, '\\"') %>"
-                }
-              },
-              "baseSalary": {
-                "@type": "MonetaryAmount",
-                "currency": "INR",
-                "value": {
-                  "@type": "QuantitativeValue",
-                  "value": "<%= job.salary_inr %>",
-                  "unitText": "MONTH"
+                  "addressCountry": <%- JSON.stringify(String(jItem.country || '').split('(')[0].trim()) %>
                 }
               }
             }
@@ -121,10 +146,5 @@
   </script>
 </head>
 <body>
-  <!-- 3D Luxury Golden-Cyan Scroll Progress Indicator -->
+  <!-- Scroll Progress Indicator -->
   <div id="scrollProgress3D" class="scroll-progress-3d"></div>
-
-  <!-- Ambient Decorative Backdrop -->
-  <div class="ambient-grid"></div>
-  <div class="ambient-glow-1"></div>
-  <div class="ambient-glow-2"></div>

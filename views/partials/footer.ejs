@@ -1,199 +1,215 @@
-  <!-- Footer -->
+<%
+  const fWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const fPhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const fWaSecondary = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const fPhoneSecondary = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+  const fEmail = (typeof settings !== 'undefined' && settings.supportEmail) ? settings.supportEmail : 'hr@ngglobalmp.in';
+  const fDefaultWaText = encodeURIComponent('Hello NG Global, I am looking for verified overseas employment opportunities. Please share more details.');
+%>
+  <!-- Site Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        
+
+        <!-- Column 1: Company Overview -->
         <div class="footer-col">
-          <a href="/" class="brand-logo" style="margin-bottom: 20px;">
-            <div class="logo-icon" style="background: rgba(255, 255, 255, 0.08); border: 1.5px solid var(--border-gold); padding: 3px; box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);">
-              <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          <a href="/" class="brand-logo" style="margin-bottom: 18px;">
+            <div class="logo-icon">
+              <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" width="40" height="40" loading="lazy" />
             </div>
             <div class="brand-text">
               <h2>NG GLOBAL <span>MANPOWER SERVICES</span></h2>
             </div>
           </a>
-          <p style="line-height: 1.7; margin-bottom: 24px;">
-            Premier international overseas recruitment consultancy. Bridging worldwide blue-collar trade specialists with verified infrastructure, industrial, and engineering employers across the Gulf, Europe, USA, and New Zealand.
+          <p class="footer-overview-text">
+            International overseas recruitment consultancy connecting skilled trades, hospitality, logistics, and industrial talent with verified employers across Europe, the Gulf, USA, and New Zealand.
           </p>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" class="btn btn-whatsapp" style="padding: 10px 18px; font-size: 0.85rem;">
+          <div class="footer-social-row" aria-label="Official Channels">
+            <a href="https://wa.me/<%= fWaPrimary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp +91 8928939343" class="footer-social-pill">
               <i class="fa-brands fa-whatsapp"></i>
-              <span>WhatsApp Desk 1</span>
             </a>
-            <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" class="btn btn-secondary" style="padding: 10px 18px; font-size: 0.85rem; background: rgba(37, 211, 102, 0.12) !important; border-color: rgba(37, 211, 102, 0.45) !important; color: #4ade80 !important;">
-              <i class="fa-brands fa-whatsapp"></i>
-              <span>WhatsApp Desk 2</span>
+            <a href="mailto:<%= fEmail %>" aria-label="Email HR" class="footer-social-pill">
+              <i class="fa-solid fa-envelope"></i>
+            </a>
+            <a href="tel:+<%= fWaPrimary %>" aria-label="Call Desk" class="footer-social-pill">
+              <i class="fa-solid fa-phone"></i>
             </a>
           </div>
         </div>
 
+        <!-- Column 2: Quick Navigation & Jobs -->
         <div class="footer-col">
-          <h4>Destinations</h4>
+          <h4>Quick Navigation</h4>
           <ul class="footer-links">
-            <li><a href="/#timelines">United Arab Emirates</a></li>
-            <li><a href="/#timelines">Saudi Arabia (NEOM)</a></li>
-            <li><a href="/#timelines">Qatar & Oman</a></li>
-            <li><a href="/#timelines">Germany & Poland</a></li>
-            <li><a href="/#timelines">United States (H-2B)</a></li>
-            <li><a href="/#timelines">New Zealand & Australia</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/jobs">Browse All Jobs</a></li>
+            <li><a href="/#about-ng-global">About NG Global</a></li>
+            <li><a href="/#timelines">Recruitment Process</a></li>
+            <li><a href="/#fraud-advisory">Anti-Fraud Protocol</a></li>
+            <li><a href="/contact">Contact &amp; Verification</a></li>
           </ul>
         </div>
 
+        <!-- Column 3: Services & Industries -->
         <div class="footer-col">
-          <h4>Candidate Trust</h4>
+          <h4>Recruitment Sectors</h4>
           <ul class="footer-links">
-            <li><a href="/#why-us">Transparent Fee Structure</a></li>
-            <li><a href="/#why-us">Direct Embassy Processing</a></li>
-            <li><a href="/#why-us">Authorized GAMCA Medicals</a></li>
-            <li><a href="/#fraud-advisory">Anti-Fraud Advisory</a></li>
-            <li><a href="/jobs">Current Job Quotas</a></li>
-            <li><a href="/#lead-funnel">Free Eligibility Assessment</a></li>
+            <li><a href="/jobs?category=Manufacturing">Manufacturing &amp; Packaging</a></li>
+            <li><a href="/jobs?category=Logistics">Logistics &amp; Warehousing</a></li>
+            <li><a href="/jobs?category=Hospitality">Hospitality &amp; Events</a></li>
+            <li><a href="/jobs?category=Electrical">Electrical, Plumbing &amp; MEP</a></li>
+            <li><a href="/jobs?category=Construction">Construction &amp; Civil</a></li>
+            <li><a href="/#lead-funnel">Candidate Eligibility Check</a></li>
           </ul>
         </div>
 
+        <!-- Column 4: Official Contact & Verification -->
         <div class="footer-col">
           <h4>Contact &amp; Verification</h4>
           <ul class="footer-links">
-            <li><a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone.replace(/[^0-9+]/g, '') : '+918080025670' %>"><i class="fa-solid fa-phone" style="color: var(--gold-primary); margin-right: 8px;"></i> Desk 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
-            <li><a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary.replace(/[^0-9+]/g, '') : '+918928939343' %>"><i class="fa-solid fa-phone" style="color: var(--gold-primary); margin-right: 8px;"></i> Desk 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></a></li>
-            <li><a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" style="color: #4ade80 !important;"><i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i>WhatsApp 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></a></li>
-            <li><a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" style="color: #4ade80 !important;"><i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i>WhatsApp 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></a></li>
-            <li><a href="mailto:<%= typeof settings !== 'undefined' && settings.supportEmail ? settings.supportEmail : 'hr@ngglobalmp.in' %>"><i class="fa-solid fa-envelope" style="color: var(--sapphire-glow); margin-right: 8px;"></i><span style="font-size:0.78rem;color:var(--text-muted);">Human Resources</span><br><%= typeof settings !== 'undefined' && settings.supportEmail ? settings.supportEmail : 'hr@ngglobalmp.in' %></a></li>
-            <li><span style="color: var(--text-muted);"><i class="fa-solid fa-location-dot" style="color: var(--emerald-accent); margin-right: 8px;"></i> Mumbai &bull; Delhi &bull; Dubai &bull; Warsaw</span></li>
-            <li style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);"><a href="<%= typeof adminLoginUrl !== 'undefined' ? adminLoginUrl : '/admin/login' %>" style="color: var(--gold-primary); font-weight: 600;"><i class="fa-solid fa-shield-halved" style="margin-right: 8px;"></i> HR &amp; Admin Login</a></li>
-            <li><a href="<%= typeof agentLoginUrl !== 'undefined' ? agentLoginUrl : '/agent/login' %>" style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-handshake" style="margin-right: 8px;"></i> Agent Partner Login</a></li>
+            <li>
+              <a href="https://wa.me/<%= fWaPrimary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer" class="footer-wa-highlight">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>WhatsApp: <%= fPhonePrimary %></span>
+              </a>
+            </li>
+            <li>
+              <a href="https://wa.me/<%= fWaSecondary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-whatsapp" style="color: #4ADE80;"></i>
+                <span>Desk 2: <%= fPhoneSecondary %></span>
+              </a>
+            </li>
+            <li>
+              <a href="tel:<%= fPhonePrimary.replace(/[^0-9+]/g, '') %>">
+                <i class="fa-solid fa-phone" style="color: #38BDF8;"></i>
+                <span>Call: <%= fPhonePrimary %></span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:<%= fEmail %>">
+                <i class="fa-solid fa-envelope" style="color: #38BDF8;"></i>
+                <span><%= fEmail %></span>
+              </a>
+            </li>
+            <li style="padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);">
+              <a href="<%= typeof adminLoginUrl !== 'undefined' ? adminLoginUrl : '/admin/login' %>">
+                <i class="fa-solid fa-shield-halved" style="color: #FBBF24;"></i>
+                <span>HR &amp; Admin Portal</span>
+              </a>
+            </li>
+            <li>
+              <a href="<%= typeof agentLoginUrl !== 'undefined' ? agentLoginUrl : '/agent/login' %>">
+                <i class="fa-solid fa-handshake" style="color: #38BDF8;"></i>
+                <span>Partner Agency Portal</span>
+              </a>
+            </li>
           </ul>
         </div>
 
       </div>
 
-      <!-- Dedicated Portals Access Bar -->
-      <div style="margin-top: 36px; padding: 18px 24px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <span style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">Internal Portals:</span>
-          
-          <a href="<%= typeof adminLoginUrl !== 'undefined' ? adminLoginUrl : '/admin/login' %>" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-primary); padding: 7px 16px; border-radius: 10px; font-size: 0.85rem; text-decoration: none; font-weight: 600; transition: all 0.2s ease;">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>HR &amp; Admin Command Center</span>
-          </a>
-
-          <a href="<%= typeof agentLoginUrl !== 'undefined' ? agentLoginUrl : '/agent/login' %>" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; padding: 7px 16px; border-radius: 10px; font-size: 0.85rem; text-decoration: none; font-weight: 600; transition: all 0.2s ease;">
-            <i class="fa-solid fa-handshake"></i>
-            <span>Recruitment Partner Agent Portal</span>
-          </a>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted);">
-          <i class="fa-solid fa-lock" style="color: #10B981;"></i>
-          <span>256-Bit SSL Encrypted Enterprise Access</span>
-        </div>
-      </div>
-
       <div class="footer-bottom">
-        <p>&copy; <%= typeof currentYear !== 'undefined' ? currentYear : 2026 %> NG Global Manpower Services. All rights reserved. International Manpower &amp; Workforce Placement Coordination.</p>
-        <div style="display: flex; gap: 20px;">
+        <p>&copy; <%= typeof currentYear !== 'undefined' ? currentYear : 2026 %> NG Global Manpower Services. All rights reserved.</p>
+        <div class="footer-legal-links">
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/terms-and-conditions">Terms &amp; Conditions</a>
           <a href="/#fraud-advisory">Anti-Fraud Advisory</a>
-          <a href="/#why-us">Safe Processing Policy</a>
-          <a href="/jobs">Active Demands</a>
+          <a href="/sitemap.xml">Sitemap</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Dual WhatsApp Desk Selector Popover (Desktop & Mobile) -->
-  <div id="waDeskSheet" class="wa-desk-sheet" role="dialog" aria-label="Choose Official WhatsApp HR Desk" aria-hidden="true">
+  <!-- Dual WhatsApp Desk Selector Popover -->
+  <div id="waDeskSheet" class="wa-desk-sheet" role="dialog" aria-label="Official WhatsApp HR Desks" aria-hidden="true">
     <div class="wa-desk-sheet-header">
       <div>
         <strong>Official NG Global WhatsApp Desks</strong>
-        <span>Verified numbers only &bull; Instant recruiter support</span>
+        <span>Verified recruitment channels only</span>
       </div>
-      <button type="button" class="wa-desk-sheet-close" onclick="toggleWhatsappDeskSheet(false)" aria-label="Close WhatsApp desk selector">&times;</button>
+      <button type="button" class="wa-desk-sheet-close" onclick="toggleWhatsappDeskSheet(false)" aria-label="Close WhatsApp selector">&times;</button>
     </div>
     <div class="wa-desk-sheet-list">
-      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global%20HR,%20I%20am%20looking%20for%20verified%20overseas%20employment%20openings.%20Please%20guide%20me." target="_blank" class="wa-desk-option">
+      <a href="https://wa.me/<%= fWaPrimary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer" class="wa-desk-option">
         <span class="wa-desk-icon"><i class="fa-brands fa-whatsapp"></i></span>
         <span class="wa-desk-info">
-          <strong>HR Desk 1 (Primary)</strong>
-          <span><%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %></span>
+          <strong>Direct WhatsApp Desk</strong>
+          <span><%= fPhonePrimary %></span>
         </span>
         <i class="fa-solid fa-arrow-up-right-from-square wa-desk-arrow"></i>
       </a>
-      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>?text=Hello%20NG%20Global%20HR,%20I%20am%20looking%20for%20verified%20overseas%20employment%20openings.%20Please%20guide%20me." target="_blank" class="wa-desk-option">
+      <a href="https://wa.me/<%= fWaSecondary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer" class="wa-desk-option">
         <span class="wa-desk-icon alt"><i class="fa-brands fa-whatsapp"></i></span>
         <span class="wa-desk-info">
-          <strong>HR Desk 2 (Support)</strong>
-          <span><%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></span>
+          <strong>Recruitment Desk 2</strong>
+          <span><%= fPhoneSecondary %></span>
         </span>
         <i class="fa-solid fa-arrow-up-right-from-square wa-desk-arrow"></i>
       </a>
     </div>
   </div>
 
-  <!-- Universal Floating WhatsApp Contact Button (Desktop) -->
+  <!-- Universal Floating WhatsApp Contact Button (hidden when mobile Apply bar is active or repositioned safely) -->
   <button type="button"
      onclick="toggleWhatsappDeskSheet()"
-     class="floating-whatsapp-btn"
-     aria-label="Direct WhatsApp HR Helpline"
+     class="floating-whatsapp-btn <%= typeof isJobDetailPage !== 'undefined' && isJobDetailPage ? 'hide-on-mobile-job-detail' : '' %>"
+     aria-label="Chat with NG Global on WhatsApp"
      id="floatingWhatsappBtn">
-    <div class="floating-wa-pulse"></div>
+    <span class="floating-wa-pulse"></span>
     <i class="fa-brands fa-whatsapp"></i>
     <span class="floating-wa-label">WhatsApp HR</span>
   </button>
 
-  <!-- Mobile Sticky Conversion Bar (Visible only on viewports <= 768px) -->
+  <% if (typeof isJobDetailPage === 'undefined' || !isJobDetailPage) { %>
+  <!-- Global Mobile Sticky Bottom Bar (Homepage, Directory, Contact) -->
   <aside class="mobile-sticky-action-bar" id="mobileStickyActionBar" aria-label="Quick Mobile Actions">
-    <a href="tel:<%= typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone.replace(/[^0-9+]/g, '') : '+918080025670' %>" class="mobile-bar-btn helpline-btn">
+    <a href="tel:<%= fPhonePrimary.replace(/[^0-9+]/g, '') %>" class="mobile-bar-btn helpline-btn">
       <i class="fa-solid fa-phone"></i>
       <span>Call HR</span>
     </a>
-    <a href="/#lead-funnel" class="mobile-bar-btn apply-btn" onclick="handleMobileApplyAction(event)">
-      <i class="fa-solid fa-bolt"></i>
-      <span>Apply Now</span>
+    <a href="/jobs" class="mobile-bar-btn apply-btn">
+      <i class="fa-solid fa-briefcase"></i>
+      <span>Explore Jobs</span>
     </a>
     <button type="button" onclick="toggleWhatsappDeskSheet()" class="mobile-bar-btn whatsapp-btn" id="mobileWhatsappBarBtn">
       <i class="fa-brands fa-whatsapp"></i>
       <span>WhatsApp</span>
     </button>
   </aside>
+  <% } %>
 
-  <!-- Reassurance & Lead Confirmation Modal (High Trust & Conversion) -->
+  <!-- Reassurance & Lead Confirmation Modal -->
   <div id="reassuranceModal" class="reassurance-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
     <div class="reassurance-modal-card">
       <button type="button" class="modal-close-icon" onclick="closeReassuranceModal()" aria-label="Close Dialog">&times;</button>
-      
+
       <div class="modal-success-badge">
         <i class="fa-solid fa-check"></i>
       </div>
 
       <h3 id="modalConfirmTitle" class="modal-confirm-heading">Application Registered!</h3>
-      <p class="modal-confirm-sub">Your profile has been saved in our recruitment database.</p>
+      <p class="modal-confirm-sub">Your profile has been saved in our recruitment system.</p>
 
       <div class="modal-reference-pill">
-        <span>Dossier Reference ID:</span>
+        <span>Reference ID:</span>
         <strong id="modalRefId">#NG-PENDING</strong>
       </div>
 
-      <div class="modal-candidate-summary" id="modalCandidateSummary">
-        <!-- Injected via JS with Name, Trade, Destination -->
-      </div>
+      <div class="modal-candidate-summary" id="modalCandidateSummary"></div>
 
       <div class="modal-next-steps-box">
-        <h4><i class="fa-solid fa-list-check"></i> Next Steps with Your Recruiter:</h4>
+        <h4><i class="fa-solid fa-list-check"></i> Next Steps:</h4>
         <ul>
-          <li><strong>Document Review:</strong> Verification of trade skill &amp; passport validity.</li>
-          <li><strong>Company Terms:</strong> Direct foreign company salary, food &amp; room explained.</li>
-          <li><strong>Visa Procedure:</strong> Legitimate step-by-step guidance without illegal middlemen.</li>
+          <li><strong>Profile Review:</strong> Trade skills, experience, and passport validity check.</li>
+          <li><strong>Employer Terms:</strong> Confirmed contract salary, accommodation, and shift schedule.</li>
+          <li><strong>Official Processing:</strong> Step-by-step embassy &amp; medical guidance with zero middlemen.</li>
         </ul>
-        <div class="modal-sla-badge">
-          <i class="fa-solid fa-clock"></i>
-          <span>Expected Recruiter Contact: <strong>Within 15 to 30 Minutes</strong></span>
-        </div>
       </div>
 
-      <a id="modalWhatsappDirectBtn" href="#" target="_blank" class="btn btn-whatsapp modal-action-btn">
+      <a id="modalWhatsappDirectBtn" href="https://wa.me/<%= fWaPrimary %>?text=<%= fDefaultWaText %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp modal-action-btn">
         <i class="fa-brands fa-whatsapp"></i>
-        <span>Chat with Recruiter on WhatsApp Now</span>
+        <span>Chat on WhatsApp (<%= fPhonePrimary %>)</span>
       </a>
-      <p class="modal-auto-redirect-note" id="modalRedirectTimerNote">Opening WhatsApp automatically...</p>
+      <p class="modal-auto-redirect-note" id="modalRedirectTimerNote">Tap above to continue with our recruitment desk on WhatsApp.</p>
     </div>
   </div>

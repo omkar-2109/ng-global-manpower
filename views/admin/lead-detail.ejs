@@ -97,6 +97,34 @@
           </span>
         </div>
 
+        <% if (lead.email) { %>
+        <div class="info-row">
+          <span class="info-label">Email Address</span>
+          <span class="info-value"><a href="mailto:<%= lead.email %>" style="color: #38bdf8; text-decoration: none;"><%= lead.email %></a></span>
+        </div>
+        <% } %>
+
+        <% if (lead.current_designation) { %>
+        <div class="info-row">
+          <span class="info-label">Current Designation</span>
+          <span class="info-value"><%= lead.current_designation %></span>
+        </div>
+        <% } %>
+
+        <% if (lead.expected_salary) { %>
+        <div class="info-row">
+          <span class="info-label">Expected Salary</span>
+          <span class="info-value"><%= lead.expected_salary %></span>
+        </div>
+        <% } %>
+
+        <% if (lead.linkedin_url) { %>
+        <div class="info-row">
+          <span class="info-label">LinkedIn Profile</span>
+          <span class="info-value"><a href="<%= lead.linkedin_url %>" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: none;"><%= lead.linkedin_url %></a></span>
+        </div>
+        <% } %>
+
         <div class="info-row">
           <span class="info-label">Primary Skill / Trade</span>
           <span class="info-value" style="color: var(--admin-gold); font-weight: 600;"><%= lead.trade %></span>

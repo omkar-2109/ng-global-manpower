@@ -12,24 +12,50 @@
       .replace(/&gt;/g, '>');
   }
 
-  const primaryWa = (typeof settings !== 'undefined' && settings.whatsappNumber)
-    ? String(settings.whatsappNumber).replace(/[^0-9]/g, '')
-    : '918080025670';
-  const secondaryWa = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary)
-    ? String(settings.whatsappNumberSecondary).replace(/[^0-9]/g, '')
-    : '918928939343';
-  const primaryHelpline = (typeof settings !== 'undefined' && settings.helplinePhone)
-    ? String(settings.helplinePhone).replace(/['"]+/g, '').trim()
-    : '+91 80800 25670';
-  const secondaryHelpline = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary)
-    ? String(settings.helplinePhoneSecondary).replace(/['"]+/g, '').trim()
-    : '+91 89289 39343';
+  // Convert lightweight **bold** / ### heading formatting safely without raw HTML injection
+  function formatJobDescription(raw) {
+    const text = cleanText(raw || '');
+    return text
+      .replace(/^#{1,4}\s*/gm, '')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/\*(.*?)\*/g, '$1')
+      .trim();
+  }
 
-  const waMessage = `Hello NG Global Manpower Team,%0A%0AI am applying for the following verified overseas opening:%0A*Position:* ${encodeURIComponent(cleanText(job.title))}%0A*Quota Code:* ${job.job_code}%0A*Country:* ${encodeURIComponent(cleanText(job.country))}%0A*Salary:* ${encodeURIComponent(cleanText(job.salary_foreign || job.salary_inr))}%0A%0AMy Passport and documents are ready for immediate deployment. Please share interview instructions.`;
-  const waLinkPrimary = `https://wa.me/${primaryWa}?text=${waMessage}`;
-  const waLinkSecondary = `https://wa.me/${secondaryWa}?text=${waMessage}`;
+  function formatPostedDate(iso) {
+    if (!iso) return 'Active Quota';
+    try {
+      return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+      return 'Active Quota';
+    }
+  }
+
+  const jdWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const jdPhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const jdWaSecondary = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const jdPhoneSecondary = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+
+  const jdWaText = encodeURIComponent(`Hello NG Global, I am interested in the ${cleanText(job.title)} (${job.job_code}) position in ${cleanText(job.country)}. Please share more details.`);
+  const jdWaLink1 = `https://wa.me/${jdWaPrimary}?text=${jdWaText}`;
+  const jdWaLink2 = `https://wa.me/${jdWaSecondary}?text=${jdWaText}`;
+
+  const descCleaned = formatJobDescription(job.description);
+  const descLines = descCleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsedResponsibilities = descLines
+    .filter(l => l.startsWith('- ') || l.startsWith('• '))
+    .map(l => l.replace(/^[-•]\s*/, ''))
+    .slice(0, 8);
+  const requirementsList = Array.isArray(job.requirements) && job.requirements.length > 0
+    ? job.requirements.map(r => cleanText(r))
+    : [
+        'Valid Passport with minimum 1+ year validity',
+        'Updated CV / Resume detailing work experience',
+        'Experience or trade certificates (where applicable)',
+        'White-background studio passport photograph'
+      ];
 %>
-<%- include('../partials/head') %>
+<%- include('../partials/head', { job }) %>
 <%- include('../partials/navbar') %>
 <%- include('../partials/mobile-drawer') %>
 
@@ -47,14 +73,14 @@
       <span class="crumb-current"><%= cleanText(job.title) %></span>
     </nav>
 
-    <!-- Main Grid: Left Column (Details) + Right Column (Application Sidebar, stacks cleanly on mobile) -->
+    <!-- Desktop 2-Column Layout / Mobile Full-Width Single Column -->
     <div class="job-detail-layout">
 
-      <!-- Left Column: Detailed Job Information -->
+      <!-- Left Column: Job Information -->
       <div class="job-detail-main">
 
-        <!-- Hero Header Box -->
-        <div class="job-detail-card job-detail-hero-card">
+        <!-- Hero Header Card -->
+        <section class="job-detail-card job-detail-hero-card">
           <div class="job-detail-badges-row">
             <span class="job-pill-country">
               <span><%= job.flag || '🌐' %></span>
@@ -66,144 +92,158 @@
             <% } %>
 
             <% if (job.employer_funded) { %>
-              <span class="job-pill-funded">
-                <i class="fa-solid fa-gift"></i> 100% Employer Funded
-              </span>
+              <span class="job-pill-funded"><i class="fa-solid fa-gift"></i> 100% Employer Funded</span>
             <% } else { %>
-              <span class="job-pill-regulated">
-                <i class="fa-solid fa-shield-halved"></i> Regulated Service Fee
-              </span>
+              <span class="job-pill-regulated"><i class="fa-solid fa-shield-halved"></i> Transparent Process</span>
             <% } %>
 
-            <span class="job-pill-code">ID: <%= job.job_code %></span>
+            <span class="job-pill-code">Ref: <%= job.job_code %></span>
           </div>
 
           <h1 class="job-detail-title"><%= cleanText(job.title) %></h1>
 
           <div class="job-detail-meta-row">
-            <span><i class="fa-solid fa-wrench" style="color: var(--gold-amber);"></i> <%= cleanText(job.category) %></span>
-            <span class="meta-dot">&bull;</span>
-            <span><i class="fa-solid fa-calendar-check" style="color: #059669;"></i> Active Quota (Immediate Deployment)</span>
+            <span><i class="fa-solid fa-layer-group" style="color: var(--royal-blue);"></i> <%= cleanText(job.category) %></span>
+            <span>&bull;</span>
+            <span><i class="fa-solid fa-briefcase" style="color: var(--accent-cyan);"></i> <%= cleanText(job.employment_type || 'Full-Time • Work Permit') %></span>
+            <span>&bull;</span>
+            <span><i class="fa-regular fa-calendar" style="color: #059669;"></i> Posted <%= formatPostedDate(job.created_at) %></span>
           </div>
 
-          <!-- Salary Highlight Banner -->
+          <% if (job.salary_inr || job.salary_foreign) { %>
           <div class="job-salary-banner">
             <div>
-              <span class="job-salary-label">Monthly Earning Package</span>
+              <span class="job-salary-label">Disclosed Compensation Package</span>
               <div class="job-salary-values">
-                <span><%= cleanText(job.salary_inr) %></span>
-                <% if (job.salary_foreign) { %>
-                  <span class="job-salary-foreign">(<%= cleanText(job.salary_foreign) %>)</span>
+                <span><%= cleanText(job.salary_foreign || job.salary_inr) %></span>
+                <% if (job.salary_foreign && job.salary_inr) { %>
+                  <span class="job-salary-foreign">(<%= cleanText(job.salary_inr) %>)</span>
                 <% } %>
               </div>
             </div>
             <div>
               <span class="job-salary-verified-tag">
-                <i class="fa-solid fa-building-columns"></i> Direct Bank Transfer
+                <i class="fa-solid fa-building-columns"></i> Contract Verified
               </span>
             </div>
           </div>
+          <% } %>
 
-          <!-- Mobile-Only Quick Jump Bar (So mobile visitors can jump straight to the form or WhatsApp) -->
+          <!-- Mobile Quick Actions inside Header -->
           <div class="job-mobile-quick-cta">
-            <a href="#job-apply-card" class="btn btn-gold job-mobile-jump-btn" onclick="event.preventDefault(); const el = document.getElementById('job-apply-card'); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); setTimeout(()=>document.getElementById('quickApplyFullName')?.focus(), 450); }">
-              <i class="fa-solid fa-pen-to-square"></i>
-              <span>Fill Application Form</span>
-            </a>
-            <a href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp job-mobile-jump-btn">
+            <button type="button" onclick="openMobileApplySheet()" class="btn btn-primary-corporate job-mobile-jump-btn">
+              <i class="fa-solid fa-file-pen"></i>
+              <span>Apply Now</span>
+            </button>
+            <a href="<%= jdWaLink1 %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp job-mobile-jump-btn">
               <i class="fa-brands fa-whatsapp"></i>
-              <span>Apply on WhatsApp</span>
+              <span>WhatsApp</span>
             </a>
           </div>
-        </div>
+        </section>
 
-        <!-- Optional Job Graphic / Flyer Display -->
+        <!-- Key Role Specifications Grid -->
+        <section class="job-specs-grid" aria-label="Job Specifications">
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-location-dot" style="color: #2563EB;"></i><span>LOCATION</span></div>
+            <div class="job-spec-val"><%= cleanText(job.country) %></div>
+          </div>
+
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-briefcase" style="color: #16B8C4;"></i><span>EMPLOYMENT TYPE</span></div>
+            <div class="job-spec-val"><%= cleanText(job.employment_type || 'Full-Time Work Permit') %></div>
+          </div>
+
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-user-clock" style="color: #D97706;"></i><span>EXPERIENCE / AGE</span></div>
+            <div class="job-spec-val"><%= cleanText(job.experience || job.age_limit || 'See Eligibility Details') %></div>
+          </div>
+
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-graduation-cap" style="color: #7C3AED;"></i><span>QUALIFICATION</span></div>
+            <div class="job-spec-val"><%= cleanText(job.qualification || job.eligibility_notes || 'Relevant Trade / Basic English') %></div>
+          </div>
+
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-clock" style="color: #059669;"></i><span>DUTY &amp; SHIFTS</span></div>
+            <div class="job-spec-val"><%= cleanText(job.working_hours) || 'Standard Full-Time Shifts' %></div>
+          </div>
+
+          <% if (job.vacancies) { %>
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-users" style="color: #102A43;"></i><span>VACANCIES</span></div>
+            <div class="job-spec-val"><%= cleanText(job.vacancies) %></div>
+          </div>
+          <% } else { %>
+          <div class="job-spec-tile">
+            <div class="job-spec-label"><i class="fa-solid fa-passport" style="color: #102A43;"></i><span>ELIGIBILITY</span></div>
+            <div class="job-spec-val"><%= cleanText(job.eligibility_notes) || 'Passport Holders Eligible' %></div>
+          </div>
+          <% } %>
+        </section>
+
+        <!-- Recruitment Flyer (if uploaded) -->
         <% if (job.image && job.image.startsWith('/uploads/')) { %>
-          <div class="job-detail-card job-flyer-card">
+          <section class="job-detail-card job-flyer-card">
             <div class="job-section-head-row">
-              <h3 class="job-section-heading">
+              <h2 class="job-section-heading">
                 <i class="fa-solid fa-image" style="color: #059669;"></i>
-                <span>Official Employer Recruitment Flyer</span>
-              </h3>
-              <a href="<%= job.image %>" target="_blank" class="btn btn-secondary job-flyer-open-btn">
+                <span>Official Vacancy Poster</span>
+              </h2>
+              <a href="<%= job.image %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary job-flyer-open-btn">
                 <i class="fa-solid fa-up-right-from-square"></i> Full View
               </a>
             </div>
             <div class="job-flyer-frame">
-              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" />
+              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" loading="lazy" />
             </div>
-          </div>
+          </section>
         <% } %>
 
-        <!-- Key Specifications Grid (6 Cards) -->
-        <div class="job-specs-grid">
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-clock" style="color: #2563eb;"></i>
-              <span>DUTY &amp; SHIFTS</span>
-            </div>
-            <div class="job-spec-val"><%= cleanText(job.working_hours) || '10 Hours Duty / 2 Days Off' %></div>
-          </div>
+        <!-- Complete Description -->
+        <section class="job-detail-card">
+          <h2 class="job-section-heading" style="margin-bottom: 14px;">
+            <i class="fa-solid fa-file-lines" style="color: var(--royal-blue);"></i>
+            <span>Complete Job Description</span>
+          </h2>
+          <div class="job-description-body"><%= descCleaned || 'Full role details, shift schedule, accommodation arrangements, and interview guidelines are coordinated directly by our HR desk.' %></div>
+        </section>
 
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-user-check" style="color: #d97706;"></i>
-              <span>AGE CRITERIA</span>
-            </div>
-            <div class="job-spec-val"><%= cleanText(job.age_limit) || '18 – 49 Years' %></div>
-          </div>
+        <!-- Key Responsibilities (if structured bullets present) -->
+        <% if (parsedResponsibilities.length > 0) { %>
+          <section class="job-detail-card">
+            <h2 class="job-section-heading" style="margin-bottom: 14px;">
+              <i class="fa-solid fa-list-check" style="color: var(--accent-cyan);"></i>
+              <span>Key Responsibilities</span>
+            </h2>
+            <ul class="job-bullet-list">
+              <% parsedResponsibilities.forEach(item => { %>
+                <li><i class="fa-solid fa-check"></i><span><%= item %></span></li>
+              <% }); %>
+            </ul>
+          </section>
+        <% } %>
 
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-passport" style="color: #059669;"></i>
-              <span>ELIGIBLE NATIONALITIES</span>
-            </div>
-            <div class="job-spec-val"><%= cleanText(job.eligibility_notes) || 'Indians, Bangladeshis, Nepalis' %></div>
-          </div>
+        <!-- Required Skills & Documents -->
+        <section class="job-detail-card">
+          <h2 class="job-section-heading" style="margin-bottom: 14px;">
+            <i class="fa-solid fa-folder-open" style="color: #D97706;"></i>
+            <span>Required Skills &amp; Candidate Checklist</span>
+          </h2>
+          <ul class="job-bullet-list">
+            <% requirementsList.forEach(reqItem => { %>
+              <li><i class="fa-solid fa-circle-check"></i><span><%= reqItem %></span></li>
+            <% }); %>
+          </ul>
+        </section>
 
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-house" style="color: #7c3aed;"></i>
-              <span>ACCOMMODATION</span>
-            </div>
-            <div class="job-spec-val">Room Allowance / Camp Provided</div>
-          </div>
-
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-heart-pulse" style="color: #dc2626;"></i>
-              <span>MEDICAL &amp; HEALTH</span>
-            </div>
-            <div class="job-spec-val">GAMCA Medical / Employer Cover</div>
-          </div>
-
-          <div class="job-spec-tile">
-            <div class="job-spec-label">
-              <i class="fa-solid fa-file-contract" style="color: var(--gold-primary);"></i>
-              <span>CONTRACT &amp; PERMIT</span>
-            </div>
-            <div class="job-spec-val">2-Year Renewable Work Permit</div>
-          </div>
-        </div>
-
-        <!-- Scope of Work & Description -->
-        <div class="job-detail-card">
-          <h3 class="job-section-heading" style="margin-bottom: 14px;">
-            <i class="fa-solid fa-file-lines" style="color: var(--gold-amber);"></i>
-            <span>Role Scope &amp; Responsibilities</span>
-          </h3>
-          <div class="job-description-body">
-            <%= cleanText(job.description) || 'Full scope of duties includes day-to-day operational support, adherence to workplace safety regulations, equipment operation, and team coordination under employer guidance.' %>
-          </div>
-        </div>
-
-        <!-- Perks & Amenities -->
+        <!-- Benefits & Perks -->
         <% if (job.perks && Array.isArray(job.perks) && job.perks.length > 0) { %>
-          <div class="job-detail-card">
-            <h3 class="job-section-heading" style="margin-bottom: 16px;">
-              <i class="fa-solid fa-star" style="color: #d97706;"></i>
-              <span>Included Perks &amp; Allowances</span>
-            </h3>
+          <section class="job-detail-card">
+            <h2 class="job-section-heading" style="margin-bottom: 16px;">
+              <i class="fa-solid fa-star" style="color: #D97706;"></i>
+              <span>Benefits &amp; Facilities</span>
+            </h2>
             <div class="job-perks-grid">
               <% job.perks.forEach(perk => { %>
                 <div class="job-perk-item">
@@ -212,283 +252,133 @@
                 </div>
               <% }); %>
             </div>
-          </div>
+          </section>
         <% } %>
 
-        <!-- Mandatory Documentation Checklist (Strict Order) -->
-        <div class="job-detail-card job-dossier-card">
-          <div class="job-section-head-row" style="margin-bottom: 16px;">
-            <h3 class="job-section-heading">
-              <i class="fa-solid fa-folder-open" style="color: var(--gold-amber);"></i>
-              <span>Mandatory Candidate Documents</span>
-            </h3>
-            <span class="job-dossier-badge">CONFIRMED DOSSIER</span>
-          </div>
-
-          <div class="job-dossier-list">
-            <div class="job-dossier-step">
-              <span class="job-dossier-num">1</span>
-              <div>
-                <strong>Updated CV / Bio-Data</strong>
-                <span>Detailing complete work history, past employers, and contact information.</span>
-              </div>
-            </div>
-
-            <div class="job-dossier-step">
-              <span class="job-dossier-num">2</span>
-              <div>
-                <strong>Trade &amp; Experience Certificates</strong>
-                <span>Skill proof, technical trade test certification, or previous overseas service records.</span>
-              </div>
-            </div>
-
-            <div class="job-dossier-step">
-              <span class="job-dossier-num">3</span>
-              <div>
-                <strong>Original Passport Copy (Front &amp; Back)</strong>
-                <span>Clear color scan with minimum 1+ year validity from the date of submission.</span>
-              </div>
-            </div>
-
-            <div class="job-dossier-step">
-              <span class="job-dossier-num">4</span>
-              <div>
-                <strong>White-Background Studio Photograph</strong>
-                <span>1 professional passport studio print with formal attire and clear white background.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Regulated Guarantee Box (StaySafeOnline-inspired Trust Callout) -->
-        <div class="job-trust-guarantee-card">
+        <!-- Anti-Fraud & Direct Verification Guarantee -->
+        <section class="job-trust-guarantee-card">
           <div class="job-trust-guarantee-icon">
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
-            <h4>NG Global Verified &amp; Anti-Fraud Recruitment Guarantee</h4>
+            <h3>Verified Recruitment &amp; Anti-Fraud Guarantee</h3>
             <p>
-              Official visa processing and GAMCA medical fees are paid directly to authorized government embassies. Never transfer cash to unverified middlemen. Verify any job offer directly on our official WhatsApp desks:
-              <strong><%= primaryHelpline %></strong> or <strong><%= secondaryHelpline %></strong>.
+              Official visa fees and GAMCA medicals are paid directly to authorized clinics and embassies. Verify this job code (<strong><%= job.job_code %></strong>) anytime on our official WhatsApp desks:
+              <strong><%= jdPhonePrimary %></strong> or <strong><%= jdPhoneSecondary %></strong>.
             </p>
           </div>
-        </div>
+        </section>
 
       </div>
 
-      <!-- Right Column: Application & Action Card (Sticky on Desktop, Full-Width Stacked on Mobile) -->
-      <aside class="job-detail-sidebar" id="job-apply-card">
+      <!-- Desktop Right Column: Constrained Viewport-Safe Application Card (Hidden on <1024px) -->
+      <aside class="job-detail-sidebar" id="job-apply-card" aria-label="Apply for this vacancy">
         <div class="job-apply-card">
-
           <div class="job-apply-card-header">
-            <span class="job-apply-eyebrow">APPLY FOR THIS QUOTA</span>
-            <div class="job-apply-salary"><%= cleanText(job.salary_inr).split('/')[0].trim() %></div>
-            <% if (job.salary_foreign) { %>
-              <div class="job-apply-salary-foreign"><%= cleanText(job.salary_foreign) %></div>
-            <% } %>
+            <span class="job-apply-eyebrow">APPLY FOR THIS VACANCY</span>
+            <h2 class="job-apply-card-title"><%= cleanText(job.title) %></h2>
+            <p class="job-apply-card-sub"><%= cleanText(job.country) %> &bull; <%= job.job_code %></p>
           </div>
 
-          <!-- Dual Official WhatsApp Desks -->
           <div class="job-wa-desks-stack">
-            <a href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp job-wa-primary-btn">
+            <a href="<%= jdWaLink1 %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp job-wa-primary-btn">
               <i class="fa-brands fa-whatsapp"></i>
-              <span>Apply on WhatsApp (Desk 1)</span>
+              <span>WhatsApp Enquiry (<%= jdPhonePrimary %>)</span>
             </a>
-            <a href="<%= waLinkSecondary %>" target="_blank" class="btn btn-secondary job-wa-secondary-btn">
+            <a href="<%= jdWaLink2 %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary job-wa-secondary-btn">
               <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
-              <span>WhatsApp Desk 2: <%= secondaryHelpline %></span>
+              <span>Desk 2: <%= jdPhoneSecondary %></span>
             </a>
           </div>
 
-          <!-- Quick Portal Apply Form (Candidate Inquiry Leads) -->
           <div class="job-apply-form-divider">
             <div class="job-apply-form-intro">
-              <strong>Direct Candidate Inquiry</strong>
-              <span>Submit your passport &amp; phone details for verified HR callback within 15–30 mins</span>
+              <strong>Submit Your Application</strong>
+              <span>Complete all required details and attach your resume (PDF / DOC / DOCX)</span>
             </div>
 
-            <!-- Success Box -->
-            <div id="quick-apply-success-box" class="job-apply-success-box" style="display: none;">
-              <i class="fa-solid fa-circle-check"></i>
-              <h4>Inquiry Registered!</h4>
-              <p>
-                Application Reference: <strong id="success-app-ref">#NG-LEAD</strong>. Our overseas team will review your profile shortly.
-              </p>
-              <a id="success-wa-btn" href="<%= waLinkPrimary %>" target="_blank" class="btn btn-whatsapp" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.92rem; margin-bottom: 8px;">
-                <i class="fa-brands fa-whatsapp"></i>
-                <span>Continue on WhatsApp (Desk 1)</span>
-              </a>
-              <a href="<%= waLinkSecondary %>" target="_blank" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.86rem;">
-                <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
-                <span>Or Message Desk 2 (<%= secondaryHelpline %>)</span>
-              </a>
-            </div>
-
-            <!-- Error Box -->
-            <div id="quick-apply-error-box" class="job-apply-error-box" style="display: none;"></div>
-
-            <form id="job-quick-apply-form" novalidate>
-              <input type="hidden" name="job_code" value="<%= job.job_code %>" />
-              <input type="hidden" name="trade" value="<%= cleanText(job.category) %>" />
-              <input type="hidden" name="destination" value="<%= cleanText(job.country) %>" />
-              <input type="hidden" name="source" value="job_detail_page" />
-
-              <div class="form-group">
-                <label class="form-label" for="quickApplyFullName">
-                  Full Name (as in Passport) <span style="color: var(--gold-amber);">*</span>
-                </label>
-                <input type="text" id="quickApplyFullName" name="full_name" class="form-control" placeholder="e.g. Ramesh Chandra Verma" autocomplete="name" required />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="quickApplyPhone">
-                  Mobile / WhatsApp Number <span style="color: var(--gold-amber);">*</span>
-                </label>
-                <input type="tel" id="quickApplyPhone" name="phone" class="form-control" placeholder="e.g. +91 98765 43210" inputmode="tel" autocomplete="tel" required />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="quickApplyCity">
-                  Current City &amp; State <span style="color: var(--gold-amber);">*</span>
-                </label>
-                <input type="text" id="quickApplyCity" name="city" class="form-control" placeholder="e.g. Gorakhpur, UP" autocomplete="address-level2" required />
-              </div>
-
-              <div class="form-group" style="margin-bottom: 18px;">
-                <label class="form-label" for="quickApplyExp">
-                  Total Experience Level <span style="color: var(--gold-amber);">*</span>
-                </label>
-                <select id="quickApplyExp" name="experience" class="form-control">
-                  <option value="Fresher / Initial Trade">Fresher / Initial Trade</option>
-                  <option value="1 to 2 Years">1 to 2 Years</option>
-                  <option value="3 to 5 Years" selected>3 to 5 Years Experience</option>
-                  <option value="5+ Years GCC / Overseas">5+ Years GCC / Overseas</option>
-                </select>
-              </div>
-
-              <button type="submit" id="quick-apply-submit-btn" class="btn btn-gold job-apply-submit-btn">
-                <i class="fa-solid fa-paper-plane"></i>
-                <span>Submit Candidate Inquiry</span>
-              </button>
-            </form>
+            <%- include('../partials/job-application-form', { formPrefix: 'desktopApp', formSource: 'job_detail_page', job, settings, cleanText }) %>
           </div>
 
-          <!-- Share Links -->
           <div class="job-share-box">
-            <span>Share This Opportunity:</span>
+            <span>Share This Vacancy</span>
             <div class="job-share-actions">
-              <a href="https://api.whatsapp.com/send?text=<%= encodeURIComponent('Check out this verified opening: ' + cleanText(job.title) + ' in ' + cleanText(job.country) + ' (Salary: ' + cleanText(job.salary_foreign || job.salary_inr) + ')\nApply here: https://ngglobalmp.in/jobs/' + (job.job_code || job.id)) %>" target="_blank" class="btn btn-secondary job-share-wa">
+              <a href="https://api.whatsapp.com/send?text=<%= encodeURIComponent('Verified opening: ' + cleanText(job.title) + ' in ' + cleanText(job.country) + '\nApply here: https://ngglobalmp.in/jobs/' + (job.job_code || job.id)) %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary job-share-wa">
                 <i class="fa-brands fa-whatsapp"></i> WhatsApp
               </a>
-              <button type="button" id="copyJobLinkBtn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{ const b = document.getElementById('copyJobLinkBtn'); if(b){ b.innerHTML='<i class=\'fa-solid fa-check\'></i> Copied!'; setTimeout(()=>{ b.innerHTML='<i class=\'fa-solid fa-copy\'></i> Copy Link'; }, 2000); } });" class="btn btn-secondary job-share-copy">
+              <button type="button" id="copyJobLinkBtn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{ const b = document.getElementById('copyJobLinkBtn'); if(b){ b.innerHTML='<i class=\'fa-solid fa-check\'></i> Copied'; setTimeout(()=>{ b.innerHTML='<i class=\'fa-solid fa-copy\'></i> Copy Link'; }, 2000); } });" class="btn btn-secondary job-share-copy">
                 <i class="fa-solid fa-copy"></i> Copy Link
               </button>
             </div>
           </div>
-
         </div>
       </aside>
 
     </div>
 
-    <!-- Related Jobs Section -->
+    <!-- Related Vacancies -->
     <% if (relatedJobs && relatedJobs.length > 0) { %>
-      <div class="job-related-section">
-        <h2>Similar Overseas Opportunities</h2>
+      <section class="job-related-section">
+        <h2>Related Vacancies</h2>
         <div class="job-related-grid">
           <% relatedJobs.forEach(rel => { %>
-            <div class="job-detail-card job-related-card">
+            <article class="job-detail-card job-related-card">
               <div>
                 <div class="job-related-top">
-                  <span class="job-pill-country"><%= rel.flag %> <%= cleanText(rel.country) %></span>
+                  <span class="job-pill-country"><%= rel.flag %> <%= cleanText(rel.country).split('(')[0].trim() %></span>
                   <span class="job-related-code"><%= rel.job_code %></span>
                 </div>
-                <h4><%= cleanText(rel.title) %></h4>
+                <h3><a href="/jobs/<%= rel.job_code || rel.id %>" style="color: inherit; text-decoration: none;"><%= cleanText(rel.title) %></a></h3>
                 <div class="job-related-salary"><%= cleanText(rel.salary_foreign || rel.salary_inr) %></div>
               </div>
-              <a href="/jobs/<%= rel.job_code || rel.id %>" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 11px; font-size: 0.9rem;">
-                View Full Details &rarr;
+              <a href="/jobs/<%= rel.job_code || rel.id %>" class="btn btn-primary-corporate" style="width: 100%; justify-content: center;">
+                <span>View Details</span>
+                <i class="fa-solid fa-arrow-right"></i>
               </a>
-            </div>
+            </article>
           <% }); %>
         </div>
-      </div>
+      </section>
     <% } %>
 
   </div>
 </main>
 
-<script>
-  (function() {
-    const form = document.getElementById('job-quick-apply-form');
-    if (!form) return;
+<!-- Mobile Fixed Bottom CTA Bar (Only < 1024px, safe-area aware, never overlapped by floating button) -->
+<div class="mobile-job-sticky-bar" id="mobileJobStickyBar" role="region" aria-label="Apply Actions">
+  <a href="<%= jdWaLink1 %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp mobile-job-wa-btn">
+    <i class="fa-brands fa-whatsapp"></i>
+    <span>WhatsApp</span>
+  </a>
+  <button type="button" onclick="openMobileApplySheet()" class="btn btn-primary-corporate mobile-job-apply-btn">
+    <i class="fa-solid fa-file-pen"></i>
+    <span>Apply Now</span>
+  </button>
+</div>
 
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const errBox = document.getElementById('quick-apply-error-box');
-      const succBox = document.getElementById('quick-apply-success-box');
-      const submitBtn = document.getElementById('quick-apply-submit-btn');
+<!-- Mobile Dedicated Full-Screen Scrollable Application Sheet -->
+<div id="mobileApplySheet" class="mobile-apply-sheet" role="dialog" aria-modal="true" aria-labelledby="mobileApplySheetTitle" aria-hidden="true">
+  <div class="mobile-apply-sheet-topbar">
+    <button type="button" class="mobile-apply-back-btn" onclick="closeMobileApplySheet()" aria-label="Close application form">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Back</span>
+    </button>
+    <div class="mobile-apply-sheet-meta">
+      <strong id="mobileApplySheetTitle"><%= cleanText(job.title) %></strong>
+      <span><%= cleanText(job.country) %> &bull; <%= job.job_code %></span>
+    </div>
+    <button type="button" class="mobile-apply-close-x" onclick="closeMobileApplySheet()" aria-label="Close">&times;</button>
+  </div>
 
-      errBox.style.display = 'none';
-      errBox.textContent = '';
+  <div class="mobile-apply-sheet-body">
+    <div class="mobile-apply-intro">
+      <p>Complete the form below to submit your application directly to NG Global HR. Attach your PDF or Word resume if available.</p>
+    </div>
+    <%- include('../partials/job-application-form', { formPrefix: 'mobileApp', formSource: 'job_detail_page', job, settings, cleanText }) %>
+  </div>
+</div>
 
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData.entries());
+<script src="/js/job-application.js"></script>
 
-      if (!data.full_name || data.full_name.trim().length < 2) {
-        errBox.textContent = 'Please enter candidate full name as in Passport.';
-        errBox.style.display = 'block';
-        return;
-      }
-      const digits = (data.phone || '').replace(/\D/g, '');
-      if (digits.length < 8) {
-        errBox.textContent = 'Please enter a valid mobile / WhatsApp number (minimum 8-10 digits).';
-        errBox.style.display = 'block';
-        return;
-      }
-      if (!data.city || data.city.trim().length < 2) {
-        errBox.textContent = 'Please enter current city & state.';
-        errBox.style.display = 'block';
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Submitting Inquiry...</span>';
-
-      try {
-        const res = await fetch('/api/v1/leads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const json = await res.json();
-
-        if (res.ok && json.success) {
-          form.style.display = 'none';
-          document.getElementById('success-app-ref').textContent = '#' + (json.applicationRef || 'NG-LEAD');
-          if (json.whatsappUrl) {
-            document.getElementById('success-wa-btn').href = json.whatsappUrl;
-          }
-          succBox.style.display = 'block';
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
-          }
-        } else {
-          errBox.textContent = json.message || 'Error registering inquiry. Please verify all fields.';
-          errBox.style.display = 'block';
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Submit Candidate Inquiry</span>';
-        }
-      } catch (err) {
-        errBox.textContent = 'Connection error. Please try again or apply directly via WhatsApp.';
-        errBox.style.display = 'block';
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Submit Candidate Inquiry</span>';
-      }
-    });
-  })();
-</script>
-
-<%- include('../partials/apply-modal') %>
-<%- include('../partials/footer') %>
+<%- include('../partials/footer', { isJobDetailPage: true }) %>
 <%- include('../partials/scripts') %>

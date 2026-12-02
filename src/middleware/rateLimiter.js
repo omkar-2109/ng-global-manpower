@@ -8,7 +8,8 @@ const generalLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req) => {
     const p = req.path || '';
-    return p === '/health' || p === '/ping' || p === '/api/v1/health' || p === '/api/v1/ping';
+    if (p === '/health' || p === '/ping' || p === '/api/v1/health' || p === '/api/v1/ping') return true;
+    return /\.(css|js|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i.test(p);
   },
   message: {
     success: false,

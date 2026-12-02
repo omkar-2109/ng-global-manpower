@@ -1,0 +1,122 @@
+<%
+  const pfx = typeof formPrefix !== 'undefined' ? formPrefix : 'jobApp';
+  const appWa1 = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const appPhone1 = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const appWa2 = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const appPhone2 = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+  const waQuickText = encodeURIComponent(`Hello NG Global, I am interested in the ${cleanText(job.title)} (${job.job_code}) position in ${cleanText(job.country)}. Please share more details.`);
+%>
+<div class="ng-apply-form-shell" data-form-prefix="<%= pfx %>">
+  <!-- Success State -->
+  <div id="<%= pfx %>SuccessBox" class="job-apply-success-box" style="display: none;" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check"></i>
+    <h4>Application Submitted Successfully!</h4>
+    <p>
+      Application Reference: <strong id="<%= pfx %>AppRef">#NG-LEAD</strong>.<br />
+      Your profile has been saved in our recruitment database.
+    </p>
+    <a id="<%= pfx %>WaConfirmBtn" href="https://wa.me/<%= appWa1 %>?text=<%= waQuickText %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%; justify-content: center; min-height: 48px; margin-bottom: 8px;">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>Confirm on WhatsApp (<%= appPhone1 %>)</span>
+    </a>
+    <a id="<%= pfx %>WaSecondaryBtn" href="https://wa.me/<%= appWa2 %>?text=<%= waQuickText %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%; justify-content: center; min-height: 44px; font-size: 0.86rem;">
+      <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+      <span>Alternate Desk: <%= appPhone2 %></span>
+    </a>
+  </div>
+
+  <!-- Form-level Error Banner -->
+  <div id="<%= pfx %>ErrorBanner" class="job-apply-error-box" style="display: none;" role="alert"></div>
+
+  <form id="<%= pfx %>Form" class="ng-job-application-form" enctype="multipart/form-data" novalidate data-prefix="<%= pfx %>">
+    <input type="hidden" name="job_code" value="<%= job.job_code %>" />
+    <input type="hidden" name="job_title" value="<%= cleanText(job.title) %>" />
+    <input type="hidden" name="trade" value="<%= cleanText(job.category) %>" />
+    <input type="hidden" name="destination" value="<%= cleanText(job.country) %>" />
+    <input type="hidden" name="source" value="<%= typeof formSource !== 'undefined' ? formSource : 'job_detail_page' %>" />
+
+    <div class="form-group">
+      <label class="form-label" for="<%= pfx %>FullName">Full Name * <span class="label-hint">(As per Passport)</span></label>
+      <input type="text" id="<%= pfx %>FullName" name="full_name" class="form-control" placeholder="e.g. Ramesh Chandra Verma" autocomplete="name" required />
+      <small class="field-error-msg" data-error-for="full_name"></small>
+    </div>
+
+    <div class="ng-form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>Phone">Mobile / WhatsApp Number *</label>
+        <input type="tel" id="<%= pfx %>Phone" name="phone" class="form-control" placeholder="e.g. +91 98765 43210" inputmode="tel" autocomplete="tel" required />
+        <small class="field-error-msg" data-error-for="phone"></small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>Email">Email Address *</label>
+        <input type="email" id="<%= pfx %>Email" name="email" class="form-control" placeholder="e.g. name@example.com" inputmode="email" autocomplete="email" required />
+        <small class="field-error-msg" data-error-for="email"></small>
+      </div>
+    </div>
+
+    <div class="ng-form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>City">Current Location *</label>
+        <input type="text" id="<%= pfx %>City" name="city" class="form-control" placeholder="e.g. Gorakhpur, UP" autocomplete="address-level2" required />
+        <small class="field-error-msg" data-error-for="city"></small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>Exp">Total Experience *</label>
+        <select id="<%= pfx %>Exp" name="experience" class="form-control" required>
+          <option value="Fresher / Entry Level">Fresher / Entry Level</option>
+          <option value="1 to 2 Years">1 to 2 Years</option>
+          <option value="3 to 5 Years" selected>3 to 5 Years Experience</option>
+          <option value="5+ Years GCC / Overseas">5+ Years (Overseas / Senior)</option>
+        </select>
+        <small class="field-error-msg" data-error-for="experience"></small>
+      </div>
+    </div>
+
+    <div class="ng-form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>Designation">Current Designation *</label>
+        <input type="text" id="<%= pfx %>Designation" name="current_designation" class="form-control" placeholder="e.g. Packing Operator" required />
+        <small class="field-error-msg" data-error-for="current_designation"></small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="<%= pfx %>Salary">Expected Salary (Monthly)</label>
+        <input type="text" id="<%= pfx %>Salary" name="expected_salary" class="form-control" placeholder="e.g. <%= cleanText(job.salary_foreign || job.salary_inr || 'Negotiable') %>" />
+        <small class="field-error-msg" data-error-for="expected_salary"></small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="<%= pfx %>Resume">Upload Resume / CV <span class="label-hint">(PDF, DOC, DOCX &bull; Max 10 MB)</span></label>
+      <div class="ng-file-dropzone">
+        <input type="file" id="<%= pfx %>Resume" name="resume" class="ng-file-input" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        <div class="ng-file-status" id="<%= pfx %>ResumeStatus">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Tap to choose PDF, DOC, or DOCX resume</span>
+        </div>
+      </div>
+      <small class="field-error-msg" data-error-for="resume"></small>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="<%= pfx %>Linkedin">LinkedIn Profile <span class="label-hint">(Optional)</span></label>
+      <input type="url" id="<%= pfx %>Linkedin" name="linkedin_url" class="form-control" placeholder="https://www.linkedin.com/in/your-profile" inputmode="url" />
+      <small class="field-error-msg" data-error-for="linkedin_url"></small>
+    </div>
+
+    <div class="form-group">
+      <label class="ng-consent-label" for="<%= pfx %>Consent">
+        <input type="checkbox" id="<%= pfx %>Consent" name="consent" value="true" required />
+        <span>I confirm that the above details are accurate and consent to NG Global Manpower Services contacting me via Phone, WhatsApp, or Email regarding this vacancy.</span>
+      </label>
+      <small class="field-error-msg" data-error-for="consent"></small>
+    </div>
+
+    <button type="submit" id="<%= pfx %>SubmitBtn" class="btn btn-primary-corporate job-apply-submit-btn">
+      <i class="fa-solid fa-paper-plane"></i>
+      <span>Submit Application</span>
+    </button>
+  </form>
+</div>

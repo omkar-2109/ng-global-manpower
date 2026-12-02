@@ -13,6 +13,7 @@ const securityHeaders = helmet({
         'https://cdn.jsdelivr.net'
       ],
       scriptSrcAttr: ["'unsafe-inline'"],
+      workerSrc: ["'self'", 'blob:'],
       styleSrc: [
         "'self'",
         "'unsafe-inline'",

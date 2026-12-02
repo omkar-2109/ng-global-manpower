@@ -4,37 +4,52 @@ const env = require('../config/env');
 
 const leadService = {
   createLead(data, clientIp = null) {
-    const lead = Lead.create({
+    const cleanDigits = String(data.phone || '').replace(/\D/g, '');
+    const nowMs = Date.now();
+    // Guard against accidental double-clicks / duplicate submissions within 20 seconds
+    const recentDup = Lead.all().find(existing => {
+      const existingDigits = String(existing.phone || '').replace(/\D/g, '');
+      const samePhone = cleanDigits && existingDigits === cleanDigits;
+      const sameJob = String(existing.job_code || '') === String(data.job_code || '');
+      const ageMs = nowMs - new Date(existing.created_at || 0).getTime();
+      return samePhone && sameJob && ageMs >= 0 && ageMs < 20000;
+    });
+
+    const lead = recentDup || Lead.create({
       ...data,
       ip_address: clientIp
     });
 
-    const whatsappNumber = Setting.get('whatsapp_number', env.whatsappNumber);
+    const primaryWhatsApp = String(Setting.get('whatsapp_number_secondary', env.whatsappNumberSecondary || '918928939343')).replace(/[^0-9]/g, '') || '918928939343';
+    const secondaryWhatsApp = String(Setting.get('whatsapp_number', env.whatsappNumber || '918080025670')).replace(/[^0-9]/g, '') || '918080025670';
 
-    // Build the high-converting WhatsApp message
-    let message = `*APPLICATION FOR OVERSEAS RECRUITMENT (NG GLOBAL)*\n` +
-      `----------------------------------------\n` +
+    // Build contextual WhatsApp confirmation message
+    const jobLabel = data.job_title ? `${data.job_title}${lead.job_code ? ` (${lead.job_code})` : ''}` : (lead.job_code ? `[${lead.job_code}]` : lead.trade);
+    let message = `Hello NG Global, I am interested in the ${jobLabel} position. I have just submitted my application.\n\n` +
+      `*APPLICATION SUMMARY (NG GLOBAL)*\n` +
+      `🆔 *Application Ref:* #NG-${lead.id}\n` +
       `👤 *Candidate Name:* ${lead.full_name}\n` +
-      `📞 *WhatsApp:* ${lead.phone}\n` +
-      `🛠️ *Primary Trade:* ${lead.trade}\n` +
-      `🌍 *Desired Destination:* ${lead.destination}\n` +
-      `⏱️ *Work Experience:* ${lead.experience}\n` +
-      `📍 *Current Location:* ${lead.city}\n` +
-      `🆔 *Application Ref:* #NG-${lead.id}\n`;
+      `📞 *Mobile / WhatsApp:* ${lead.phone}\n`;
 
-    if (lead.job_code) {
-      message += `💼 *Applied For Opening:* [${lead.job_code}]\n`;
-    }
+    if (lead.email) message += `✉️ *Email:* ${lead.email}\n`;
+    message += `🛠️ *Trade / Role:* ${lead.current_designation || lead.trade}\n` +
+      `🌍 *Destination:* ${lead.destination}\n` +
+      `⏱️ *Experience:* ${lead.experience}\n` +
+      `📍 *Location:* ${lead.city}\n`;
+    if (lead.expected_salary) message += `💰 *Expected Salary:* ${lead.expected_salary}\n`;
+    if (lead.documents && lead.documents.length > 0) message += `📄 *Resume Attached:* Yes (${lead.documents[0].originalName})\n`;
 
-    message += `----------------------------------------\n` +
-      `*Candidate Note:* I have submitted my trade profile on your website. Please connect with me to assess my profile, discuss suitable employer openings and fee details, and guide me on official visa processing steps.`;
+    message += `\nPlease share interview instructions and next steps.`;
 
     const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+    const whatsappUrl = `https://wa.me/${primaryWhatsApp}?text=${encodedMessage}`;
+    const whatsappUrlSecondary = `https://wa.me/${secondaryWhatsApp}?text=${encodedMessage}`;
 
     return {
       lead,
+      duplicate: Boolean(recentDup),
       whatsappUrl,
+      whatsappUrlSecondary,
       applicationRef: `NG-${lead.id}`
     };
   },

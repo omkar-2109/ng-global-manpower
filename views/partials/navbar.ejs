@@ -1,8 +1,13 @@
-  <!-- Top Live Trending Latest Jobs Ticker (Dynamic Real Openings) -->
+<%
+  const navWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const navPhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const navPhoneAlt = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+%>
+  <!-- Top Live Trending Latest Jobs Ticker -->
   <% if (typeof tickerJobs !== 'undefined' && tickerJobs && tickerJobs.length > 0) { %>
   <div class="trending-ticker-wrapper">
     <div class="trending-ticker-inner">
-      <span class="ticker-lead-badge"><i class="fa-solid fa-fire"></i> Trending Openings</span>
+      <span class="ticker-lead-badge"><i class="fa-solid fa-bolt"></i> Active Vacancies</span>
       <% tickerJobs.forEach(tJob => { %>
         <a href="/jobs/<%= tJob.job_code || tJob.id %>" class="ticker-job-item">
           <span><%= tJob.flag || '🌐' %> <%= tJob.title %> (<%= (tJob.country || '').split('(')[0].trim() %>)</span>
@@ -11,14 +16,12 @@
           <% } else if (tJob.salary_inr) { %>
             <span class="ticker-job-tag"><%= tJob.salary_inr %></span>
           <% } else { %>
-            <span class="ticker-sponsored-pill"><i class="fa-solid fa-building"></i> Direct Demand</span>
+            <span class="ticker-sponsored-pill">Verified Demand</span>
           <% } %>
         </a>
-        <span style="color: var(--border-gold); opacity: 0.5;">•</span>
+        <span style="color: #64748B;">&bull;</span>
       <% }); %>
-      
-      <!-- Duplicate items for seamless continuous ticker loop -->
-      <span class="ticker-lead-badge"><i class="fa-solid fa-bolt"></i> Fast-Track Quotas</span>
+      <span class="ticker-lead-badge"><i class="fa-solid fa-briefcase"></i> Direct Employers</span>
       <% tickerJobs.forEach(tJob => { %>
         <a href="/jobs/<%= tJob.job_code || tJob.id %>" class="ticker-job-item">
           <span><%= tJob.flag || '🌐' %> <%= tJob.title %> (<%= (tJob.country || '').split('(')[0].trim() %>)</span>
@@ -27,38 +30,40 @@
           <% } else if (tJob.salary_inr) { %>
             <span class="ticker-job-tag"><%= tJob.salary_inr %></span>
           <% } else { %>
-            <span class="ticker-sponsored-pill"><i class="fa-solid fa-building"></i> Direct Demand</span>
+            <span class="ticker-sponsored-pill">Verified Demand</span>
           <% } %>
         </a>
-        <span style="color: var(--border-gold); opacity: 0.5;">•</span>
+        <span style="color: #64748B;">&bull;</span>
       <% }); %>
     </div>
   </div>
   <% } %>
 
-  <!-- Top Announcement Bar -->
+  <!-- Top Official Verification Bar -->
   <header class="top-bar">
     <div class="container top-bar-content">
       <div class="top-badge-pulse">
         <span class="pulse-dot"></span>
-        <span>Direct Overseas Corporate Demands • Verified Company Contracts • Legitimate Visa &amp; Embassy Assistance</span>
+        <span>Verified International Recruitment &bull; Transparent Process &bull; Official Desks Only</span>
       </div>
       <div class="top-bar-links">
-        <span><i class="fa-solid fa-phone"></i> Desks: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670').replace(/['"]+/g, '').trim() %> &bull; <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343').replace(/['"]+/g, '').trim() %></span>
+        <a href="tel:+<%= navWaPrimary %>"><i class="fa-solid fa-phone"></i> <%= navPhonePrimary %></a>
+        <span>&bull;</span>
+        <a href="tel:<%= navPhoneAlt.replace(/[^0-9+]/g, '') %>"><%= navPhoneAlt %></a>
         <a href="/#fraud-advisory"><i class="fa-solid fa-shield-halved"></i> Anti-Fraud Advisory</a>
         <% if (typeof user !== 'undefined' && user) { %>
-          <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: var(--gold-primary); font-weight: 600;"><i class="fa-solid fa-user-shield"></i> Recruiter Portal</a>
+          <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: #38BDF8 !important; font-weight: 700;"><i class="fa-solid fa-user-shield"></i> Recruiter Portal</a>
         <% } %>
       </div>
     </div>
   </header>
 
-  <!-- Sticky Luxury Navbar with Mobile Menu Support -->
-  <nav class="navbar">
+  <!-- Sticky Corporate Navigation -->
+  <nav class="navbar" aria-label="Primary Navigation">
     <div class="container nav-container">
       <a href="/" class="brand-logo">
-        <div class="logo-icon" style="background: rgba(255, 255, 255, 0.08); border: 1.5px solid var(--border-gold); padding: 3px; box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);">
-          <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+        <div class="logo-icon">
+          <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" width="40" height="40" />
         </div>
         <div class="brand-text">
           <h2>NG GLOBAL <span>MANPOWER SERVICES</span></h2>
@@ -67,24 +72,28 @@
 
       <!-- Desktop Links -->
       <ul class="nav-links">
-        <li><a href="/#why-us">Trust Model</a></li>
-        <li><a href="/jobs">Job Openings</a></li>
-        <li><a href="/#timelines">Processing Tracks</a></li>
-        <li><a href="/#agent-network">Accreditations</a></li>
-        <li><a href="/#testimonials">Worker Stories</a></li>
-        <li><a href="/#faq">FAQ</a></li>
+        <li><a href="/" class="<%= typeof path !== 'undefined' && path === '/' ? 'nav-active' : '' %>">Home</a></li>
+        <li><a href="/jobs" class="<%= typeof path !== 'undefined' && path.startsWith('/jobs') ? 'nav-active' : '' %>">Job Openings</a></li>
+        <li><a href="/#about-ng-global">About</a></li>
+        <li><a href="/#timelines">Process</a></li>
+        <li><a href="/#fraud-advisory">Safety</a></li>
+        <li><a href="/contact" class="<%= typeof path !== 'undefined' && path === '/contact' ? 'nav-active' : '' %>">Contact</a></li>
       </ul>
 
       <!-- Desktop CTA -->
       <div class="nav-cta-group">
-        <a href="/#lead-funnel" class="btn btn-gold">
-          <span>Check Eligibility Free</span>
+        <a href="https://wa.me/<%= navWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am looking for verified overseas career opportunities. Please guide me.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-nav-wa">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>WhatsApp</span>
+        </a>
+        <a href="/jobs" class="btn btn-primary-corporate">
+          <span>Explore Jobs</span>
           <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
 
       <!-- Mobile Hamburger Button -->
-      <button type="button" class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu">
+      <button type="button" class="mobile-menu-btn" aria-label="Open Navigation Menu" aria-controls="mobileDrawer" aria-expanded="false">
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>

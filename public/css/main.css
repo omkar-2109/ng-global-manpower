@@ -2,11 +2,17 @@
        1. HIGH-TRUST CORPORATE DESIGN TOKENS (LIGHT SLATE, NAVY & GOLD)
        ========================================================================== */
     :root {
-      --bg-void: #F8FAFC;
+      --navy-primary: #102A43;
+      --royal-blue: #2563EB;
+      --accent-cyan: #16B8C4;
+      --bg-canvas: #F7F9FC;
+      --text-ink: #172B4D;
+
+      --bg-void: #F7F9FC;
       --bg-deep: #FFFFFF;
       --bg-surface: #FFFFFF;
       --bg-elevated: #F1F5F9;
-      --bg-glass: rgba(255, 255, 255, 0.95);
+      --bg-glass: rgba(255, 255, 255, 0.94);
       --bg-glass-card: #FFFFFF;
       --bg-glass-hover: #F8FAFC;
 
@@ -15,10 +21,10 @@
       --border-gold: #C59B27;
       --border-gold-glow: rgba(197, 155, 39, 0.3);
 
-      --sapphire: #1E40AF;
+      --sapphire: #102A43;
       --sapphire-bright: #2563EB;
-      --sapphire-glow: #1D4ED8;
-      --sapphire-cyan: #0284C7;
+      --sapphire-glow: #2563EB;
+      --sapphire-cyan: #16B8C4;
 
       --gold-100: #FEF3C7;
       --gold-300: #FDE047;
@@ -30,13 +36,13 @@
       --emerald-accent: #059669;
       --emerald-glow: rgba(5, 150, 105, 0.2);
 
-      --text-white: #0B192C;
-      --text-heading: #0B192C;
-      --text-body: #334155;
-      --text-muted: #64748B;
+      --text-white: #102A43;
+      --text-heading: #102A43;
+      --text-body: #172B4D;
+      --text-muted: #52606D;
       --text-gold: #B45309;
 
-      --font-heading: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-heading: 'Manrope', 'Inter', -apple-system, sans-serif;
       --font-body: 'Inter', -apple-system, sans-serif;
       --font-mono: 'Space Grotesk', monospace;
 
@@ -6154,5 +6160,1162 @@
   textarea.form-control,
   .form-input-box {
     font-size: 16px !important;
+  }
+}
+
+
+/* ==========================================================================
+   8. NG GLOBAL 3.0 CORPORATE DESIGN SYSTEM & MOBILE-FIRST COMPONENTS
+   Palette: #102A43 (Navy), #2563EB (Royal Blue), #16B8C4 (Cyan), #F7F9FC
+   ========================================================================== */
+
+body {
+  background-color: #F7F9FC !important;
+  color: #172B4D !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Manrope', 'Inter', -apple-system, sans-serif;
+  color: #102A43;
+}
+
+.royal-gradient-text {
+  background: linear-gradient(135deg, #102A43 0%, #2563EB 60%, #16B8C4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #2563EB;
+  display: inline-block;
+  font-weight: 800;
+}
+
+.btn-primary-corporate {
+  background: linear-gradient(135deg, #102A43 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1E40AF !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  min-height: 46px;
+  padding: 11px 22px;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary-corporate:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+  color: #FFFFFF !important;
+}
+
+.btn-nav-wa {
+  background: #ECFDF5 !important;
+  color: #059669 !important;
+  border: 1px solid #A7F3D0 !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+.btn-nav-wa:hover {
+  background: #D1FAE5 !important;
+  color: #047857 !important;
+}
+
+.nav-links a.nav-active {
+  color: #2563EB !important;
+  font-weight: 700 !important;
+}
+
+.navbar .logo-icon {
+  background: rgba(16, 42, 67, 0.06);
+  border: 1px solid #CBD5E1;
+  padding: 4px;
+}
+
+.corporate-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(16, 42, 67, 0.05);
+}
+
+.ng-section-white {
+  background: #FFFFFF;
+}
+
+.ng-section-canvas {
+  background: #F7F9FC;
+}
+
+.ng-section-head-split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.ng-section-head-split .section-title {
+  margin-bottom: 6px;
+}
+
+/* Hero Redesign */
+.ng-hero-section {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FC 100%);
+  border-bottom: 1px solid #E2E8F0;
+  padding: 44px 0 48px;
+}
+
+.ng-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.ng-hero-title {
+  font-size: clamp(2rem, 4.2vw, 3.15rem);
+  font-weight: 800;
+  color: #102A43;
+  line-height: 1.12;
+  margin: 0 0 16px 0;
+  letter-spacing: -0.025em;
+}
+
+.ng-hero-subtitle {
+  font-size: 1.04rem;
+  color: #486581;
+  line-height: 1.7;
+  margin: 0 0 24px 0;
+  max-width: 600px;
+}
+
+.ng-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.ng-hero-ctas .btn {
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 12px !important;
+}
+
+.ng-hero-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.ng-hero-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334E68;
+}
+
+.ng-hero-trust-pill i {
+  color: #16B8C4;
+}
+
+.ng-hero-media-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 20px 44px rgba(16, 42, 67, 0.14);
+  background: #102A43;
+  aspect-ratio: 4 / 3;
+}
+
+.ng-hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ng-hero-media-overlay {
+  position: absolute;
+  inset: auto 16px 16px 16px;
+  background: rgba(16, 42, 67, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.ng-hero-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+
+.ng-hero-stat strong {
+  display: block;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.ng-hero-stat span {
+  display: block;
+  color: #CBD5E1;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ng-search-container {
+  margin-top: 32px;
+}
+
+.ng-search-container .hero-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 30px rgba(16, 42, 67, 0.08) !important;
+}
+
+.ng-search-container .search-input-group {
+  flex: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ng-search-container .search-select-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ng-search-container .search-input-group input,
+.ng-search-container .search-select-group select {
+  width: 100%;
+  min-height: 44px;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #172B4D !important;
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.ng-search-container .search-submit-btn {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #102A43 0%, #2563EB 100%);
+  color: #FFFFFF;
+  border: none;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chips-label {
+  font-size: 0.84rem;
+  color: #52606D;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hero-country-chip {
+  text-decoration: none;
+}
+
+/* Unified Premium Job Cards */
+.ng-jobs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ng-job-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 18px rgba(16, 42, 67, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.ng-job-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(16, 42, 67, 0.1);
+  border-color: #93C5FD;
+}
+
+.ng-job-card-media {
+  position: relative;
+  display: block;
+  height: 175px;
+  background: #102A43;
+  overflow: hidden;
+}
+
+.ng-job-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ng-job-card-badges {
+  position: absolute;
+  inset: 12px 12px auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ng-country-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #CBD5E1;
+  color: #102A43;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ng-funded-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ng-code-pill {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(16, 42, 67, 0.88);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ng-code-pill-light {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  color: #334E68;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ng-job-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ng-job-card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ng-job-dept {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #2563EB;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.ng-job-title {
+  font-size: 1.14rem;
+  font-weight: 800;
+  color: #102A43;
+  line-height: 1.32;
+  margin: 0 0 12px 0;
+}
+
+.ng-job-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ng-job-title a:hover {
+  color: #2563EB;
+}
+
+.ng-job-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 0.8rem;
+  color: #52606D;
+  margin-bottom: 14px;
+}
+
+.ng-job-meta-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ng-job-meta-pills i {
+  color: #16B8C4;
+}
+
+.ng-job-salary-strip {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.ng-job-salary-strip strong {
+  display: block;
+  color: #065F46;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.ng-job-salary-strip span {
+  display: block;
+  color: #047857;
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+.ng-job-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.ng-card-view-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px !important;
+  font-size: 0.88rem !important;
+}
+
+.ng-card-wa-btn {
+  width: 46px;
+  min-width: 46px;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+/* About NG Global Section */
+.ng-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.ng-about-lead {
+  font-size: 1.05rem;
+  color: #102A43;
+  font-weight: 600;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+
+.ng-about-body {
+  font-size: 0.95rem;
+  color: #486581;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.ng-mission-vision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.ng-mv-card {
+  padding: 20px;
+}
+
+.ng-mv-card h3 {
+  font-size: 1rem;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ng-mv-card p {
+  font-size: 0.86rem;
+  color: #52606D;
+  line-height: 1.58;
+  margin: 0;
+}
+
+.ng-expertise-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ng-expertise-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ng-expertise-list i {
+  color: #16B8C4;
+  font-size: 1.05rem;
+  margin-top: 3px;
+}
+
+.ng-expertise-list strong {
+  display: block;
+  color: #102A43;
+  font-size: 0.94rem;
+  margin-bottom: 2px;
+}
+
+.ng-expertise-list span {
+  display: block;
+  color: #52606D;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+/* Contact CTA Band */
+.ng-contact-band {
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-left: 5px solid #2563EB;
+  border-radius: 20px;
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 30px rgba(16, 42, 67, 0.06);
+}
+
+.ng-contact-band-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ng-contact-band-actions .btn {
+  min-height: 46px;
+  border-radius: 12px !important;
+}
+
+/* Jobs Directory Page & Mobile Filter Bottom Sheet */
+.jobs-directory-main,
+.contact-page-main,
+.legal-page-main {
+  padding: 36px 0 84px;
+  background: #F7F9FC;
+  min-height: 70vh;
+}
+
+.mobile-filter-trigger-bar {
+  display: none;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.mobile-filter-open-btn {
+  flex: 1;
+}
+
+.jobs-filter-backdrop {
+  display: none;
+}
+
+.jobs-filter-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 6px 22px rgba(16, 42, 67, 0.05);
+}
+
+.jobs-filter-sheet-header {
+  display: none;
+}
+
+.jobs-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.filter-field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #52606D;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.filter-actions-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.jobs-results-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.jobs-results-bar p {
+  margin: 0;
+  color: #52606D;
+  font-size: 0.94rem;
+}
+
+.jobs-assessment-link {
+  color: #2563EB;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ng-skeleton-card .skeleton-block {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: shimmerLoad 1.2s infinite;
+  border-radius: 8px;
+}
+
+@keyframes shimmerLoad {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Contact Page Grid */
+.ng-contact-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.ng-contact-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ng-contact-channel {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.ng-contact-channel:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ng-channel-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #FFFFFF;
+}
+
+.ng-channel-icon.wa { background: #25D366; }
+.ng-channel-icon.wa-alt { background: #059669; }
+.ng-channel-icon.mail { background: #2563EB; }
+
+.ng-contact-channel strong {
+  display: block;
+  color: #102A43;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.ng-contact-channel p {
+  margin: 0 0 10px 0;
+  color: #172B4D;
+  font-weight: 700;
+}
+
+/* Job Detail Desktop Viewport-Constrained Sticky Sidebar & Application Form */
+.job-detail-layout {
+  grid-template-columns: minmax(0, 1fr) 430px !important;
+}
+
+.job-detail-sidebar {
+  position: sticky;
+  top: 90px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+}
+
+.job-apply-card-title {
+  font-size: 1.2rem;
+  color: #102A43;
+  margin: 0 0 4px 0;
+  font-weight: 800;
+}
+
+.job-apply-card-sub {
+  font-size: 0.84rem;
+  color: #52606D;
+  margin: 0;
+}
+
+.job-bullet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.job-bullet-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #F7F9FC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  color: #172B4D;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.job-bullet-list i {
+  color: #059669;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.ng-form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.label-hint {
+  font-weight: 500;
+  color: #64748B;
+  font-size: 0.78rem;
+}
+
+.field-error-msg {
+  display: none;
+  color: #DC2626;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.form-control.is-invalid {
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+.ng-file-dropzone {
+  position: relative;
+  border: 1.5px dashed #94A3B8;
+  background: #F8FAFC;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ng-file-dropzone:hover {
+  border-color: #2563EB;
+  background: #EFF6FF;
+}
+
+.ng-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ng-file-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #334E68;
+  font-size: 0.85rem;
+  pointer-events: none;
+  word-break: break-word;
+}
+
+.ng-consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: #334E68;
+  line-height: 1.45;
+  cursor: pointer;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.ng-consent-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin-top: 2px;
+  accent-color: #2563EB;
+}
+
+/* Mobile Fixed Bottom Apply Now Bar & Full-Screen Scrollable Application Sheet */
+.mobile-job-sticky-bar {
+  display: none;
+}
+
+.mobile-apply-sheet {
+  display: none;
+}
+
+/* Footer Legal & Social Row */
+.footer-overview-text {
+  color: #CBD5E1;
+  line-height: 1.65;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+.footer-social-row {
+  display: flex;
+  gap: 10px;
+}
+
+.footer-social-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF !important;
+  text-decoration: none;
+}
+
+.footer-wa-highlight {
+  color: #4ADE80 !important;
+  font-weight: 700;
+}
+
+.footer-legal-links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mobile-drawer-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+@media (max-width: 1023px) {
+  .ng-hero-grid,
+  .ng-about-grid,
+  .ng-contact-page-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .ng-jobs-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Mobile Job Detail: Hide desktop right sidebar completely & show full-screen sheet + sticky Apply bar */
+  .job-detail-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .job-detail-sidebar {
+    display: none !important;
+  }
+  .hide-on-mobile-job-detail {
+    display: none !important;
+  }
+  .mobile-job-sticky-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
+    box-shadow: 0 -6px 24px rgba(16, 42, 67, 0.14);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .mobile-job-wa-btn {
+    flex: 0.9;
+    min-height: 48px;
+    border-radius: 12px !important;
+  }
+  .mobile-job-apply-btn {
+    flex: 1.4;
+    min-height: 48px;
+    border-radius: 12px !important;
+  }
+  .mobile-apply-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: #F7F9FC;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s;
+  }
+  .mobile-apply-sheet.active {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  .mobile-apply-sheet-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #102A43;
+    color: #FFFFFF;
+    padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(16, 42, 67, 0.2);
+  }
+  .mobile-apply-back-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mobile-apply-sheet-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .mobile-apply-sheet-meta strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-apply-sheet-meta span {
+    display: block;
+    color: #CBD5E1;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-apply-close-x {
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .mobile-apply-sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 18px 16px calc(120px + env(safe-area-inset-bottom));
+  }
+  .mobile-apply-intro p {
+    font-size: 0.88rem;
+    color: #486581;
+    margin: 0 0 14px 0;
+    line-height: 1.5;
+  }
+  .mobile-apply-sheet-body .ng-apply-form-shell {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 18px 14px;
+    box-shadow: 0 4px 16px rgba(16, 42, 67, 0.05);
+  }
+}
+
+@media (max-width: 960px) {
+  .mobile-filter-trigger-bar {
+    display: flex;
+  }
+  .jobs-filter-backdrop.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 67, 0.55);
+    z-index: 10030;
+  }
+  .jobs-filter-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10040;
+    margin: 0;
+    border-radius: 22px 22px 0 0;
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  .jobs-filter-panel.active {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  .jobs-filter-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .jobs-filter-sheet-header strong {
+    display: block;
+    color: #102A43;
+    font-size: 1rem;
+  }
+  .jobs-filter-sheet-header span {
+    display: block;
+    color: #52606D;
+    font-size: 0.78rem;
+  }
+  .jobs-filter-sheet-close {
+    background: #F1F5F9;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    color: #334E68;
+    cursor: pointer;
+  }
+  .jobs-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ng-jobs-card-grid,
+  .ng-mission-vision-grid,
+  .ng-form-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .ng-search-container .hero-search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ng-search-container .search-divider {
+    display: none;
+  }
+  .ng-search-container .search-submit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .ng-hero-ctas .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .ng-hero-stats-grid {
+    gap: 8px;
+  }
+  .ng-hero-stat strong {
+    font-size: 1.05rem;
   }
 }

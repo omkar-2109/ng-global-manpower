@@ -1,0 +1,183 @@
+<%
+  const cWa1 = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const cPhone1 = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const cWa2 = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const cPhone2 = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+  const cEmail = (typeof settings !== 'undefined' && settings.supportEmail) ? settings.supportEmail : 'hr@ngglobalmp.in';
+%>
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/mobile-drawer') %>
+
+<main class="contact-page-main">
+  <div class="container" style="max-width: 1100px;">
+
+    <div class="section-header" style="text-align: center; margin-bottom: 36px;">
+      <span class="section-badge"><i class="fa-solid fa-headset"></i> Official Communication Desks</span>
+      <h1 class="section-title">Contact &amp; <span class="royal-gradient-text">Offer Verification</span></h1>
+      <p class="section-subtitle" style="max-width: 680px; margin: 0 auto;">
+        Reach NG Global Manpower Services directly through our verified WhatsApp desks, phone lines, or official HR email.
+      </p>
+    </div>
+
+    <div class="ng-contact-page-grid">
+
+      <!-- Left: Official Desks & Verification Info -->
+      <div class="ng-contact-cards-stack">
+        <div class="corporate-card" style="padding: 26px;">
+          <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-bottom: 16px;">Verified HR &amp; Recruitment Desks</h2>
+
+          <div class="ng-contact-channel">
+            <div class="ng-channel-icon wa"><i class="fa-brands fa-whatsapp"></i></div>
+            <div>
+              <strong>Primary WhatsApp &amp; Candidate Support</strong>
+              <p><%= cPhone1 %></p>
+              <a href="https://wa.me/<%= cWa1 %>?text=<%= encodeURIComponent('Hello NG Global, I would like to enquire about overseas job openings.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="padding: 8px 16px; font-size: 0.86rem;">
+                <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="ng-contact-channel">
+            <div class="ng-channel-icon wa-alt"><i class="fa-brands fa-whatsapp"></i></div>
+            <div>
+              <strong>Secondary Recruitment Helpline</strong>
+              <p><%= cPhone2 %></p>
+              <a href="https://wa.me/<%= cWa2 %>?text=<%= encodeURIComponent('Hello NG Global, I would like to verify a vacancy or schedule an assessment.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.86rem;">
+                <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i> Message Desk 2
+              </a>
+            </div>
+          </div>
+
+          <div class="ng-contact-channel">
+            <div class="ng-channel-icon mail"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <strong>Official Email</strong>
+              <p><a href="mailto:<%= cEmail %>" style="color: var(--royal-blue); font-weight: 700; text-decoration: none;"><%= cEmail %></a></p>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">For employer mandates, document verification &amp; candidate support</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="corporate-card" style="padding: 24px; background: #FFFBEB; border-color: #FCD34D;">
+          <h3 style="font-size: 1.05rem; color: #92400E; margin-bottom: 8px;">
+            <i class="fa-solid fa-shield-halved"></i> Anti-Fraud Advisory
+          </h3>
+          <p style="font-size: 0.88rem; color: #78350F; line-height: 1.6; margin: 0;">
+            Never pay unauthorized agents in cash or transfer fees to unverified personal bank accounts. Always confirm job codes on <strong>ngglobalmp.in/jobs</strong> and verify messages against our two official phone numbers listed above.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Direct Contact Form -->
+      <div class="corporate-card" style="padding: 28px;">
+        <h2 style="font-size: 1.25rem; color: var(--navy-primary); margin-bottom: 6px;">Send an Enquiry</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
+          Our coordinator will review your query and connect with you promptly.
+        </p>
+
+        <div id="contactSuccessBox" class="job-apply-success-box" style="display: none;">
+          <i class="fa-solid fa-circle-check"></i>
+          <h4>Enquiry Received!</h4>
+          <p>Reference ID: <strong id="contactAppRef">#NG-LEAD</strong></p>
+          <a id="contactWaLink" href="https://wa.me/<%= cWa1 %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%; justify-content: center;">
+            <i class="fa-brands fa-whatsapp"></i> Continue on WhatsApp
+          </a>
+        </div>
+
+        <div id="contactErrorBox" class="job-apply-error-box" style="display: none;"></div>
+
+        <form id="contactPageForm" novalidate>
+          <input type="hidden" name="source" value="contact_page" />
+          <div class="form-group">
+            <label class="form-label" for="contactName">Full Name *</label>
+            <input type="text" id="contactName" name="full_name" class="form-control" autocomplete="name" placeholder="e.g. Rajesh Kumar" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contactPhone">Mobile / WhatsApp Number *</label>
+            <input type="tel" id="contactPhone" name="phone" class="form-control" inputmode="tel" autocomplete="tel" placeholder="e.g. +91 98765 43210" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contactEmail">Email Address</label>
+            <input type="email" id="contactEmail" name="email" class="form-control" inputmode="email" autocomplete="email" placeholder="e.g. name@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contactCity">Current City / State *</label>
+            <input type="text" id="contactCity" name="city" class="form-control" autocomplete="address-level2" placeholder="e.g. Mumbai, Maharashtra" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contactTrade">Trade / Area of Interest *</label>
+            <input type="text" id="contactTrade" name="trade" class="form-control" placeholder="e.g. Warehouse Packing, Event Staff, Electrician" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contactDest">Preferred Destination *</label>
+            <input type="text" id="contactDest" name="destination" class="form-control" placeholder="e.g. Germany, Netherlands, UAE" required />
+          </div>
+          <input type="hidden" name="experience" value="3 to 5 Years" />
+          <button type="submit" id="contactSubmitBtn" class="btn btn-primary-corporate" style="width: 100%; min-height: 48px;">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Submit Enquiry</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  (function() {
+    const form = document.getElementById('contactPageForm');
+    if (!form) return;
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('contactErrorBox');
+      const succBox = document.getElementById('contactSuccessBox');
+      const btn = document.getElementById('contactSubmitBtn');
+      errBox.style.display = 'none';
+
+      const payload = Object.fromEntries(new FormData(form).entries());
+      if (!payload.full_name || payload.full_name.trim().length < 2) {
+        errBox.textContent = 'Please enter your full name.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if ((payload.phone || '').replace(/\D/g, '').length < 8) {
+        errBox.textContent = 'Please enter a valid 8-15 digit mobile number.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Submitting...</span>';
+
+      try {
+        const res = await fetch('/api/v1/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (res.ok && json.success) {
+          form.style.display = 'none';
+          document.getElementById('contactAppRef').textContent = '#' + (json.applicationRef || 'NG-LEAD');
+          if (json.whatsappUrl) document.getElementById('contactWaLink').href = json.whatsappUrl;
+          succBox.style.display = 'block';
+        } else {
+          errBox.textContent = json.message || 'Please check all required fields.';
+          errBox.style.display = 'block';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Submit Enquiry</span>';
+        }
+      } catch (err) {
+        errBox.textContent = 'Network error. Please try again or contact us on WhatsApp.';
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Submit Enquiry</span>';
+      }
+    });
+  })();
+</script>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

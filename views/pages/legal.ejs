@@ -1,0 +1,46 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/mobile-drawer') %>
+
+<main class="legal-page-main">
+  <div class="container" style="max-width: 860px;">
+    <div class="corporate-card" style="padding: 36px 28px;">
+      <% if (pageType === 'privacy') { %>
+        <span class="section-badge"><i class="fa-solid fa-lock"></i> Data Protection</span>
+        <h1 style="color: var(--navy-primary); font-size: 2rem; margin-bottom: 16px;">Privacy Policy</h1>
+        <p style="color: var(--text-muted); line-height: 1.7;">
+          NG Global Manpower Services respects candidate privacy and protects personal data submitted through our recruitment portal, application forms, and official communication channels.
+        </p>
+        <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-top: 24px;">1. Information We Collect</h2>
+        <p style="color: var(--text-ink); line-height: 1.7;">
+          When applying for a vacancy, we collect candidate name, mobile/WhatsApp number, email address, location, work experience, current designation, expected salary, optional LinkedIn profile, and uploaded resume/CV files strictly for recruitment evaluation and employer matching.
+        </p>
+        <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-top: 20px;">2. How Information Is Used</h2>
+        <p style="color: var(--text-ink); line-height: 1.7;">
+          Submitted profiles are reviewed by authorized NG Global recruitment coordinators to evaluate eligibility, schedule interviews, and coordinate legitimate work-permit and embassy documentation. We never sell candidate records to third-party marketing brokers.
+        </p>
+        <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-top: 20px;">3. Contact &amp; Data Requests</h2>
+        <p style="color: var(--text-ink); line-height: 1.7;">
+          To update or request deletion of your candidate profile, contact <a href="mailto:hr@ngglobalmp.in" style="color: var(--royal-blue);">hr@ngglobalmp.in</a> or reach our official WhatsApp desks (+91 89289 39343 / +91 80800 25670).
+        </p>
+      <% } else { %>
+        <span class="section-badge"><i class="fa-solid fa-file-contract"></i> Portal Policies</span>
+        <h1 style="color: var(--navy-primary); font-size: 2rem; margin-bottom: 16px;">Terms &amp; Conditions</h1>
+        <p style="color: var(--text-muted); line-height: 1.7;">
+          By accessing ngglobalmp.in and submitting a candidate inquiry or application, you agree to provide accurate identity, qualification, and work-experience information.
+        </p>
+        <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-top: 24px;">1. Verification &amp; Selection</h2>
+        <p style="color: var(--text-ink); line-height: 1.7;">
+          Final selection, contract terms, and visa issuance remain subject to employer evaluation, trade testing/interview performance, medical fitness, and foreign embassy approval.
+        </p>
+        <h2 style="font-size: 1.2rem; color: var(--navy-primary); margin-top: 20px;">2. Anti-Fraud Compliance</h2>
+        <p style="color: var(--text-ink); line-height: 1.7;">
+          NG Global does not authorize third-party individuals to collect unreceipted cash payments. Candidates must verify all payment milestones, offers, and job codes directly through our official portal or verified desks (+91 89289 39343 and +91 80800 25670).
+        </p>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

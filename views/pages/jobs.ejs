@@ -11,206 +11,275 @@
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>');
   }
+
+  function formatPostedDate(iso) {
+    if (!iso) return 'Active Opening';
+    try {
+      return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+      return 'Active Opening';
+    }
+  }
+
+  const jobsWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const activeFilterCount = [
+    selectedQ, selectedCountry, selectedCategory,
+    selectedExperience, selectedEmploymentType, selectedSalary
+  ].filter(Boolean).length;
 %>
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
 <%- include('../partials/mobile-drawer') %>
 
-<main style="padding-top: 40px; padding-bottom: 80px;">
+<main class="jobs-directory-main">
   <div class="container">
-    
+
     <!-- Page Header Banner -->
-    <div class="section-header" style="text-align: center; margin-bottom: 40px;">
-      <div class="section-badge" style="background: rgba(30, 64, 175, 0.15); border-color: rgba(56, 189, 248, 0.35); color: var(--sapphire-glow);">
+    <div class="section-header" style="text-align: center; margin-bottom: 32px;">
+      <span class="section-badge">
         <i class="fa-solid fa-briefcase"></i>
-        <span>Verified Employer Quotas</span>
-      </div>
-      <h1 class="section-title" style="font-size: 2.6rem;">International <span class="gold-gradient-text">Job Vacancies</span></h1>
-      <p class="section-subtitle" style="max-width: 760px; margin: 0 auto;">
-        Explore current employer-sponsored and verified agency openings across the Gulf, Europe, USA, and New Zealand. Transparent regulated service fees with select 100% employer-funded quotas. Official visa and medical processing fees are paid directly to authorized government embassies.
+        <span>Verified International Vacancies</span>
+      </span>
+      <h1 class="section-title">International <span class="royal-gradient-text">Job Openings</span></h1>
+      <p class="section-subtitle" style="max-width: 720px; margin: 0 auto;">
+        Filter live overseas roles across Europe, the Gulf, USA, and New Zealand by title, location, department, experience, and salary package.
       </p>
     </div>
 
-    <!-- Filter & Search Toolbar -->
-    <div class="glass-card" style="padding: 24px; margin-bottom: 40px; border-radius: 16px;">
-      <form action="/jobs" method="GET" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
-        
-        <div style="display: flex; flex-wrap: wrap; gap: 14px; flex: 1;">
-          <!-- Category Filter -->
-          <div style="min-width: 200px; flex: 1;">
-            <label style="display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Trade Category</label>
-            <select name="category" onchange="this.form.submit()" class="form-control" style="width: 100%; padding: 10px 14px; font-size: 0.95rem;">
-              <option value="">All Trade Categories</option>
-              <option value="Logistics" <%= selectedCategory === 'Logistics' ? 'selected' : '' %>>Logistics & Heavy Driving</option>
-              <option value="Manufacturing" <%= selectedCategory === 'Manufacturing' ? 'selected' : '' %>>Manufacturing & Welding</option>
-              <option value="Electrical" <%= selectedCategory === 'Electrical' ? 'selected' : '' %>>Electrical & MEP</option>
-              <option value="Construction" <%= selectedCategory === 'Construction' ? 'selected' : '' %>>Construction & Infrastructure</option>
-              <option value="Hospitality" <%= selectedCategory === 'Hospitality' ? 'selected' : '' %>>Hospitality & Catering</option>
-            </select>
-          </div>
+    <!-- Mobile Filter Trigger Bar (Visible <= 960px) -->
+    <div class="mobile-filter-trigger-bar">
+      <button type="button" class="btn btn-primary-corporate mobile-filter-open-btn" onclick="toggleMobileFilterSheet(true)">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Filters <%= activeFilterCount > 0 ? '(' + activeFilterCount + ')' : '' %></span>
+      </button>
+      <% if (activeFilterCount > 0) { %>
+        <a href="/jobs" class="btn btn-secondary">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Clear</span>
+        </a>
+      <% } %>
+    </div>
 
-          <!-- Country Filter -->
-          <div style="min-width: 200px; flex: 1;">
-            <label style="display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Destination Region</label>
-            <select name="country" onchange="this.form.submit()" class="form-control" style="width: 100%; padding: 10px 14px; font-size: 0.95rem;">
-              <option value="">All Destination Regions</option>
-              <option value="Singapore" <%= selectedCountry === 'Singapore' ? 'selected' : '' %>>Singapore 🇸🇬 (Work Permit / E-Pass)</option>
-              <option value="Saudi" <%= selectedCountry === 'Saudi' ? 'selected' : '' %>>Saudi Arabia (KSA)</option>
-              <option value="UAE" <%= selectedCountry === 'UAE' ? 'selected' : '' %>>United Arab Emirates (UAE)</option>
-              <option value="Qatar" <%= selectedCountry === 'Qatar' ? 'selected' : '' %>>Qatar</option>
-              <option value="Germany" <%= selectedCountry === 'Germany' ? 'selected' : '' %>>Germany & EU</option>
-              <option value="United States" <%= selectedCountry === 'United States' ? 'selected' : '' %>>United States (USA)</option>
-              <option value="New Zealand" <%= selectedCountry === 'New Zealand' ? 'selected' : '' %>>New Zealand & Australia</option>
-            </select>
-          </div>
+    <!-- Filter Form (Desktop Bar + Mobile Bottom Sheet) -->
+    <div id="jobsFilterSheetBackdrop" class="jobs-filter-backdrop" onclick="toggleMobileFilterSheet(false)"></div>
+    <section id="jobsFilterSheet" class="jobs-filter-panel" aria-label="Job Filters">
+      <div class="jobs-filter-sheet-header">
+        <div>
+          <strong>Filter Job Openings</strong>
+          <span>Refine by role, location, department &amp; salary</span>
+        </div>
+        <button type="button" class="jobs-filter-sheet-close" onclick="toggleMobileFilterSheet(false)" aria-label="Close Filters">&times;</button>
+      </div>
+
+      <form id="jobsFilterForm" action="/jobs" method="GET" class="jobs-filter-grid" onsubmit="showJobsSkeleton()">
+        <div class="filter-field">
+          <label for="filterQ">Job Title / Keyword</label>
+          <input type="text" id="filterQ" name="q" class="form-control" placeholder="e.g. Packing, Event, Plumber" value="<%= selectedQ || '' %>" />
         </div>
 
-        <!-- Action Buttons -->
-        <div style="display: flex; gap: 10px; align-items: flex-end;">
-          <button type="submit" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.92rem;">
-            <i class="fa-solid fa-filter"></i>
-            <span>Filter</span>
+        <div class="filter-field">
+          <label for="filterCountry">Location</label>
+          <select id="filterCountry" name="country" class="form-control">
+            <option value="">All Locations</option>
+            <% (distinctCountries || []).forEach(c => { %>
+              <option value="<%= c %>" <%= (selectedCountry || '').toLowerCase() === c.toLowerCase() ? 'selected' : '' %>><%= c %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterCategory">Department</label>
+          <select id="filterCategory" name="category" class="form-control">
+            <option value="">All Departments</option>
+            <% (distinctCategories || []).forEach(cat => { %>
+              <option value="<%= cat %>" <%= (selectedCategory || '').toLowerCase() === cat.toLowerCase() ? 'selected' : '' %>><%= cat %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterExperience">Experience</label>
+          <select id="filterExperience" name="experience" class="form-control">
+            <option value="">Any Experience</option>
+            <option value="fresher" <%= selectedExperience === 'fresher' ? 'selected' : '' %>>Fresher / No Prior Exp</option>
+            <option value="experienced" <%= selectedExperience === 'experienced' ? 'selected' : '' %>>Experienced Required</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterType">Employment Type</label>
+          <select id="filterType" name="employment_type" class="form-control">
+            <option value="">All Types</option>
+            <option value="Work Permit" <%= selectedEmploymentType === 'Work Permit' ? 'selected' : '' %>>Work Permit (Full-Time)</option>
+            <option value="E-Pass" <%= selectedEmploymentType === 'E-Pass' ? 'selected' : '' %>>E-Pass / S-Pass</option>
+            <option value="Full-Time" <%= selectedEmploymentType === 'Full-Time' ? 'selected' : '' %>>Full-Time Contract</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filterSalary">Salary Package</label>
+          <select id="filterSalary" name="salary" class="form-control">
+            <option value="">Any Salary</option>
+            <option value="100000" <%= selectedSalary === '100000' ? 'selected' : '' %>>₹1,00,000+ / mo</option>
+            <option value="200000" <%= selectedSalary === '200000' ? 'selected' : '' %>>₹2,00,000+ / mo</option>
+            <option value="300000" <%= selectedSalary === '300000' ? 'selected' : '' %>>₹3,00,000+ / mo</option>
+            <option value="funded" <%= selectedSalary === 'funded' ? 'selected' : '' %>>100% Employer Funded</option>
+          </select>
+        </div>
+
+        <div class="filter-actions-row">
+          <button type="submit" class="btn btn-primary-corporate" style="flex: 1;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Apply Filters</span>
           </button>
-          <% if (selectedCategory || selectedCountry) { %>
-            <a href="/jobs" class="btn btn-secondary" style="padding: 10px 16px; font-size: 0.92rem;">
+          <% if (activeFilterCount > 0) { %>
+            <a href="/jobs" class="btn btn-secondary">
               <i class="fa-solid fa-rotate-left"></i>
               <span>Clear</span>
             </a>
           <% } %>
         </div>
-
       </form>
-    </div>
+    </section>
 
-    <!-- Active Job Postings Counter -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
-      <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">
-        Showing <strong style="color: var(--text-heading);"><%= jobs.length %></strong> active international job openings
+    <!-- Results Counter Bar -->
+    <div class="jobs-results-bar">
+      <p>
+        Showing <strong id="visibleJobsCount"><%= jobs.length %></strong> of <strong><%= typeof totalActiveCount !== 'undefined' ? totalActiveCount : jobs.length %></strong> verified openings
       </p>
-      <a href="/#lead-funnel" class="top-badge-pulse" style="text-decoration: none; padding: 6px 14px; font-size: 0.85rem;">
-        <span class="pulse-dot"></span>
-        <span>Not sure which job fits? Take the 30s Free Assessment &rarr;</span>
+      <a href="/#lead-funnel" class="jobs-assessment-link">
+        <i class="fa-solid fa-compass"></i>
+        <span>Need help choosing? Take the 30s Assessment &rarr;</span>
       </a>
     </div>
 
-    <!-- Jobs Grid -->
-    <div class="jobs-grid">
-      <% if (jobs.length > 0) { %>
-        <% jobs.forEach(job => { %>
-          <div class="job-card card-3d-interactive" style="padding: 0; overflow: hidden; border-radius: 16px; display: flex; flex-direction: column;">
-            
-            <!-- Card Image Box -->
-            <a href="/jobs/<%= job.job_code || job.id %>" class="job-card-image-box" style="text-decoration: none; display: block;">
-              <img src="<%= job.image || '/images/job_saudi_driver.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy">
-              <div class="job-card-image-overlay">
-                <div class="card-top-badges">
-                  <span class="card-country-flag-badge">
-                    <span><%= job.flag || '🌐' %></span>
-                    <span><%= cleanText(job.country) %></span>
-                  </span>
-                  <% if (job.employer_funded) { %>
-                    <span class="card-fee-pill sponsored"><i class="fa-solid fa-sparkles"></i> 100% Free Quota</span>
-                  <% } else { %>
-                    <span class="card-fee-pill standard"><i class="fa-solid fa-shield-halved"></i> Regulated Fee</span>
-                  <% } %>
-                </div>
-                <div>
-                  <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold-300); background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(212,175,55,0.3);">
-                    <%= job.job_code %>
-                  </span>
-                </div>
-              </div>
-            </a>
-
-            <!-- Card Body -->
-            <div class="job-card-body">
-              <div>
-                <a href="/jobs/<%= job.job_code || job.id %>" style="text-decoration: none; color: inherit;">
-                  <h3 class="job-card-title" style="transition: color 0.2s ease;"><%= cleanText(job.title) %></h3>
-                </a>
-                <div class="job-card-category">
-                  <i class="fa-solid fa-wrench" style="color: var(--gold-amber);"></i>
-                  <span><%= cleanText(job.category) %></span>
-                </div>
-
-                <div class="job-card-salary-box">
-                  <div>
-                    <span style="display: block; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Est. Monthly Earning</span>
-                    <span class="job-card-inr"><%= cleanText(job.salary_inr) %></span>
-                  </div>
-                  <% if (job.salary_foreign) { %>
-                    <span class="job-card-foreign"><%= cleanText(job.salary_foreign) %></span>
-                  <% } %>
-                </div>
-
-                <div class="job-card-perks">
-                  <% (job.perks || []).forEach(perk => { %>
-                    <span class="job-card-perk-tag"><i class="fa-solid fa-circle-check" style="color: #10B981;"></i> <%= cleanText(perk) %></span>
-                  <% }); %>
-                </div>
-              </div>
-
-              <div class="job-card-actions" style="margin-top: 14px; display: flex; gap: 8px;">
-                <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-secondary" style="flex: 1; justify-content: center; padding: 11px 10px; font-size: 0.85rem; border-color: rgba(255,255,255,0.2);">
-                  <i class="fa-solid fa-circle-info"></i>
-                  <span>View Details</span>
-                </a>
-                <button type="button" class="btn btn-gold" style="flex: 1.2; justify-content: center; padding: 11px 10px; font-size: 0.85rem;"
-                  data-code="<%= job.job_code %>"
-                  data-title="<%= cleanText(job.title) %>"
-                  data-country="<%= cleanText(job.country) %>"
-                  data-salary="<%= cleanText(job.salary_inr) %>"
-                  data-category="<%= cleanText(job.category) %>"
-                  onclick="openApplyModal(this.dataset.code, this.dataset.title, this.dataset.country, this.dataset.salary, this.dataset.category)">
-                  <i class="fa-brands fa-whatsapp" style="font-size: 1rem;"></i>
-                  <span>Apply Now</span>
-                </button>
-              </div>
-            </div>
-
+    <!-- Loading Skeletons (shown briefly when filtering) -->
+    <div id="jobsSkeletonGrid" class="ng-jobs-card-grid" style="display: none;" aria-hidden="true">
+      <% for (let s = 0; s < 3; s++) { %>
+        <div class="ng-job-card ng-skeleton-card">
+          <div class="skeleton-block" style="height: 170px;"></div>
+          <div style="padding: 20px;">
+            <div class="skeleton-block" style="height: 16px; width: 45%; margin-bottom: 10px;"></div>
+            <div class="skeleton-block" style="height: 24px; width: 85%; margin-bottom: 14px;"></div>
+            <div class="skeleton-block" style="height: 44px; width: 100%;"></div>
           </div>
-        <% }); %>
-      <% } else { %>
-        <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 60px 24px; border-radius: 20px;">
-          <% if (selectedCategory || selectedCountry) { %>
-            <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: var(--gold-primary); margin-bottom: 16px;"></i>
-            <h3 style="font-size: 1.4rem; color: var(--text-heading); margin-bottom: 8px;">No Quotas Found For Selected Filter</h3>
-            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 24px auto;">
-              We update employer quotas continuously. Try clearing your filters or complete the general eligibility questionnaire to be matched automatically.
-            </p>
-            <a href="/jobs" class="btn btn-gold" style="padding: 12px 24px;">View All Available Openings</a>
-          <% } else { %>
-            <i class="fa-solid fa-briefcase" style="font-size: 3rem; color: var(--gold-amber); margin-bottom: 16px; opacity: 0.85;"></i>
-            <h3 style="font-size: 1.4rem; color: var(--text-heading); margin-bottom: 8px;">No Active Overseas Openings Right Now</h3>
-            <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 24px auto;">
-              New verified international vacancies are published directly by our HR recruitment operations team. Submit your candidate profile to be matched when suitable quotas open.
-            </p>
-            <a href="/#lead-funnel" class="btn btn-gold" style="padding: 12px 24px;">
-              <span>Submit Candidate Profile</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          <% } %>
         </div>
       <% } %>
     </div>
 
-    <!-- Trust Reminder Banner -->
-    <div class="glass-card" style="margin-top: 60px; padding: 32px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; border: 1.5px solid var(--border-gold);">
-      <div>
-        <h3 style="font-size: 1.4rem; color: var(--text-heading); margin-bottom: 6px;">Transparent Service Fees & Company-Funded Quotas</h3>
-        <p style="color: var(--text-body); margin: 0; max-width: 650px;">
-          NG Global operates with complete transparency and government-regulated agency fees. For designated project orders, hiring companies fully sponsor recruitment expenses with zero fees for candidates. All embassy and GAMCA medical fees are processed directly through authorized government channels.
-        </p>
-      </div>
-      <a href="/#lead-funnel" class="btn btn-gold" style="padding: 14px 28px;">
-        <span>Start Free Eligibility Check</span>
-        <i class="fa-solid fa-arrow-right"></i>
-      </a>
+    <!-- Jobs Grid -->
+    <div id="jobsDirectoryGrid" class="ng-jobs-card-grid">
+      <% if (jobs.length > 0) { %>
+        <% jobs.forEach((job, idx) => { %>
+          <article class="ng-job-card directory-job-item" style="<%= idx >= 9 ? 'display: none;' : '' %>" data-index="<%= idx %>">
+            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media">
+              <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy" />
+              <div class="ng-job-card-badges">
+                <span class="ng-country-pill"><%= job.flag || '🌐' %> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                <% if (job.employer_funded) { %>
+                  <span class="ng-funded-pill">100% Employer Funded</span>
+                <% } else { %>
+                  <span class="ng-code-pill"><%= job.job_code %></span>
+                <% } %>
+              </div>
+            </a>
+
+            <div class="ng-job-card-body">
+              <div class="ng-job-dept"><%= cleanText(job.category) %></div>
+              <h2 class="ng-job-title">
+                <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
+              </h2>
+
+              <div class="ng-job-meta-pills">
+                <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country) %></span>
+                <span><i class="fa-solid fa-briefcase"></i> <%= cleanText(job.employment_type || 'Full-Time') %></span>
+                <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'See Details') %></span>
+                <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
+              </div>
+
+              <% if (job.salary_inr || job.salary_foreign) { %>
+              <div class="ng-job-salary-strip">
+                <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
+                <% if (job.salary_foreign && job.salary_inr) { %>
+                  <span><%= cleanText(job.salary_inr) %></span>
+                <% } %>
+              </div>
+              <% } %>
+
+              <div class="ng-job-card-actions">
+                <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
+                  <span>View Details</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="https://wa.me/<%= jobsWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="WhatsApp Enquiry for <%= cleanText(job.title) %>">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      <% } else { %>
+        <div class="corporate-card" style="grid-column: 1 / -1; text-align: center; padding: 56px 24px;">
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 2.5rem; color: var(--royal-blue); margin-bottom: 14px;"></i>
+          <h3 style="font-size: 1.35rem; color: var(--navy-primary); margin-bottom: 8px;">No Vacancies Match Your Filters</h3>
+          <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 22px;">
+            Try clearing one or more filters, or submit your profile for upcoming international employer mandates.
+          </p>
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="/jobs" class="btn btn-primary-corporate">Clear All Filters</a>
+            <a href="/#lead-funnel" class="btn btn-secondary">Submit Profile</a>
+          </div>
+        </div>
+      <% } %>
     </div>
+
+    <!-- Load More Pagination -->
+    <% if (jobs.length > 9) { %>
+      <div id="loadMoreWrap" style="text-align: center; margin-top: 32px;">
+        <button type="button" id="loadMoreJobsBtn" class="btn btn-secondary" onclick="loadMoreDirectoryJobs()" style="min-height: 48px; padding: 12px 28px;">
+          <i class="fa-solid fa-plus"></i>
+          <span>Load More Vacancies (<span id="remainingJobsCount"><%= jobs.length - 9 %></span> remaining)</span>
+        </button>
+      </div>
+    <% } %>
 
   </div>
 </main>
 
-<%- include('../partials/apply-modal') %>
+<script>
+  let currentShownJobs = 9;
+  function loadMoreDirectoryJobs() {
+    const items = document.querySelectorAll('.directory-job-item');
+    const nextLimit = currentShownJobs + 9;
+    items.forEach((el, i) => {
+      if (i < nextLimit) el.style.display = '';
+    });
+    currentShownJobs = nextLimit;
+    const rem = Math.max(0, items.length - currentShownJobs);
+    const remEl = document.getElementById('remainingJobsCount');
+    const wrap = document.getElementById('loadMoreWrap');
+    if (remEl) remEl.textContent = rem;
+    if (rem === 0 && wrap) wrap.style.display = 'none';
+  }
+
+  function showJobsSkeleton() {
+    const grid = document.getElementById('jobsDirectoryGrid');
+    const skel = document.getElementById('jobsSkeletonGrid');
+    if (grid && skel) {
+      grid.style.display = 'none';
+      skel.style.display = 'grid';
+    }
+  }
+
+  function toggleMobileFilterSheet(open) {
+    const sheet = document.getElementById('jobsFilterSheet');
+    const backdrop = document.getElementById('jobsFilterSheetBackdrop');
+    if (!sheet || !backdrop) return;
+    sheet.classList.toggle('active', Boolean(open));
+    backdrop.classList.toggle('active', Boolean(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+</script>
+
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>

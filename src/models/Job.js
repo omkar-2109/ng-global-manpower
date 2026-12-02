@@ -42,6 +42,10 @@ const Job = {
       age_limit: jobData.age_limit || '',
       working_hours: jobData.working_hours || '',
       eligibility_notes: jobData.eligibility_notes || '',
+      employment_type: jobData.employment_type || 'Full-Time • Work Permit',
+      experience: jobData.experience || '',
+      qualification: jobData.qualification || '',
+      vacancies: jobData.vacancies || '',
       active: jobData.active !== undefined ? (jobData.active ? 1 : 0) : 1
     });
   },

@@ -48,6 +48,30 @@ const upload = multer({
   }
 });
 
+const ALLOWED_RESUME_MIMES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+]);
+
+const ALLOWED_RESUME_EXTS = new Set(['.pdf', '.doc', '.docx']);
+
+const resumeUpload = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10 MB max for candidate resumes
+  },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = (file.mimetype || '').toLowerCase();
+    if (ALLOWED_RESUME_EXTS.has(ext) && (ALLOWED_RESUME_MIMES.has(mime) || mime === 'application/octet-stream')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid resume format. Please upload a PDF, DOC, or DOCX file (max 10 MB).'));
+    }
+  }
+});
+
 // Strict user requirement: Merge order must always be:
 // 1. CV (Resume) -> 2. Experience (Certificates) -> 3. Passport -> 4. Pic (Photo) -> 5. Others
 function getDocPriority(type) {
@@ -86,6 +110,46 @@ const documentService = {
 
   uploadFlyer: upload.single('job_flyer'),
   uploadJobGraphic: upload.single('job_graphic'),
+
+  // Conditional Multer middleware for public candidate application (supports both JSON & multipart/form-data)
+  handlePublicResumeUpload(req, res, next) {
+    if (!req.is('multipart/form-data')) {
+      return next();
+    }
+    resumeUpload.single('resume')(req, res, (err) => {
+      if (!err) return next();
+      const message = err.code === 'LIMIT_FILE_SIZE'
+        ? 'Resume file is too large. Maximum allowed size is 10 MB.'
+        : (err.message || 'Invalid resume upload.');
+      return res.status(400).json({ success: false, message });
+    });
+  },
+
+  // Persist public applicant resume (PDF / DOC / DOCX)
+  processCandidateResume(candidateName, file) {
+    if (!file || !file.buffer) return null;
+    const safeName = sanitizeName(candidateName);
+    const timestamp = Date.now();
+    const folderName = `${safeName}_${timestamp}`;
+    const candidateSubdir = path.join(UPLOADS_DIR, folderName);
+    if (!fs.existsSync(candidateSubdir)) {
+      fs.mkdirSync(candidateSubdir, { recursive: true });
+    }
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.pdf';
+    const filename = `${safeName}_Resume_${timestamp}${ext}`;
+    const filePath = path.join(candidateSubdir, filename);
+    fs.writeFileSync(filePath, file.buffer);
+
+    return {
+      type: 'resume',
+      originalName: file.originalname || filename,
+      filename,
+      path: `/uploads/candidates/${folderName}/${filename}`,
+      absolutePath: filePath,
+      mime: file.mimetype || 'application/octet-stream',
+      size: file.buffer.length
+    };
+  },
 
   /**
    * Process and save optional job graphic / poster flyer

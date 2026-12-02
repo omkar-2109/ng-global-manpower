@@ -2,25 +2,48 @@ const jobService = require('../services/jobService');
 const Setting = require('../models/Setting');
 const env = require('../config/env');
 
+function buildSettingsContext() {
+  const settings = Setting.all();
+  return {
+    whatsappNumber: String(settings.whatsapp_number || env.whatsappNumber || '918080025670').replace(/[^0-9]/g, ''),
+    whatsappNumberSecondary: String(settings.whatsapp_number_secondary || env.whatsappNumberSecondary || '918928939343').replace(/[^0-9]/g, ''),
+    helplinePhone: String(settings.helpline_phone || env.helplinePhone || '+91 80800 25670').replace(/['"]+/g, '').trim(),
+    helplinePhoneSecondary: String(settings.helpline_phone_secondary || env.helplinePhoneSecondary || '+91 89289 39343').replace(/['"]+/g, '').trim(),
+    supportEmail: String(settings.support_email || env.supportEmail || 'hr@ngglobalmp.in').trim()
+  };
+}
+
+function getBaseUrl(req) {
+  const host = req.get('host');
+  if (host) {
+    const proto = (req.secure || req.headers['x-forwarded-proto'] === 'https') ? 'https' : req.protocol || 'https';
+    return `${proto}://${host}`;
+  }
+  return (env.appUrl || 'https://ngglobalmp.in').replace(/\/+$/, '');
+}
+
+function parseMonthlyInrFloor(salaryStr) {
+  const s = String(salaryStr || '').toLowerCase();
+  const lakhMatch = s.match(/([\d.]+)\s*lakh/);
+  if (lakhMatch) {
+    return Math.round(parseFloat(lakhMatch[1]) * 100000);
+  }
+  const numMatch = s.replace(/,/g, '').match(/(\d{4,7})/);
+  return numMatch ? parseInt(numMatch[1], 10) : 0;
+}
+
 const pageController = {
   getHomePage(req, res, next) {
     try {
       const activeJobs = jobService.getActiveJobs();
       const stats = jobService.getLiveMarketStats();
-      const settings = Setting.all();
 
       res.render('pages/index', {
-        title: 'Find Verified Overseas Jobs | NG Global Manpower Services',
-        description: 'Connect with verified employers across Gulf, Europe, USA, and New Zealand. Live job openings with transparent regulated agency fees and 100% employer-sponsored quotas.',
+        title: 'NG Global Manpower Services | Find Your Next Career Opportunity',
+        description: 'Connect with verified international employers across Gulf, Europe, UK, USA, and New Zealand. Transparent regulated processes, verified job quotas, and direct WhatsApp career guidance.',
         jobs: activeJobs,
         stats,
-        settings: {
-          whatsappNumber: settings.whatsapp_number || env.whatsappNumber,
-          whatsappNumberSecondary: settings.whatsapp_number_secondary || env.whatsappNumberSecondary,
-          helplinePhone: settings.helpline_phone || env.helplinePhone,
-          helplinePhoneSecondary: settings.helpline_phone_secondary || env.helplinePhoneSecondary,
-          supportEmail: settings.support_email || env.supportEmail
-        },
+        settings: buildSettingsContext(),
         path: '/'
       });
     } catch (err) {
@@ -30,23 +53,76 @@ const pageController = {
 
   getJobsPage(req, res, next) {
     try {
-      const category = req.query.category || '';
-      const country = req.query.country || '';
-      let jobs = jobService.getActiveJobs();
+      const q = (req.query.q || '').trim();
+      const category = (req.query.category || '').trim();
+      const country = (req.query.country || '').trim();
+      const experience = (req.query.experience || '').trim();
+      const employmentType = (req.query.employment_type || '').trim();
+      const salary = (req.query.salary || '').trim();
 
+      const allActive = jobService.getActiveJobs();
+      const distinctCountries = Array.from(
+        new Set(allActive.map(j => String(j.country || '').split('(')[0].trim()).filter(Boolean))
+      ).sort();
+      const distinctCategories = Array.from(
+        new Set(allActive.map(j => String(j.category || '').trim()).filter(Boolean))
+      ).sort();
+
+      let jobs = [...allActive];
+
+      if (q) {
+        const needle = q.toLowerCase();
+        jobs = jobs.filter(j =>
+          (j.title || '').toLowerCase().includes(needle) ||
+          (j.category || '').toLowerCase().includes(needle) ||
+          (j.country || '').toLowerCase().includes(needle) ||
+          (j.job_code || '').toLowerCase().includes(needle) ||
+          (j.description || '').toLowerCase().includes(needle)
+        );
+      }
       if (category) {
-        jobs = jobs.filter(j => j.category.toLowerCase().includes(category.toLowerCase()));
+        jobs = jobs.filter(j => (j.category || '').toLowerCase().includes(category.toLowerCase()));
       }
       if (country) {
-        jobs = jobs.filter(j => j.country.toLowerCase().includes(country.toLowerCase()));
+        jobs = jobs.filter(j => (j.country || '').toLowerCase().includes(country.toLowerCase()));
+      }
+      if (experience) {
+        jobs = jobs.filter(j => {
+          const text = `${j.experience || ''} ${j.description || ''} ${j.eligibility_notes || ''}`.toLowerCase();
+          if (experience === 'fresher') return /no previous experience|fresher|fresh|not essential|not required/.test(text);
+          if (experience === 'experienced') return /compulsory|mandatory|previous.*experience|1\+|2\+|3\+|5\+/.test(text);
+          return text.includes(experience.toLowerCase());
+        });
+      }
+      if (employmentType) {
+        jobs = jobs.filter(j => {
+          const typeText = `${j.employment_type || ''} ${j.country || ''} ${j.badge_text || ''} ${j.working_hours || ''}`.toLowerCase();
+          return typeText.includes(employmentType.toLowerCase());
+        });
+      }
+      if (salary) {
+        if (salary === 'funded') {
+          jobs = jobs.filter(j => j.employer_funded == 1 || j.employer_funded === true);
+        } else {
+          const minInr = parseInt(salary, 10) || 0;
+          jobs = jobs.filter(j => parseMonthlyInrFloor(j.salary_inr) >= minInr);
+        }
       }
 
       res.render('pages/jobs', {
-        title: 'Current International Job Openings | NG Global Manpower',
-        description: 'Explore verified overseas job openings for skilled and semi-skilled trade professionals with employer-sponsored work permits.',
+        title: 'International Job Openings & Verified Quotas | NG Global Manpower',
+        description: 'Browse active overseas job openings across Europe, the Gulf, USA, and New Zealand. Filter by role, location, department, experience, and salary.',
         jobs,
+        totalActiveCount: allActive.length,
+        distinctCountries,
+        distinctCategories,
+        selectedQ: q,
         selectedCategory: category,
         selectedCountry: country,
+        selectedExperience: experience,
+        selectedEmploymentType: employmentType,
+        selectedSalary: salary,
+        settings: buildSettingsContext(),
         path: '/jobs'
       });
     } catch (err) {
@@ -66,7 +142,6 @@ const pageController = {
         });
       }
 
-      const settings = Setting.all();
       const allActiveJobs = jobService.getActiveJobs();
       const relatedJobs = allActiveJobs
         .filter(j => j.id !== job.id && (j.category === job.category || j.country.split('(')[0] === job.country.split('(')[0]))
@@ -74,21 +149,123 @@ const pageController = {
 
       res.render('pages/job-detail', {
         title: `${job.title} – ${job.country} | NG Global Manpower`,
-        description: `Verified job opening for ${job.title} in ${job.country}. Package: ${job.salary_foreign || job.salary_inr}. Read full visa criteria, perks, and apply now.`,
+        description: `Verified job opening for ${job.title} in ${job.country}. Package: ${job.salary_foreign || job.salary_inr}. Read full role criteria, benefits, and apply online.`,
         job,
         relatedJobs,
-        settings: {
-          whatsappNumber: settings.whatsapp_number || env.whatsappNumber,
-          whatsappNumberSecondary: settings.whatsapp_number_secondary || env.whatsappNumberSecondary,
-          helplinePhone: settings.helpline_phone || env.helplinePhone,
-          helplinePhoneSecondary: settings.helpline_phone_secondary || env.helplinePhoneSecondary,
-          supportEmail: settings.support_email || env.supportEmail
-        },
-        path: '/jobs'
+        settings: buildSettingsContext(),
+        path: `/jobs/${job.job_code || job.id}`
       });
     } catch (err) {
       next(err);
     }
+  },
+
+  getJobApplyPage(req, res, next) {
+    try {
+      const { id } = req.params;
+      const job = jobService.getJobByCodeOrId(id);
+
+      if (!job || job.active === 0) {
+        return res.status(404).render('pages/404', {
+          title: 'Job Opening Not Found | NG Global Manpower',
+          message: 'The requested overseas job opening may have expired or closed.'
+        });
+      }
+
+      res.render('pages/job-apply', {
+        title: `Apply: ${job.title} (${job.job_code}) | NG Global Manpower`,
+        description: `Submit your job application and resume for ${job.title} in ${job.country}.`,
+        job,
+        settings: buildSettingsContext(),
+        path: `/jobs/${job.job_code || job.id}/apply`
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getContactPage(req, res, next) {
+    try {
+      res.render('pages/contact', {
+        title: 'Contact & Official Verification Desks | NG Global Manpower Services',
+        description: 'Verify job offers and connect with NG Global Manpower Services via official WhatsApp desks (+91 89289 39343 & +91 80800 25670) or email hr@ngglobalmp.in.',
+        settings: buildSettingsContext(),
+        path: '/contact'
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getPrivacyPolicyPage(req, res, next) {
+    try {
+      res.render('pages/legal', {
+        title: 'Privacy Policy | NG Global Manpower Services',
+        description: 'How NG Global Manpower Services collects, protects, and processes candidate resumes and contact details.',
+        pageType: 'privacy',
+        settings: buildSettingsContext(),
+        path: '/privacy-policy'
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getTermsPage(req, res, next) {
+    try {
+      res.render('pages/legal', {
+        title: 'Terms & Conditions | NG Global Manpower Services',
+        description: 'Candidate portal terms of use, anti-fraud compliance, and transparent recruitment process policies for NG Global Manpower Services.',
+        pageType: 'terms',
+        settings: buildSettingsContext(),
+        path: '/terms-and-conditions'
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getSitemapXml(req, res) {
+    const baseUrl = getBaseUrl(req);
+    const activeJobs = jobService.getActiveJobs();
+    const staticUrls = ['/', '/jobs', '/contact', '/privacy-policy', '/terms-and-conditions'];
+
+    const urlEntries = [
+      ...staticUrls.map(p => ({
+        loc: `${baseUrl}${p}`,
+        lastmod: new Date().toISOString().slice(0, 10),
+        changefreq: p === '/jobs' || p === '/' ? 'daily' : 'monthly',
+        priority: p === '/' ? '1.0' : (p === '/jobs' ? '0.9' : '0.6')
+      })),
+      ...activeJobs.map(job => ({
+        loc: `${baseUrl}/jobs/${encodeURIComponent(job.job_code || String(job.id))}`,
+        lastmod: (job.updated_at || job.created_at || new Date().toISOString()).slice(0, 10),
+        changefreq: 'weekly',
+        priority: '0.8'
+      }))
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      urlEntries.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
+      `\n</urlset>`;
+
+    res.header('Content-Type', 'application/xml');
+    res.send(xml);
+  },
+
+  getRobotsTxt(req, res) {
+    const baseUrl = getBaseUrl(req);
+    const body = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /agent',
+      'Disallow: /api',
+      `Sitemap: ${baseUrl}/sitemap.xml`
+    ].join('\n');
+    res.header('Content-Type', 'text/plain');
+    res.send(body);
   }
 };
 

@@ -1,22 +1,45 @@
 const leadService = require('../services/leadService');
+const documentService = require('../services/documentService');
 
 const leadController = {
-  // Public API to submit lead from 3-step wizard or quick apply
+  // Public API to submit lead from wizard, quick apply, or full job application form
   submitLead(req, res, next) {
     try {
       const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-      const result = leadService.createLead(req.body, clientIp);
+      const payload = { ...req.body };
 
-      return res.status(201).json({
+      // Normalize consent checkbox values from JSON or multipart/form-data
+      if (payload.consent !== undefined) {
+        payload.consent = payload.consent === true || payload.consent === 'true' || payload.consent === '1' || payload.consent === 'on';
+      }
+
+      // Persist uploaded resume (PDF / DOC / DOCX) if attached
+      if (req.file) {
+        const resumeDoc = documentService.processCandidateResume(payload.full_name, req.file);
+        if (resumeDoc) {
+          payload.documents = [resumeDoc];
+          if (resumeDoc.mime === 'application/pdf') {
+            payload.merged_dossier_pdf = resumeDoc.path;
+          }
+        }
+      }
+
+      const result = leadService.createLead(payload, clientIp);
+
+      return res.status(result.duplicate ? 200 : 201).json({
         success: true,
-        message: 'Your eligibility assessment has been registered successfully.',
+        duplicate: Boolean(result.duplicate),
+        message: 'Your application has been submitted successfully.',
         applicationRef: result.applicationRef,
         whatsappUrl: result.whatsappUrl,
+        whatsappUrlSecondary: result.whatsappUrlSecondary,
         lead: {
           id: result.lead.id,
           full_name: result.lead.full_name,
+          email: result.lead.email || '',
           trade: result.lead.trade,
-          destination: result.lead.destination
+          destination: result.lead.destination,
+          has_resume: Boolean(result.lead.documents && result.lead.documents.length > 0)
         }
       });
     } catch (err) {

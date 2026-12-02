@@ -1,72 +1,72 @@
+<%
+  const drawerWa1 = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const drawerPhone1 = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const drawerWa2 = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const drawerPhone2 = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+%>
   <!-- Mobile Drawer Overlay & Menu -->
-  <div id="mobileDrawerOverlay" class="mobile-drawer-overlay" onclick="toggleMobileMenu()"></div>
-  <aside id="mobileDrawer" class="mobile-drawer">
+  <div id="mobileDrawerOverlay" class="mobile-drawer-overlay"></div>
+  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation Menu">
     <div class="mobile-drawer-header">
       <div class="brand-logo">
-        <div class="logo-icon" style="width: 38px; height: 38px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid var(--border-gold); padding: 3px;">
-          <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+        <div class="logo-icon" style="width: 38px; height: 38px;">
+          <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Logo" width="32" height="32" />
         </div>
         <div class="brand-text">
           <h2 style="font-size: 1.05rem;">NG GLOBAL</h2>
         </div>
       </div>
-      <button type="button" class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close Menu">
+      <button type="button" class="mobile-drawer-close" aria-label="Close Menu">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
     <ul class="mobile-drawer-links">
       <li>
-        <a href="/#why-us" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span>Trust Model</span>
+        <a href="/" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-house"></i>
+          <span>Home</span>
         </a>
       </li>
       <li>
         <a href="/jobs" onclick="toggleMobileMenu()">
           <i class="fa-solid fa-briefcase"></i>
-          <span>Overseas Jobs Directory</span>
+          <span>Explore Job Openings</span>
+        </a>
+      </li>
+      <li>
+        <a href="/#about-ng-global" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-building"></i>
+          <span>About NG Global</span>
+        </a>
+      </li>
+      <li>
+        <a href="/#why-us" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Why Choose Us</span>
         </a>
       </li>
       <li>
         <a href="/#timelines" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-clock"></i>
-          <span>Processing Tracks</span>
-        </a>
-      </li>
-      <li>
-        <a href="/#agent-network" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-handshake" style="color: var(--cyan-accent, #38bdf8);"></i>
-          <span>Partner Agency Network</span>
-        </a>
-      </li>
-      <li>
-        <a href="/#lead-funnel" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-trowel-bricks"></i>
-          <span>Check Eligibility</span>
-        </a>
-      </li>
-      <li>
-        <a href="/#testimonials" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-comments"></i>
-          <span>Worker Stories</span>
+          <i class="fa-solid fa-list-check"></i>
+          <span>Recruitment Process</span>
         </a>
       </li>
       <li>
         <a href="/#fraud-advisory" onclick="toggleMobileMenu()">
           <i class="fa-solid fa-triangle-exclamation"></i>
-          <span>Anti-Fraud Advisory</span>
+          <span>Safety &amp; Anti-Fraud</span>
         </a>
       </li>
       <li>
-        <a href="/#faq" onclick="toggleMobileMenu()">
-          <i class="fa-solid fa-circle-question"></i>
-          <span>Frequently Asked Questions</span>
+        <a href="/contact" onclick="toggleMobileMenu()">
+          <i class="fa-solid fa-phone"></i>
+          <span>Contact &amp; Verification</span>
         </a>
       </li>
       <% if (typeof user !== 'undefined' && user && user.role === 'admin') { %>
       <li>
-        <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: var(--gold-primary);">
+        <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>">
           <i class="fa-solid fa-user-shield"></i>
           <span>Recruiter Command Center</span>
         </a>
@@ -74,41 +74,40 @@
       <% } else { %>
       <li>
         <a href="<%= typeof adminLoginUrl !== 'undefined' ? adminLoginUrl : '/admin/login' %>">
-          <i class="fa-solid fa-shield-halved" style="color: var(--gold-primary);"></i>
+          <i class="fa-solid fa-shield-halved"></i>
           <span>HR &amp; Admin Login</span>
         </a>
       </li>
       <% } %>
-
       <% if (typeof agent !== 'undefined' && agent) { %>
       <li>
-        <a href="<%= typeof agentPortalUrl !== 'undefined' ? agentPortalUrl : '/agent/dashboard' %>" style="color: #38bdf8;">
+        <a href="<%= typeof agentPortalUrl !== 'undefined' ? agentPortalUrl : '/agent/dashboard' %>">
           <i class="fa-solid fa-handshake"></i>
-          <span>Agent Dashboard (<%= agent.agency_name %>)</span>
+          <span>Agent Dashboard</span>
         </a>
       </li>
       <% } else { %>
       <li>
         <a href="<%= typeof agentLoginUrl !== 'undefined' ? agentLoginUrl : '/agent/login' %>">
-          <i class="fa-solid fa-handshake" style="color: #38bdf8;"></i>
-          <span>Agent Partner Portal</span>
+          <i class="fa-solid fa-handshake"></i>
+          <span>Partner Portal</span>
         </a>
       </li>
       <% } %>
     </ul>
 
-    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px;">
-      <a href="/#lead-funnel" class="btn btn-gold" style="width: 100%;" onclick="toggleMobileMenu()">
-        <span>Check Eligibility Free</span>
+    <div class="mobile-drawer-actions">
+      <a href="/jobs" class="btn btn-primary-corporate" style="width: 100%;" onclick="toggleMobileMenu()">
+        <span>Explore Open Vacancies</span>
         <i class="fa-solid fa-arrow-right"></i>
       </a>
-      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>" target="_blank" class="btn btn-whatsapp" style="width: 100%;">
+      <a href="https://wa.me/<%= drawerWa1 %>?text=<%= encodeURIComponent('Hello NG Global, I would like information about current overseas job openings.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%;">
         <i class="fa-brands fa-whatsapp"></i>
-        <span>WhatsApp Desk 1: <%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670') %></span>
+        <span>WhatsApp: <%= drawerPhone1 %></span>
       </a>
-      <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>" target="_blank" class="btn btn-secondary" style="width: 100%; border-color: #25D366; color: #059669;">
-        <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
-        <span>WhatsApp Desk 2: <%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343') %></span>
+      <a href="https://wa.me/<%= drawerWa2 %>?text=<%= encodeURIComponent('Hello NG Global, I would like information about current overseas job openings.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;">
+        <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+        <span>Desk 2: <%= drawerPhone2 %></span>
       </a>
     </div>
   </aside>

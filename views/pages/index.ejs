@@ -1,3 +1,41 @@
+<%
+  function cleanText(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&amp;/g, '&')
+      .replace(/&#x2F;/g, '/')
+      .replace(/&#47;/g, '/')
+      .replace(/&#x27;/g, "'")
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  }
+
+  function formatPostedDate(iso) {
+    if (!iso) return 'Recently Posted';
+    try {
+      return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+      return 'Active Opening';
+    }
+  }
+
+  const homeWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const homePhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const homeWaSecondary = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const homePhoneSecondary = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+  const homeEmail = (typeof settings !== 'undefined' && settings.supportEmail) ? settings.supportEmail : 'hr@ngglobalmp.in';
+
+  const activeList = Array.isArray(jobs) ? jobs : [];
+  const featuredJobs = [
+    ...activeList.filter(j => j.employer_funded == 1),
+    ...activeList.filter(j => j.employer_funded != 1)
+  ].slice(0, 3);
+  const latestJobs = [...activeList]
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+    .slice(0, 6);
+%>
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
 <%- include('../partials/mobile-drawer') %>
@@ -5,63 +43,106 @@
 <main>
 
   <!-- ==========================================================================
-       1. HERO SECTION (JOB-FIRST & SEARCH DRIVEN)
+       1. RECRUITMENT-FOCUSED HERO SECTION
        ========================================================================== -->
-  <section class="hero-job-first">
-    <div class="container" style="text-align: center; position: relative; z-index: 2;">
-      
-      <!-- Top Pulsing Active Jobs Badge -->
-      <div>
+  <section class="ng-hero-section">
+    <div class="container ng-hero-grid">
+      <div class="ng-hero-copy">
         <div class="hero-job-badge-pill">
           <span class="pulse-dot-green"></span>
-          <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : jobs.length %></strong> Verified Live Overseas Openings</span>
+          <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong> Active Overseas Openings Available</span>
+        </div>
+
+        <h1 class="ng-hero-title">Find Your Next Career Opportunity.</h1>
+
+        <p class="ng-hero-subtitle">
+          NG Global Manpower Services connects skilled trade specialists, hospitality teams, logistics staff, and industrial operators with verified international employers across Europe, the Gulf, the USA, and New Zealand—with transparent recruitment guidance from application to deployment.
+        </p>
+
+        <div class="ng-hero-ctas">
+          <a href="/jobs" class="btn btn-primary-corporate ng-hero-btn-primary">
+            <span>Explore Jobs</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="/contact" class="btn btn-secondary ng-hero-btn-secondary">
+            <i class="fa-solid fa-headset"></i>
+            <span>Contact Us</span>
+          </a>
+          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am looking for verified overseas career opportunities. Please share details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-hero-btn-wa">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>WhatsApp HR</span>
+          </a>
+        </div>
+
+        <div class="ng-hero-trust-row">
+          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Direct Employer Demand</div>
+          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Official Visa &amp; GAMCA Guidance</div>
+          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Anti-Fraud Verified Desks</div>
         </div>
       </div>
 
-      <!-- Headline -->
-      <h1 class="hero-job-headline">
-        Find Verified <span class="gold-gradient-text">Overseas Jobs</span>
-      </h1>
-
-      <p class="hero-job-subhead">
-        Direct company vacancies with accredited infrastructure, industrial, and engineering employers across the Gulf, Europe, USA, and New Zealand. Company-provided accommodation, food allowances, and direct interview coordination.
-      </p>
-
-      <!-- 3 Primary Hero CTA Action Buttons -->
-      <div class="hero-primary-ctas" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 28px 0;">
-        <a href="#live-openings" class="btn btn-gold hero-cta-btn" style="padding: 13px 22px; font-size: 0.95rem;">
-          <i class="fa-solid fa-briefcase"></i>
-          <span>View Verified Openings</span>
-        </a>
-        <a href="#lead-funnel" class="btn btn-secondary hero-cta-btn" style="padding: 13px 22px; font-size: 0.95rem;">
-          <i class="fa-solid fa-bolt"></i>
-          <span>Check Eligibility Online</span>
-        </a>
-        <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global%20HR,%20I%20want%20to%20apply%20for%20overseas%20jobs.%20Please%20guide%20me." target="_blank" class="btn btn-whatsapp hero-cta-btn" style="padding: 13px 22px; font-size: 0.95rem;">
-          <i class="fa-brands fa-whatsapp"></i>
-          <span>WhatsApp HR</span>
-        </a>
+      <div class="ng-hero-visual">
+        <div class="ng-hero-media-card">
+          <img src="/images/corporate_hero_bg.jpg" alt="International recruitment and overseas workforce mobilization" class="ng-hero-photo" />
+          <div class="ng-hero-media-overlay">
+            <div class="ng-hero-stats-grid">
+              <div class="ng-hero-stat">
+                <strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong>
+                <span>Active Vacancies</span>
+              </div>
+              <div class="ng-hero-stat">
+                <strong><%= (typeof stats !== 'undefined' && stats.countriesCount) ? stats.countriesCount : 1 %></strong>
+                <span>Destination Markets</span>
+              </div>
+              <div class="ng-hero-stat">
+                <strong>2 Desks</strong>
+                <span>Official HR Support</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <!-- Unified Modern Search Bar (Stripe UI Style) -->
-      <form class="hero-search-bar" onsubmit="handleHeroSearch(event)">
+    <!-- ========================================================================
+         2. PROMINENT JOB SEARCH BAR
+         ======================================================================== -->
+    <div class="container ng-search-container">
+      <form class="hero-search-bar" action="/jobs" method="GET" role="search" aria-label="Search International Jobs">
         <div class="search-input-group">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="heroSearchInput" placeholder="Search job title, trade, skill (e.g. Welder, Driver, Electrician)..." oninput="handleHeroSearch(event)" />
+          <input type="text" name="q" id="heroSearchInput" placeholder="Search job title, skill, or code (e.g. Packing Operator, Event Staff, Plumber)..." />
         </div>
 
         <div class="search-divider"></div>
 
         <div class="search-select-group">
-          <i class="fa-solid fa-earth-americas"></i>
-          <select id="heroCountrySelect" onchange="handleHeroSearch(event)">
-            <option value="">All Destination Countries</option>
-            <option value="UAE">🇦🇪 United Arab Emirates</option>
-            <option value="Saudi">🇸🇦 Saudi Arabia (KSA)</option>
-            <option value="Qatar">🇶🇦 Qatar</option>
-            <option value="Germany">🇩🇪 Germany & EU</option>
-            <option value="United States">🇺🇸 United States (H-2B)</option>
-            <option value="New Zealand">🇳🇿 New Zealand & Australia</option>
+          <i class="fa-solid fa-location-dot"></i>
+          <select name="country" id="heroCountrySelect" aria-label="Filter by Destination">
+            <option value="">All Locations</option>
+            <option value="Germany">Germany</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="Luxembourg">Luxembourg</option>
+            <option value="Norway">Norway</option>
+            <option value="Qatar">Qatar</option>
+            <option value="UAE">United Arab Emirates</option>
+            <option value="Saudi">Saudi Arabia</option>
+            <option value="Singapore">Singapore</option>
+          </select>
+        </div>
+
+        <div class="search-divider"></div>
+
+        <div class="search-select-group">
+          <i class="fa-solid fa-layer-group"></i>
+          <select name="category" id="heroCategorySelect" aria-label="Filter by Department">
+            <option value="">All Departments</option>
+            <option value="Manufacturing">Manufacturing &amp; Industrial</option>
+            <option value="Logistics">Logistics &amp; Heavy Driving</option>
+            <option value="Hospitality">Hospitality &amp; Catering</option>
+            <option value="Electrical">Electrical, Plumbing &amp; MEP</option>
+            <option value="Construction">Construction &amp; Infrastructure</option>
+            <option value="Oil & Gas">Oil &amp; Gas</option>
           </select>
         </div>
 
@@ -71,878 +152,484 @@
         </button>
       </form>
 
-      <!-- Popular Country Quick Chips -->
-      <div class="hero-country-chips" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 24px;">
-        <span style="font-size: 0.85rem; color: #475569; font-weight: 700; margin-right: 4px; white-space: nowrap;">Top Destinations:</span>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('UAE', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/ae.svg" alt="UAE" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">UAE</span>
-        </button>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('Germany', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/de.svg" alt="Germany" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">Germany</span>
-        </button>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('Qatar', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/qa.svg" alt="Qatar" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">Qatar</span>
-        </button>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('Saudi', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/sa.svg" alt="Saudi Arabia" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">Saudi Arabia</span>
-        </button>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('United States', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/us.svg" alt="USA" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">USA</span>
-        </button>
-        <button type="button" class="hero-country-chip" onclick="filterByCountryPill('New Zealand', this)" style="display: inline-flex !important; align-items: center !important; gap: 8px !important; padding: 6px 14px !important; border-radius: 9999px !important; border: 1.5px solid #CBD5E1 !important; background: #FFFFFF !important; cursor: pointer !important; flex-shrink: 0 !important;">
-          <img src="/images/flags/nz.svg" alt="New Zealand" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; min-width: 22px !important; max-width: 22px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important; display: inline-block !important;" />
-          <span style="font-size: 0.84rem !important; font-weight: 700 !important; color: #0B192C !important; white-space: nowrap !important;">New Zealand</span>
-        </button>
-      </div>
-
-      <!-- Visual Trust Badges Strip (Compliant & Honest) -->
-      <div class="trust-badges-strip">
-        <div class="trust-badge-item">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Direct Company Demand</span>
-        </div>
-        <div class="trust-badge-item">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Official Visa Guidance</span>
-        </div>
-        <div class="trust-badge-item">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Verified Direct Employers</span>
-        </div>
-        <div class="trust-badge-item">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Transparent Terms</span>
-        </div>
-        <div class="trust-badge-item">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Anti-Fraud Protection</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==========================================================================
-       2. LIVE JOBS DASHBOARD SECTION (TRUST METRICS)
-       ========================================================================== -->
-  <section class="live-pulse-section">
-    <div class="container">
-      <div class="live-pulse-grid">
-        
-        <!-- Metric 1: Active Jobs -->
-        <div class="live-pulse-card">
-          <div class="pulse-card-header">
-            <div class="pulse-card-icon pulse-icon-gold">
-              <i class="fa-solid fa-briefcase"></i>
-            </div>
-            <span class="pulse-status-badge">
-              <span class="pulse-dot-live"></span>
-              <span>Live Database</span>
-            </span>
-          </div>
-          <div class="pulse-card-value"><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : jobs.length %></div>
-          <p class="pulse-card-label">Active Verified Overseas Jobs</p>
-        </div>
-
-        <!-- Metric 2: Candidates Assisted -->
-        <div class="live-pulse-card">
-          <div class="pulse-card-header">
-            <div class="pulse-card-icon pulse-icon-blue">
-              <i class="fa-solid fa-user-check"></i>
-            </div>
-            <span class="pulse-status-badge" style="color: #93C5FD;">
-              Verified Support
-            </span>
-          </div>
-          <div class="pulse-card-value">12,500+</div>
-          <p class="pulse-card-label">Candidates Guided</p>
-        </div>
-
-        <!-- Metric 3: Countries -->
-        <div class="live-pulse-card">
-          <div class="pulse-card-header">
-            <div class="pulse-card-icon pulse-icon-purple">
-              <i class="fa-solid fa-earth-americas"></i>
-            </div>
-            <span class="pulse-status-badge" style="color: #E9D5FF;">
-              Global Network
-            </span>
-          </div>
-          <div class="pulse-card-value"><%= (typeof stats !== 'undefined' && stats.countriesCount) ? stats.countriesCount : 6 %>+</div>
-          <p class="pulse-card-label">Overseas Destination Countries</p>
-        </div>
-
-        <!-- Metric 4: Direct Company Contracts -->
-        <div class="live-pulse-card">
-          <div class="pulse-card-header">
-            <div class="pulse-card-icon pulse-icon-green">
-              <i class="fa-solid fa-file-contract"></i>
-            </div>
-            <span class="pulse-status-badge" style="color: #6EE7B7;">
-              Authentic Quotas
-            </span>
-          </div>
-          <div class="pulse-card-value">100%</div>
-          <p class="pulse-card-label">Direct Company Contracts</p>
-        </div>
-
+      <!-- Quick Destination Chips -->
+      <div class="hero-country-chips" style="margin-top: 16px;">
+        <span class="chips-label">Popular Markets:</span>
+        <a href="/jobs?country=Germany" class="hero-country-chip">
+          <img src="/images/flags/de.svg" alt="Germany" class="flag-img" width="22" height="15" />
+          <span>Germany</span>
+        </a>
+        <a href="/jobs?country=Netherlands" class="hero-country-chip">
+          <img src="/images/flags/eu.svg" alt="Netherlands" class="flag-img" width="22" height="15" />
+          <span>Netherlands</span>
+        </a>
+        <a href="/jobs?country=Qatar" class="hero-country-chip">
+          <img src="/images/flags/qa.svg" alt="Qatar" class="flag-img" width="22" height="15" />
+          <span>Qatar</span>
+        </a>
+        <a href="/jobs?country=UAE" class="hero-country-chip">
+          <img src="/images/flags/ae.svg" alt="UAE" class="flag-img" width="22" height="15" />
+          <span>UAE</span>
+        </a>
+        <a href="/jobs?country=Saudi" class="hero-country-chip">
+          <img src="/images/flags/sa.svg" alt="Saudi Arabia" class="flag-img" width="22" height="15" />
+          <span>Saudi Arabia</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- ==========================================================================
-       3. POPULAR CATEGORIES (INTERACTIVE QUICK FILTERS)
-       ========================================================================== -->
-  <section class="popular-categories-section">
+  <!-- ========================================================================
+       3. FEATURED JOB OPENINGS
+       ======================================================================== -->
+  <% if (featuredJobs.length > 0) { %>
+  <section id="featured-openings" class="section-spacing ng-section-white">
     <div class="container">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div class="ng-section-head-split">
         <div>
-          <div class="section-badge" style="background: rgba(212, 175, 55, 0.12); border-color: var(--border-gold); color: var(--gold-300);">
-            <i class="fa-solid fa-layer-group"></i>
-            <span>Browse By Trade</span>
-          </div>
-          <h2 class="section-title" style="margin-bottom: 0;">Popular <span class="gold-gradient-text">Job Categories</span></h2>
+          <span class="section-badge"><i class="fa-solid fa-star"></i> Priority Recruitment Mandates</span>
+          <h2 class="section-title">Featured <span class="royal-gradient-text">Job Openings</span></h2>
+          <p class="section-subtitle">Immediate employer allocations with clear contract terms and fast recruiter coordination.</p>
         </div>
-        <button type="button" class="btn btn-secondary" style="font-size: 0.88rem; padding: 8px 16px;" onclick="filterJobsLive('', '', '')">
-          <i class="fa-solid fa-rotate-left"></i>
-          <span>Reset All Filters</span>
-        </button>
+        <a href="/jobs" class="btn btn-secondary">
+          <span>View All <%= activeList.length %> Vacancies</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="ng-jobs-card-grid">
+        <% featuredJobs.forEach(job => { %>
+          <article class="ng-job-card">
+            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media">
+              <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy" />
+              <div class="ng-job-card-badges">
+                <span class="ng-country-pill"><%= job.flag || '🌐' %> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                <% if (job.employer_funded) { %>
+                  <span class="ng-funded-pill">100% Employer Funded</span>
+                <% } else { %>
+                  <span class="ng-code-pill"><%= job.job_code %></span>
+                <% } %>
+              </div>
+            </a>
+
+            <div class="ng-job-card-body">
+              <div class="ng-job-dept"><%= cleanText(job.category) %></div>
+              <h3 class="ng-job-title">
+                <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
+              </h3>
+
+              <div class="ng-job-meta-pills">
+                <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                <span><i class="fa-solid fa-briefcase"></i> <%= cleanText(job.employment_type || 'Full-Time') %></span>
+                <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
+              </div>
+
+              <% if (job.salary_inr || job.salary_foreign) { %>
+              <div class="ng-job-salary-strip">
+                <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
+                <% if (job.salary_foreign && job.salary_inr) { %>
+                  <span><%= cleanText(job.salary_inr) %></span>
+                <% } %>
+              </div>
+              <% } %>
+
+              <div class="ng-job-card-actions">
+                <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
+                  <span>View Details</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="Enquire on WhatsApp about <%= cleanText(job.title) %>">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ========================================================================
+       4. LATEST VACANCIES
+       ======================================================================== -->
+  <section id="live-openings" class="section-spacing ng-section-canvas">
+    <div class="container">
+      <div class="ng-section-head-split">
+        <div>
+          <span class="section-badge"><i class="fa-solid fa-clock"></i> Recently Updated</span>
+          <h2 class="section-title">Latest <span class="royal-gradient-text">Vacancies</span></h2>
+          <p class="section-subtitle">Explore verified international positions currently open for candidate applications.</p>
+        </div>
+        <a href="/jobs" class="btn btn-primary-corporate">
+          <span>Browse Directory</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <% if (latestJobs.length > 0) { %>
+        <div class="ng-jobs-card-grid">
+          <% latestJobs.forEach(job => { %>
+            <article class="ng-job-card">
+              <div class="ng-job-card-body">
+                <div class="ng-job-top-row">
+                  <span class="ng-country-pill"><%= job.flag || '🌐' %> <%= cleanText(job.country).split('(')[0].trim() %></span>
+                  <span class="ng-code-pill-light"><%= job.job_code %></span>
+                </div>
+
+                <h3 class="ng-job-title">
+                  <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
+                </h3>
+
+                <div class="ng-job-meta-pills">
+                  <span><i class="fa-solid fa-layer-group"></i> <%= cleanText(job.category) %></span>
+                  <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'Standard Criteria') %></span>
+                  <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
+                </div>
+
+                <% if (job.salary_inr || job.salary_foreign) { %>
+                <div class="ng-job-salary-strip">
+                  <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
+                  <% if (job.salary_foreign && job.salary_inr) { %>
+                    <span><%= cleanText(job.salary_inr) %></span>
+                  <% } %>
+                </div>
+                <% } %>
+
+                <div class="ng-job-card-actions">
+                  <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
+                    <span>View Details &amp; Apply</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </a>
+                  <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="WhatsApp Enquiry">
+                    <i class="fa-brands fa-whatsapp"></i>
+                  </a>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="corporate-card" style="text-align: center; padding: 48px 24px;">
+          <h3 style="color: var(--navy-primary); margin-bottom: 8px;">New Openings Publishing Soon</h3>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 20px;">Submit your eligibility profile below or contact our HR team on WhatsApp to get notified when matching vacancies open.</p>
+          <a href="#lead-funnel" class="btn btn-primary-corporate">Submit Candidate Profile</a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. JOB CATEGORIES & INDUSTRIES SERVED
+       ======================================================================== -->
+  <section id="job-categories" class="section-spacing ng-section-white">
+    <div class="container">
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-layer-group"></i> Industries &amp; Trades</span>
+        <h2 class="section-title">Explore by <span class="royal-gradient-text">Job Category</span></h2>
+        <p class="section-subtitle">Direct international placements across core skilled, semi-skilled, and industrial sectors.</p>
       </div>
 
       <div class="popular-categories-grid">
-        
-        <!-- Category 1: Construction -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Construction', this)">
-          <div class="category-chip-icon"><i class="fa-solid fa-trowel-bricks"></i></div>
-          <h3 class="category-chip-title">Construction</h3>
-          <span class="category-chip-count">Helpers, Riggers, Steel</span>
-        </div>
-
-        <!-- Category 2: Drivers -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Logistics', this)">
-          <div class="category-chip-icon"><i class="fa-solid fa-truck-fast"></i></div>
-          <h3 class="category-chip-title">Drivers</h3>
-          <span class="category-chip-count">Heavy, Trailer & Tanker</span>
-        </div>
-
-        <!-- Category 3: Warehouse -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Warehouse', this)">
-          <div class="category-chip-icon"><i class="fa-solid fa-warehouse"></i></div>
-          <h3 class="category-chip-title">Warehouse</h3>
-          <span class="category-chip-count">Loaders, Logistics, Forklift</span>
-        </div>
-
-        <!-- Category 4: Hospitality -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Hospitality', this)">
-          <div class="category-chip-icon"><i class="fa-solid fa-utensils"></i></div>
-          <h3 class="category-chip-title">Hospitality</h3>
-          <span class="category-chip-count">Chefs, Resort Crew, Waiters</span>
-        </div>
-
-        <!-- Category 5: Oil & Gas -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Oil & Gas', this)">
-          <div class="category-chip-icon"><i class="fa-solid fa-gas-pump"></i></div>
-          <h3 class="category-chip-title">Oil & Gas</h3>
-          <span class="category-chip-count">Refinery, Valve, Piping</span>
-        </div>
-
-        <!-- Category 6: Manufacturing -->
-        <div class="category-chip-card" onclick="filterByCategoryPill('Manufacturing', this)">
+        <a href="/jobs?category=Manufacturing" class="category-chip-card" style="text-decoration: none;">
           <div class="category-chip-icon"><i class="fa-solid fa-industry"></i></div>
           <h3 class="category-chip-title">Manufacturing</h3>
-          <span class="category-chip-count">6G Welders, Mechanics, CNC</span>
-        </div>
+          <span class="category-chip-count">Packing, Assembly, Operators</span>
+        </a>
 
+        <a href="/jobs?category=Logistics" class="category-chip-card" style="text-decoration: none;">
+          <div class="category-chip-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <h3 class="category-chip-title">Logistics &amp; Drivers</h3>
+          <span class="category-chip-count">Order Pickers, Warehouse, Drivers</span>
+        </a>
+
+        <a href="/jobs?category=Hospitality" class="category-chip-card" style="text-decoration: none;">
+          <div class="category-chip-icon"><i class="fa-solid fa-utensils"></i></div>
+          <h3 class="category-chip-title">Hospitality &amp; Events</h3>
+          <span class="category-chip-count">Event Staff, Chefs, Housekeeping</span>
+        </a>
+
+        <a href="/jobs?category=Electrical" class="category-chip-card" style="text-decoration: none;">
+          <div class="category-chip-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <h3 class="category-chip-title">Electrical &amp; MEP</h3>
+          <span class="category-chip-count">Plumbers, Electricians, HVAC</span>
+        </a>
+
+        <a href="/jobs?category=Construction" class="category-chip-card" style="text-decoration: none;">
+          <div class="category-chip-icon"><i class="fa-solid fa-trowel-bricks"></i></div>
+          <h3 class="category-chip-title">Construction</h3>
+          <span class="category-chip-count">Civil, Steel Fixers, Maintenance</span>
+        </a>
+
+        <a href="/jobs?category=Oil" class="category-chip-card" style="text-decoration: none;">
+          <div class="category-chip-icon"><i class="fa-solid fa-gas-pump"></i></div>
+          <h3 class="category-chip-title">Oil &amp; Gas</h3>
+          <span class="category-chip-count">Pipe Welders, Refinery Crews</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- ==========================================================================
-       4. LIVE OPENINGS (JOB CARDS ARE THE HERO)
-       ========================================================================== -->
-  <section id="live-openings" class="section-spacing" style="padding-top: 20px;">
+  <!-- ========================================================================
+       6. ABOUT NG GLOBAL (COMPANY OVERVIEW, MISSION, VISION, EXPERTISE)
+       ======================================================================== -->
+  <section id="about-ng-global" class="section-spacing ng-section-canvas">
     <div class="container">
-      
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 28px;">
+      <div class="ng-about-grid">
         <div>
-          <div class="section-badge" style="background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #34D399;">
-            <i class="fa-solid fa-fire"></i>
-            <span>Featured International Openings</span>
-          </div>
-          <h2 class="section-title">Latest Verified <span class="gold-gradient-text">Job Vacancies</span></h2>
-          <p class="section-subtitle" style="margin: 0;">
-            Apply directly with our 5-step quick candidate intake. Opens immediately with the recruiter on WhatsApp.
+          <span class="section-badge"><i class="fa-solid fa-building"></i> About NG Global</span>
+          <h2 class="section-title">Ethical International <span class="royal-gradient-text">Workforce Mobilization</span></h2>
+          <p class="ng-about-lead">
+            NG Global Manpower Services is an international recruitment consultancy dedicated to connecting verified overseas employers with skilled and reliable candidates from India and partner regions.
           </p>
+          <p class="ng-about-body">
+            From initial candidate screening and trade assessment to embassy documentation, GAMCA medical guidance, and pre-departure orientation, our recruitment desks operate with structured transparency so candidates understand contract terms before committing.
+          </p>
+
+          <div class="ng-mission-vision-grid">
+            <div class="corporate-card ng-mv-card">
+              <h3><i class="fa-solid fa-bullseye" style="color: var(--royal-blue);"></i> Our Mission</h3>
+              <p>To deliver transparent, lawful, and respectful overseas employment pathways where candidates receive accurate salary, accommodation, and visa clarity at every milestone.</p>
+            </div>
+            <div class="corporate-card ng-mv-card">
+              <h3><i class="fa-solid fa-compass" style="color: var(--accent-cyan);"></i> Our Vision</h3>
+              <p>To set the standard for candidate-first global recruitment across Europe, the Gulf, North America, and Oceania—eliminating opaque middleman practices.</p>
+            </div>
+          </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <span id="liveJobsCountLabel" style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--gold-light); font-weight: 700;">
-            <%= jobs.length %> openings available
-          </span>
-          <a href="/jobs" class="btn btn-secondary" style="padding: 10px 18px; font-size: 0.9rem;">
-            <span>View All Jobs &rarr;</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Hero Job Cards Grid -->
-      <div class="job-cards-hero-grid" id="liveJobsGrid">
-        <% if (jobs && jobs.length > 0) { %>
-          <% jobs.forEach(job => { %>
-            <div class="job-card-premium job-filter-target" 
-                 data-title="<%= job.title %>" 
-                 data-country="<%= job.country %>" 
-                 data-category="<%= job.category %>">
-              
-              <!-- Card Photo Header -->
-              <a href="/jobs/<%= job.job_code || job.id %>" class="card-photo-header" style="display: block; text-decoration: none;">
-                <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= job.title %> in <%= job.country %>" loading="lazy" />
-                <div class="card-photo-overlay">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span class="card-country-flag-badge">
-                      <span><%= job.flag || '🌐' %></span>
-                      <span><%= job.country.split('(')[0].trim() %></span>
-                    </span>
-                    <span class="card-fee-pill standard"><i class="fa-solid fa-building"></i> Direct Company Demand</span>
-                  </div>
-                  <div>
-                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold-primary); background: rgba(0,0,0,0.65); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(212,175,55,0.3);">
-                      Ref: <%= job.job_code %>
-                    </span>
-                  </div>
-                </div>
-              </a>
-
-              <!-- Card Content -->
-              <div class="job-card-content">
+        <div class="ng-expertise-panel">
+          <div class="corporate-card" style="padding: 28px;">
+            <h3 style="color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 16px;">Recruitment Expertise &amp; Markets</h3>
+            <ul class="ng-expertise-list">
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
                 <div>
-                  <a href="/jobs/<%= job.job_code || job.id %>" style="text-decoration: none; color: inherit;">
-                    <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0 0 6px 0; line-height: 1.35; transition: color 0.2s ease;">
-                      <%= job.title %>
-                    </h3>
-                  </a>
-                  <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-                    <i class="fa-solid fa-wrench" style="color: var(--royal-blue);"></i>
-                    <span><%= job.category %></span>
-                  </div>
-
-                  <!-- Salary Badge -->
-                  <div class="salary-badge-glow">
-                    <span><%= job.salary_inr %></span>
-                    <% if (job.salary_foreign) { %>
-                      <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; font-family: var(--font-body); margin-left: 6px;">
-                        (<%= job.salary_foreign %>)
-                      </span>
-                    <% } %>
-                  </div>
-
-                  <!-- Key Amenities / Perks -->
-                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;">
-                    <% (job.perks || []).slice(0, 3).forEach(perk => { %>
-                      <span class="amenity-chip-item">
-                        <i class="fa-solid fa-check" style="color: #10B981; margin-right: 4px;"></i> <%= perk %>
-                      </span>
-                    <% }); %>
-                  </div>
+                  <strong>European Work Permit Corridors</strong>
+                  <span>Active placements across Germany, the Netherlands, Luxembourg, Norway, and wider EU industrial hubs.</span>
                 </div>
-
-                <!-- Card Action Row: Save, Share, Details, Apply Now -->
-                <div class="job-card-action-bar">
-                  <button type="button" class="card-mini-btn" onclick="saveJobBookmark('<%= job.job_code %>', this)" title="Save Job" aria-label="Bookmark Job">
-                    <i class="fa-regular fa-bookmark"></i>
-                  </button>
-                  <button type="button" class="card-mini-btn" onclick="shareJobOpening('<%= job.job_code %>', '<%= job.title %>')" title="Share Job" aria-label="Share Job">
-                    <i class="fa-solid fa-share-nodes"></i>
-                  </button>
-                  <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-secondary card-details-btn">
-                    <span>Details</span>
-                  </a>
-                  <button type="button" class="btn btn-gold card-apply-btn" 
-                          data-job-code="<%= job.job_code %>" 
-                          data-job-title="<%= job.title %>" 
-                          data-job-country="<%= job.country %>" 
-                          data-job-salary="<%= job.salary_foreign || job.salary_inr %>" 
-                          data-job-category="<%= job.category %>" 
-                          onclick="triggerJobApply(this)">
-                    <i class="fa-brands fa-whatsapp"></i>
-                    <span>Apply Now</span>
-                  </button>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <strong>GCC &amp; Middle East Mobilization</strong>
+                  <span>Streamlined e-Visa coordination for UAE, Saudi Arabia, Qatar, Kuwait, and Oman infrastructure projects.</span>
                 </div>
-              </div>
-
-            </div>
-          <% }); %>
-        <% } else { %>
-          <div class="empty-jobs-card" style="grid-column: 1 / -1; text-align: center; padding: 56px 24px; border-radius: 20px; background: #FFFFFF; border: 1.5px solid #E2E8F0; box-shadow: 0 4px 20px -2px rgba(11, 25, 44, 0.06);">
-            <div style="width: 64px; height: 64px; border-radius: 50%; background: #EFF6FF; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px;">
-              <i class="fa-solid fa-briefcase" style="font-size: 1.8rem; color: #1D4ED8;"></i>
-            </div>
-            <h3 style="font-size: 1.4rem; color: #0B192C; margin-bottom: 8px; font-weight: 800;">No Active Overseas Openings Right Now</h3>
-            <p style="color: #64748B; max-width: 540px; margin: 0 auto 24px auto; font-size: 0.95rem; line-height: 1.65;">
-              New verified international vacancies are published directly by our HR recruitment operations desk. You can submit your candidate profile to get instantly matched once suitable employer quotas open.
-            </p>
-            <a href="#lead-funnel" class="btn btn-gold" style="display: inline-flex; padding: 12px 24px; font-weight: 700;">
-              <span>Submit Candidate Profile</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </a>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <strong>Structured Dossier &amp; Trade Screening</strong>
+                  <span>Standardized CV, trade certificate, passport validity, and interview readiness checks prior to employer submission.</span>
+                </div>
+              </li>
+              <li>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <strong>Dedicated Candidate &amp; Partner Support</strong>
+                  <span>Two official HR WhatsApp desks and an integrated partner agency portal for traceable candidate submissions.</span>
+                </div>
+              </li>
+            </ul>
           </div>
-        <% } %>
-      </div>
-
-      <!-- No Results Feedback State (Shown when search/filter returns 0 items) -->
-      <div id="liveJobsNoResults" style="display: none; text-align: center; padding: 50px 24px; margin-top: 24px; border-radius: 20px; background: #FFFFFF; border: 1.5px solid #E2E8F0; box-shadow: 0 4px 20px -2px rgba(11, 25, 44, 0.06);">
-        <div style="width: 56px; height: 56px; border-radius: 50%; background: #FEF3C7; border: 1px solid #FDE68A; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
-          <i class="fa-solid fa-magnifying-glass" style="font-size: 1.5rem; color: #B45309;"></i>
         </div>
-        <h3 style="font-size: 1.35rem; color: #0B192C; margin-bottom: 8px; font-weight: 800;">No Openings Match Your Filter</h3>
-        <p style="color: #64748B; max-width: 480px; margin: 0 auto 20px auto; font-size: 0.95rem;">
-          Try adjusting your search terms or clearing your country and trade filters to see all available international vacancies.
-        </p>
-        <button type="button" class="btn btn-secondary" onclick="filterJobsLive('', '', '')" style="padding: 10px 20px; font-weight: 700;">
-          <i class="fa-solid fa-rotate-left"></i>
-          <span>Show All Openings</span>
-        </button>
       </div>
-
     </div>
   </section>
 
-  <!-- ==========================================================================
-       5. INTERACTIVE WORLD MAP & REGIONAL HUB (REPLACING 3D GLOBE)
-       ========================================================================== -->
-  <section id="world-map-hub" class="regional-hub-section">
+  <!-- ========================================================================
+       7. WHY CHOOSE NG GLOBAL
+       ======================================================================== -->
+  <section id="why-us" class="section-spacing ng-section-white">
     <div class="container">
-      
-      <div class="section-header" style="text-align: center; margin-bottom: 30px;">
-        <div class="section-badge" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8;">
-          <i class="fa-solid fa-map-location-dot"></i>
-          <span>Global Deployment Hubs</span>
-        </div>
-        <h2 class="section-title">Explore Jobs by <span class="gold-gradient-text">World Region</span></h2>
-        <p class="section-subtitle" style="max-width: 680px; margin: 0 auto;">
-          Direct recruitment programs across four dedicated overseas hubs. Select your target region to filter live openings.
-        </p>
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-shield-halved"></i> Candidate Protection</span>
+        <h2 class="section-title">Why Candidates Choose <span class="royal-gradient-text">NG Global</span></h2>
+        <p class="section-subtitle">Built on documented consent, direct official verification, and transparent recruitment workflows.</p>
       </div>
 
-      <div class="regional-hub-layout">
-        
-        <% 
-          const meCount = (typeof stats !== 'undefined' && stats.regions && typeof stats.regions.middleEast === 'number') ? stats.regions.middleEast : 0;
-          const euCount = (typeof stats !== 'undefined' && stats.regions && typeof stats.regions.europe === 'number') ? stats.regions.europe : 0;
-          const ocCount = (typeof stats !== 'undefined' && stats.regions && typeof stats.regions.oceania === 'number') ? stats.regions.oceania : 0;
-          const naCount = (typeof stats !== 'undefined' && stats.regions && typeof stats.regions.northAmerica === 'number') ? stats.regions.northAmerica : 0;
-        %>
-
-        <!-- Left: High-Definition Global Deployment Corridors Map -->
-        <div class="world-map-card-wrapper" style="position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; border-radius: 18px !important; overflow: hidden !important; background: #0B192C !important; border: 1.5px solid #CBD5E1 !important; box-shadow: 0 10px 30px rgba(11, 25, 44, 0.12) !important;">
-          <img src="/images/world-map-hubs.jpg" alt="NG Global International Deployment Hubs" class="world-map-base-img" style="width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important;" loading="lazy" />
-
-          <!-- Middle East & Gulf Hotspot -->
-          <div class="map-hotspot-pin" style="position: absolute !important; top: 45%; left: 26%; transform: translate(-50%, -50%) !important; z-index: 5 !important; display: flex !important; align-items: center !important; gap: 6px !important; background: rgba(11, 25, 44, 0.9) !important; border: 1.5px solid rgba(212, 175, 55, 0.8) !important; padding: 4px 10px !important; border-radius: 9999px !important; color: #FFFFFF !important; font-size: 0.76rem !important; font-weight: 700 !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;" onclick="filterByCountryPill('UAE', this)" title="Explore Gulf Hub (UAE, Saudi, Qatar)">
-            <span class="map-beacon-dot gold" style="width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 10px #F59E0B; flex-shrink: 0;"></span>
-            <span>Gulf Hub</span>
-            <span style="opacity: 0.85; font-size: 0.72rem; font-weight: 600;">(<%= meCount %>)</span>
-          </div>
-
-          <!-- Europe & EU Hotspot -->
-          <div class="map-hotspot-pin" style="position: absolute !important; top: 30%; left: 16%; transform: translate(-50%, -50%) !important; z-index: 5 !important; display: flex !important; align-items: center !important; gap: 6px !important; background: rgba(11, 25, 44, 0.9) !important; border: 1.5px solid rgba(56, 189, 248, 0.8) !important; padding: 4px 10px !important; border-radius: 9999px !important; color: #FFFFFF !important; font-size: 0.76rem !important; font-weight: 700 !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;" onclick="filterByCountryPill('Germany', this)" title="Explore Europe Hub (Germany, Poland, EU)">
-            <span class="map-beacon-dot cyan" style="width: 8px; height: 8px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8; flex-shrink: 0;"></span>
-            <span>Europe & EU</span>
-            <span style="opacity: 0.85; font-size: 0.72rem; font-weight: 600;">(<%= euCount %>)</span>
-          </div>
-
-          <!-- India Headquarters (Source Hub) -->
-          <div class="map-hotspot-pin" style="position: absolute !important; top: 48%; left: 33%; transform: translate(-50%, -50%) !important; z-index: 5 !important; display: flex !important; align-items: center !important; gap: 6px !important; background: rgba(8, 22, 54, 0.95) !important; border: 1.5px solid rgba(56, 189, 248, 0.9) !important; padding: 4px 10px !important; border-radius: 9999px !important; color: #FFFFFF !important; font-size: 0.76rem !important; font-weight: 700 !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;" onclick="filterByCountryPill('', this)" title="NG Global Recruitment HQ (India)">
-            <span class="map-beacon-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8; flex-shrink: 0;"></span>
-            <span>India HQ</span>
-          </div>
-
-          <!-- North America Hotspot -->
-          <div class="map-hotspot-pin" style="position: absolute !important; top: 35%; left: 78%; transform: translate(-50%, -50%) !important; z-index: 5 !important; display: flex !important; align-items: center !important; gap: 6px !important; background: rgba(11, 25, 44, 0.9) !important; border: 1.5px solid rgba(56, 189, 248, 0.8) !important; padding: 4px 10px !important; border-radius: 9999px !important; color: #FFFFFF !important; font-size: 0.76rem !important; font-weight: 700 !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;" onclick="filterByCountryPill('United States', this)" title="Explore North America (USA, Canada)">
-            <span class="map-beacon-dot cyan" style="width: 8px; height: 8px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8; flex-shrink: 0;"></span>
-            <span>USA &amp; Canada</span>
-            <span style="opacity: 0.85; font-size: 0.72rem; font-weight: 600;">(<%= naCount %>)</span>
-          </div>
-
-          <!-- Oceania & New Zealand Hotspot -->
-          <div class="map-hotspot-pin" style="position: absolute !important; top: 76%; left: 56%; transform: translate(-50%, -50%) !important; z-index: 5 !important; display: flex !important; align-items: center !important; gap: 6px !important; background: rgba(11, 25, 44, 0.9) !important; border: 1.5px solid rgba(16, 185, 129, 0.8) !important; padding: 4px 10px !important; border-radius: 9999px !important; color: #FFFFFF !important; font-size: 0.76rem !important; font-weight: 700 !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;" onclick="filterByCountryPill('New Zealand', this)" title="Explore Oceania (New Zealand & Australia)">
-            <span class="map-beacon-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; flex-shrink: 0;"></span>
-            <span>NZ &amp; Australia</span>
-            <span style="opacity: 0.85; font-size: 0.72rem; font-weight: 600;">(<%= ocCount %>)</span>
-          </div>
+      <div class="value-grid">
+        <div class="value-card">
+          <div class="value-step-num">01</div>
+          <div class="value-icon-box"><i class="fa-solid fa-building-circle-check"></i></div>
+          <h3>Verified Job Quotas</h3>
+          <p>Every vacancy published on our portal carries a unique reference ID (`NG-XXX-XXXX`) so candidates can verify role details, location, and salary terms directly with our HR desk.</p>
         </div>
 
-        <!-- Right: Interactive Region Cards with Live Database Counts -->
-        <div class="regional-cards-list">
-          
-          <!-- Middle East -->
-          <div class="regional-hub-card" onclick="filterByCountryPill('UAE', this)">
-            <div class="region-card-left">
-              <div class="region-flag-group" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                <img src="/images/flags/ae.svg" alt="UAE" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/sa.svg" alt="Saudi Arabia" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/qa.svg" alt="Qatar" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-              </div>
-              <div>
-                <h3 class="region-name">Middle East &amp; Gulf</h3>
-                <p class="region-countries-sub">UAE, Saudi Arabia, Qatar, Kuwait • Express e-Visa</p>
-              </div>
-            </div>
-            <div class="region-jobs-badge <%= meCount === 0 ? 'badge-zero' : '' %>" id="hubCountMiddleEast">
-              <%= meCount %> <%= meCount === 1 ? 'Job' : 'Jobs' %> Available
-            </div>
-          </div>
-
-          <!-- Europe & UK -->
-          <div class="regional-hub-card" onclick="filterByCountryPill('Germany', this)">
-            <div class="region-card-left">
-              <div class="region-flag-group" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                <img src="/images/flags/de.svg" alt="Germany" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/pl.svg" alt="Poland" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/eu.svg" alt="EU" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-              </div>
-              <div>
-                <h3 class="region-name">Europe &amp; EU</h3>
-                <p class="region-countries-sub">Germany, Poland, Czechia • Work Permits</p>
-              </div>
-            </div>
-            <div class="region-jobs-badge <%= euCount === 0 ? 'badge-zero' : '' %>" id="hubCountEurope">
-              <%= euCount %> <%= euCount === 1 ? 'Job' : 'Jobs' %> Available
-            </div>
-          </div>
-
-          <!-- Australia & New Zealand -->
-          <div class="regional-hub-card" onclick="filterByCountryPill('New Zealand', this)">
-            <div class="region-card-left">
-              <div class="region-flag-group" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                <img src="/images/flags/nz.svg" alt="New Zealand" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/au.svg" alt="Australia" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-              </div>
-              <div>
-                <h3 class="region-name">Australia &amp; New Zealand</h3>
-                <p class="region-countries-sub">Accredited Employer Work Visas (AEWV)</p>
-              </div>
-            </div>
-            <div class="region-jobs-badge <%= ocCount === 0 ? 'badge-zero' : '' %>" id="hubCountOceania">
-              <%= ocCount %> <%= ocCount === 1 ? 'Job' : 'Jobs' %> Available
-            </div>
-          </div>
-
-          <!-- North America -->
-          <div class="regional-hub-card" onclick="filterByCountryPill('United States', this)">
-            <div class="region-card-left">
-              <div class="region-flag-group" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                <img src="/images/flags/us.svg" alt="USA" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-                <img src="/images/flags/ca.svg" alt="Canada" class="flag-img" width="22" height="15" style="width: 22px !important; height: 15px !important; object-fit: cover !important; border-radius: 2px !important; flex-shrink: 0 !important;" />
-              </div>
-              <div>
-                <h3 class="region-name">North America</h3>
-                <p class="region-countries-sub">United States (H-2B Seasonal) &amp; Canada</p>
-              </div>
-            </div>
-            <div class="region-jobs-badge <%= naCount === 0 ? 'badge-zero' : '' %>" id="hubCountNorthAmerica">
-              <%= naCount %> <%= naCount === 1 ? 'Job' : 'Jobs' %> Available
-            </div>
-          </div>
-
+        <div class="value-card">
+          <div class="value-step-num">02</div>
+          <div class="value-icon-box"><i class="fa-solid fa-file-signature"></i></div>
+          <h3>Transparent Fee &amp; Contract Terms</h3>
+          <p>Official embassy, visa, and GAMCA medical charges are explained upfront and paid through authorized channels—alongside select 100% employer-funded project quotas.</p>
         </div>
 
+        <div class="value-card">
+          <div class="value-step-num">03</div>
+          <div class="value-icon-box"><i class="fa-solid fa-headset"></i></div>
+          <h3>End-to-End Coordinator Support</h3>
+          <p>Candidates connect directly with verified NG Global coordinators via WhatsApp or phone for interview scheduling, document checklists, and pre-departure orientation.</p>
+        </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ==========================================================================
-       6. DUAL-TRACK TIMELINES (TRANSPARENT PROCESSING SPEED)
-       ========================================================================== -->
-  <section id="timelines" class="section-spacing section-corporate-bg timeline-corporate-bg">
+  <!-- ========================================================================
+       8. RECRUITMENT PROCESS (DUAL-TRACK TIMELINES)
+       ======================================================================== -->
+  <section id="timelines" class="section-spacing ng-section-canvas">
     <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-solid fa-timeline"></i>
-          <span>Transparent Speed</span>
-        </div>
-        <h2 class="section-title">Two Distinct Processing <span class="sapphire-gradient-text">Tracks</span></h2>
-        <p class="section-subtitle">
-          We offer clear, honest deployment expectations. Compare the fast-track Gulf channel with our comprehensive Western programs.
-        </p>
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-route"></i> Step-by-Step Process</span>
+        <h2 class="section-title">How Our <span class="royal-gradient-text">Recruitment Process</span> Works</h2>
+        <p class="section-subtitle">Compare typical processing stages for Gulf e-Visas versus European and Western work permits.</p>
       </div>
 
-      <!-- Timeline Tabs Control -->
       <div class="timeline-tabs-control">
-        <button class="timeline-tab-btn active" onclick="switchTimelineTrack('gulf')">
+        <button type="button" class="timeline-tab-btn active" onclick="switchTimelineTrack('gulf')">
           <i class="fa-solid fa-bolt"></i>
           <span>Gulf Countries Track</span>
           <span class="badge-pill">1–15 Days</span>
         </button>
-        <button class="timeline-tab-btn" onclick="switchTimelineTrack('western')">
-          <i class="fa-solid fa-earth-americas"></i>
-          <span>EU, USA & New Zealand Track</span>
-          <span class="badge-pill">~3 Months</span>
+        <button type="button" class="timeline-tab-btn" onclick="switchTimelineTrack('western')">
+          <i class="fa-solid fa-earth-europe"></i>
+          <span>Europe, USA &amp; NZ Track</span>
+          <span class="badge-pill">~90 Days</span>
         </button>
       </div>
 
-      <!-- Track A: Gulf Countries (Fast Track 1-15 Days) -->
       <div id="track-gulf" class="timeline-track-container active">
-        <div class="timeline-track-card card-3d-interactive">
-          <div class="timeline-header-meta">
-            <div class="track-badge-large">
-              <i class="fa-solid fa-gas-pump"></i>
-              <div>
-                <h3>Gulf Cooperation Council (UAE, Saudi, Qatar, Kuwait, Oman)</h3>
-                <p>Express electronic e-Visa systems and direct corporate allocation quotas</p>
-              </div>
-            </div>
-            <div class="track-duration-pill duration-fast">
-              <i class="fa-solid fa-bolt"></i>
-              <span>Total Duration: 1 to 15 Days</span>
-            </div>
-          </div>
-
+        <div class="timeline-track-card">
           <div class="steps-pipeline">
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-id-card"></i></div>
               <div>
-                <span class="step-time-label">Day 1</span>
-                <h4 class="step-title">Profile Screening</h4>
-                <p class="step-desc">Trade background, passport validity check, and direct resume review.</p>
+                <span class="step-time-label">Step 1</span>
+                <h4 class="step-title">Profile &amp; CV Review</h4>
+                <p class="step-desc">Apply online or on WhatsApp with CV, experience proof, and passport scan.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-user-tie"></i></div>
               <div>
-                <span class="step-time-label">Day 2–4</span>
+                <span class="step-time-label">Step 2</span>
                 <h4 class="step-title">Employer Interview</h4>
-                <p class="step-desc">Direct client interview or practical trade test. Formal job offer letter signed.</p>
+                <p class="step-desc">Attend trade test or video interview and review written offer terms.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-stethoscope"></i></div>
               <div>
-                <span class="step-time-label">Day 5–8</span>
-                <h4 class="step-title">Medical & e-Visa</h4>
-                <p class="step-desc">GAMCA medical test and electronic ministry visa approval submission.</p>
+                <span class="step-time-label">Step 3</span>
+                <h4 class="step-title">Medical &amp; e-Visa</h4>
+                <p class="step-desc">Authorized GAMCA medical clearance and electronic employer visa filing.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-plane-departure"></i></div>
               <div>
-                <span class="step-time-label">Day 9–15</span>
-                <h4 class="step-title">Visa Handover & Fly</h4>
-                <p class="step-desc">Candidate verifies visa on official portal, completes direct embassy processing, and boards flight.</p>
+                <span class="step-time-label">Step 4</span>
+                <h4 class="step-title">Visa Verification &amp; Fly</h4>
+                <p class="step-desc">Verify visa status on official portals, complete orientation, and depart.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Track B: Western Nations (Comprehensive 3 Months) -->
       <div id="track-western" class="timeline-track-container">
-        <div class="timeline-track-card card-3d-interactive">
-          <div class="timeline-header-meta">
-            <div class="track-badge-large">
-              <i class="fa-solid fa-monument"></i>
-              <div>
-                <h3>Europe, United States & New Zealand</h3>
-                <p>Consular labor market certifications, work permits & embassy biometric verification</p>
-              </div>
-            </div>
-            <div class="track-duration-pill duration-standard">
-              <i class="fa-solid fa-clock"></i>
-              <span>Total Duration: Approx. 3 Months (90 Days)</span>
-            </div>
-          </div>
-
+        <div class="timeline-track-card">
           <div class="steps-pipeline">
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-certificate"></i></div>
               <div>
-                <span class="step-time-label">Month 1</span>
-                <h4 class="step-title">Trade Assessment</h4>
-                <p class="step-desc">Skills translation, criminal record clearance, and employer quota filing.</p>
+                <span class="step-time-label">Stage 1</span>
+                <h4 class="step-title">Dossier &amp; Assessment</h4>
+                <p class="step-desc">Document compilation, trade verification, and employer quota matching.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-landmark"></i></div>
               <div>
-                <span class="step-time-label">Month 2</span>
-                <h4 class="step-title">Work Permit Grant</h4>
-                <p class="step-desc">Labor Ministry work approval issued (e.g. ZAV Germany, AEWV New Zealand).</p>
+                <span class="step-time-label">Stage 2</span>
+                <h4 class="step-title">Work Permit Filing</h4>
+                <p class="step-desc">Employer submits labor ministry authorization for work permit approval.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-fingerprint"></i></div>
               <div>
-                <span class="step-time-label">Month 2.5</span>
+                <span class="step-time-label">Stage 3</span>
                 <h4 class="step-title">Embassy Biometrics</h4>
-                <p class="step-desc">Direct consulate appointment for biometric enrollment and passport submission.</p>
+                <p class="step-desc">Consulate submission and biometric appointment at authorized visa center.</p>
               </div>
             </div>
             <div class="step-node">
               <div class="step-circle"><i class="fa-solid fa-passport"></i></div>
               <div>
-                <span class="step-time-label">Month 3</span>
-                <h4 class="step-title">Stamped Visa & Fly</h4>
-                <p class="step-desc">National work visa stamped in passport. Direct embassy flight dispatch.</p>
+                <span class="step-time-label">Stage 4</span>
+                <h4 class="step-title">Stamped Visa &amp; Mobilization</h4>
+                <p class="step-desc">Work visa issued in passport followed by travel and onboarding briefing.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ==========================================================================
-       7. ABSOLUTE CANDIDATE TRUST (WHY NG GLOBAL)
-       ========================================================================== -->
-  <section id="why-us" class="section-spacing section-corporate-bg trust-corporate-bg">
+  <!-- ========================================================================
+       9. STAY SAFE ONLINE INSPIRED ANTI-FRAUD & VERIFICATION PROTOCOL
+       ======================================================================== -->
+  <section id="fraud-advisory" class="fraud-banner-section">
     <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-solid fa-handshake"></i>
-          <span>Candidate Protection</span>
+      <div class="fraud-banner-content">
+        <div class="fraud-icon-shield">
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
-        <h2 class="section-title">Why Global Workers Choose <span class="gold-gradient-text">NG Global</span></h2>
-        <p class="section-subtitle">
-          We operate with 100% financial clarity, official receipts, and direct embassy processing.
-        </p>
-      </div>
-
-      <div class="value-grid">
-        
-        <!-- Card 1 -->
-        <div class="glass-card-premium value-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 34px 26px !important;">
-          <div class="value-step-num" style="color: #E2E8F0 !important; font-weight: 900 !important;">01</div>
-          <div class="value-icon-box" style="background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(212,175,55,0.15) 100%) !important; border: 1px solid rgba(212,175,55,0.4) !important; color: #B45309 !important;">
-            <i class="fa-solid fa-network-wired"></i>
-          </div>
-          <h3 style="color: #0B192C !important; font-size: 1.32rem !important; font-weight: 800 !important; margin-bottom: 12px !important;">Global Network</h3>
-          <p style="color: #475569 !important; font-size: 0.92rem !important; line-height: 1.68 !important;">
-            Direct corporate tie-ups with tier-1 construction contractors, logistics operators, hospitality chains, and industrial factories worldwide. Zero unverified sub-agents.
+        <div class="fraud-text-box">
+          <div class="fraud-eyebrow-pill">CANDIDATE SAFETY &amp; VERIFICATION PROTOCOL</div>
+          <h3>Verify Before You Pay: Protect Yourself from Unauthorized Agents</h3>
+          <p>
+            Official visa fees and GAMCA medical exams are processed through authorized clinics and embassies. Never transfer cash to personal accounts of unverified middlemen. Always confirm job codes and recruiter identity directly with NG Global.
           </p>
-          <div>
-            <span class="value-pill" style="background: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0B192C !important; font-weight: 700 !important;"><i class="fa-solid fa-check" style="color: #059669;"></i> 150+ Direct Employer Partners</span>
+          <div class="fraud-safety-checklist">
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Verify every job code directly on <strong>ngglobalmp.in/jobs</strong></span>
+            </div>
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Official WhatsApp &amp; Helpline numbers: <strong><%= homePhonePrimary %></strong> &amp; <strong><%= homePhoneSecondary %></strong></span>
+            </div>
+            <div class="fraud-safety-item">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Official verification email: <strong><%= homeEmail %></strong></span>
+            </div>
           </div>
         </div>
-
-        <!-- Card 2 -->
-        <div class="glass-card-premium value-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 34px 26px !important;">
-          <div class="value-step-num" style="color: #E2E8F0 !important; font-weight: 900 !important;">02</div>
-          <div class="value-icon-box" style="background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(212,175,55,0.15) 100%) !important; border: 1px solid rgba(212,175,55,0.4) !important; color: #B45309 !important;">
-            <i class="fa-solid fa-building-circle-check"></i>
-          </div>
-          <h3 style="color: #0B192C !important; font-size: 1.32rem !important; font-weight: 800 !important; margin-bottom: 12px !important;">Verified Employers</h3>
-          <p style="color: #475569 !important; font-size: 0.92rem !important; line-height: 1.68 !important;">
-            Every single job order is authenticated by government labor ministries and embassy attested. Guaranteed food, accommodation, health insurance, and paid overtime explicitly written in contracts.
-          </p>
-          <div>
-            <span class="value-pill" style="background: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0B192C !important; font-weight: 700 !important;"><i class="fa-solid fa-file-contract" style="color: #059669;"></i> Ministry Attested Contracts</span>
-          </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="glass-card-premium value-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 34px 26px !important;">
-          <div class="value-step-num" style="color: #E2E8F0 !important; font-weight: 900 !important;">03</div>
-          <div class="value-icon-box" style="background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(212,175,55,0.15) 100%) !important; border: 1px solid rgba(212,175,55,0.4) !important; color: #B45309 !important;">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <h3 style="color: #0B192C !important; font-size: 1.32rem !important; font-weight: 800 !important; margin-bottom: 12px !important;">Transparent Fees &amp; Company Quotas</h3>
-          <p style="color: #475569 !important; font-size: 0.92rem !important; line-height: 1.68 !important;">
-            Unlike middle-brokers who demand cash advances, NG Global provides written agreements and regulated milestone charges. In addition, select high-demand project quotas are 100% Employer-Funded with zero fees for candidates.
-          </p>
-          <div>
-            <span class="value-pill" style="background: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0B192C !important; font-weight: 700 !important;"><i class="fa-solid fa-lock" style="color: #059669;"></i> Transparent Agreement &amp; No Hidden Surcharges</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  <!-- ==========================================================================
-       7B. RECRUITMENT PARTNER & SUB-AGENT NETWORK SHOWCASE
-       ========================================================================== -->
-  <section id="agent-network" class="section-spacing" style="background: radial-gradient(circle at 50% 20%, rgba(8, 26, 60, 0.8) 0%, rgba(2, 6, 18, 0.98) 100%); border-top: 1px solid rgba(212, 175, 55, 0.2); border-bottom: 1px solid rgba(255, 255, 255, 0.08); position: relative;">
-    <div class="container">
-      
-      <div class="section-header" style="text-align: center; max-width: 800px; margin: 0 auto 48px auto;">
-        <div class="section-badge" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8;">
-          <i class="fa-solid fa-handshake"></i>
-          <span>Authorized Partner Agency Network</span>
-        </div>
-        <h2 class="section-title" style="font-size: 2.2rem; color: #FFFFFF !important;">
-          Empowering Recruitment Partners with <span class="gold-gradient-text" style="background: linear-gradient(135deg, #FDE047 0%, #F59E0B 50%, #D97706 100%) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; color: #F59E0B;">Intelligent Candidate Command</span>
-        </h2>
-        <p class="section-subtitle" style="font-size: 1.05rem; line-height: 1.7; color: #CBD5E1 !important;">
-          Are you a licensed manpower agency, trade test center, or sourcing associate? Partner with NG Global to access verified international employer quotas with automated single-PDF dossier compilation and real-time candidate analytics.
-        </p>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px;">
-        
-        <div class="glass-card-premium card-3d-interactive" style="padding: 28px 24px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(15, 23, 42, 0.85);">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(212, 175, 55, 0.15); border: 1px solid rgba(212, 175, 55, 0.35); display: flex; align-items: center; justify-content: center; color: var(--gold-primary); font-size: 1.3rem; margin-bottom: 18px;">
-            <i class="fa-solid fa-file-pdf"></i>
-          </div>
-          <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 10px 0; font-weight: 700;">Consolidated Dossier Engine</h3>
-          <p style="font-size: 0.88rem; color: #94A3B8; line-height: 1.6; margin: 0;">
-            Upload CVs, test certificates, and passport copies. Our engine compresses images and compiles a single embassy-ready PDF dossier named after the candidate.
-          </p>
-        </div>
-
-        <div class="glass-card-premium card-3d-interactive" style="padding: 28px 24px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(15, 23, 42, 0.85);">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); display: flex; align-items: center; justify-content: center; color: #38bdf8; font-size: 1.3rem; margin-bottom: 18px;">
-            <i class="fa-solid fa-chart-pie"></i>
-          </div>
-          <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 10px 0; font-weight: 700;">Live Candidate Analytics</h3>
-          <p style="font-size: 0.88rem; color: #94A3B8; line-height: 1.6; margin: 0;">
-            Track your candidate volume across destination countries (Saudi Arabia, UAE, Qatar, Europe), trade specializations, and GAMCA medical fitness in real-time.
-          </p>
-        </div>
-
-        <div class="glass-card-premium card-3d-interactive" style="padding: 28px 24px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(15, 23, 42, 0.85);">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; color: #34d399; font-size: 1.3rem; margin-bottom: 18px;">
-            <i class="fa-solid fa-globe"></i>
-          </div>
-          <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 10px 0; font-weight: 700;">Dedicated Subdomain URL</h3>
-          <p style="font-size: 0.88rem; color: #94A3B8; line-height: 1.6; margin: 0;">
-            Receive a co-branded public landing link (e.g. <code>agency.ngglobalmp.in</code>). Candidates submitting applications are automatically credited to your agency account.
-          </p>
-        </div>
-
-        <div class="glass-card-premium card-3d-interactive" style="padding: 28px 24px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(15, 23, 42, 0.85);">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); display: flex; align-items: center; justify-content: center; color: #c084fc; font-size: 1.3rem; margin-bottom: 18px;">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 10px 0; font-weight: 700;">Direct Quotas &amp; Integrity</h3>
-          <p style="font-size: 0.88rem; color: #94A3B8; line-height: 1.6; margin: 0;">
-            Work with ministry verified job orders. Zero bogus promises, direct embassy visa processing, and prompt settlement of authorized referral bonuses.
-          </p>
-        </div>
-
-      </div>
-
-      <!-- Partner Portal Access Banner -->
-      <div style="background: linear-gradient(135deg, rgba(8, 22, 54, 0.95) 0%, rgba(3, 10, 26, 0.98) 100%); border: 1.5px solid rgba(212, 175, 55, 0.35); border-radius: 18px; padding: 28px 36px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-            <span style="font-size: 1.25rem; font-weight: 800; color: #fff;">Already a Registered Recruitment Partner?</span>
-            <span style="background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">Active Network</span>
-          </div>
-          <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0;">
-            Access your executive dashboard to review candidate analytics, export rosters, and track visa stamping milestones.
-          </p>
-        </div>
-
-        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-          <a href="<%= typeof agentLoginUrl !== 'undefined' ? agentLoginUrl : '/agent/login' %>" class="btn btn-gold" style="padding: 12px 24px; font-size: 0.95rem;">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span>Agent Partner Login</span>
-          </a>
-          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global,%20we%20want%20to%20partner%20as%20an%20Overseas%20Recruitment%20Agency" target="_blank" class="btn" style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 12px 20px; font-size: 0.95rem; text-decoration: none; border-radius: 10px; font-weight: 600;">
+        <div class="fraud-verify-actions">
+          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I want to verify an official job code or recruiter claim.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
             <i class="fa-brands fa-whatsapp"></i>
-            <span>Partner Inquiries</span>
+            <span>Verify: <%= homePhonePrimary %></span>
+          </a>
+          <a href="https://wa.me/<%= homeWaSecondary %>?text=<%= encodeURIComponent('Hello NG Global, I want to verify an official job code or recruiter claim.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
+            <span>Desk 2: <%= homePhoneSecondary %></span>
           </a>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- ==========================================================================
-       8. WORKER SUCCESS STORIES (TESTIMONIALS)
-       ========================================================================== -->
-  <section id="testimonials" class="testimonials-section section-spacing section-corporate-bg testimonials-corporate-bg">
+  <!-- ========================================================================
+       10. GENERAL ELIGIBILITY ASSESSMENT & CONTACT CTA
+       ======================================================================== -->
+  <section id="lead-funnel" class="section-spacing ng-section-white">
     <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-solid fa-star"></i>
-          <span>Worker Testimonials</span>
-        </div>
-        <h2 class="section-title">Trusted by Thousands of <span class="gold-gradient-text">Overseas Tradesmen</span></h2>
-        <p class="section-subtitle">
-          Real feedback from skilled personnel deployed to leading infrastructure and industrial employers worldwide.
-        </p>
-      </div>
-
-      <div class="testimonials-grid">
-        
-        <!-- Story 1 -->
-        <div class="glass-card-premium testimonial-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 28px !important;">
-          <div class="testimonial-quote-icon" style="color: #F59E0B !important; opacity: 0.45 !important; font-size: 2.2rem; line-height: 1; margin-bottom: 12px;"><i class="fa-solid fa-quote-left"></i></div>
-          <div class="testimonial-stars" style="color: #F59E0B !important; font-size: 0.85rem; margin-bottom: 14px; display: flex; gap: 4px;">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-          </div>
-          <p class="testimonial-text" style="color: #334155 !important; font-size: 0.92rem !important; line-height: 1.68 !important; font-style: italic !important; margin-bottom: 24px;">
-            "NG Global gave me a clear written fee agreement with zero hidden charges. My visa and GAMCA fees were paid directly to official clinics. Today I drive heavy trailer trucks in Dammam earning 3,800 SAR with free housing!"
-          </p>
-          <div class="testimonial-author-box" style="border-top: 1px solid #E2E8F0 !important; padding-top: 16px; display: flex; align-items: center; gap: 14px;">
-            <div class="author-avatar-badge" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #1E40AF 0%, #B45309 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">RK</div>
-            <div class="author-details">
-              <h5 style="color: #0B192C !important; font-weight: 800 !important; font-size: 0.98rem !important; margin: 0 0 2px 0;">Rajesh Kumar</h5>
-              <p style="color: #64748B !important; font-size: 0.82rem !important; margin: 0;">Heavy Trailer Driver • Saudi Arabia (NEOM)</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Story 2 -->
-        <div class="glass-card-premium testimonial-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 28px !important;">
-          <div class="testimonial-quote-icon" style="color: #F59E0B !important; opacity: 0.45 !important; font-size: 2.2rem; line-height: 1; margin-bottom: 12px;"><i class="fa-solid fa-quote-left"></i></div>
-          <div class="testimonial-stars" style="color: #F59E0B !important; font-size: 0.85rem; margin-bottom: 14px; display: flex; gap: 4px;">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-          </div>
-          <p class="testimonial-text" style="color: #334155 !important; font-size: 0.92rem !important; line-height: 1.68 !important; font-style: italic !important; margin-bottom: 24px;">
-            "Getting a European work permit seemed difficult until NG Global matched my 6G pipe welding certifications directly with a Polish and German industrial contractor. Transparent guidance and embassy appointment support."
-          </p>
-          <div class="testimonial-author-box" style="border-top: 1px solid #E2E8F0 !important; padding-top: 16px; display: flex; align-items: center; gap: 14px;">
-            <div class="author-avatar-badge" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #059669 0%, #10B981 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">MA</div>
-            <div class="author-details">
-              <h5 style="color: #0B192C !important; font-weight: 800 !important; font-size: 0.98rem !important; margin: 0 0 2px 0;">Mohd. Aslam Ansari</h5>
-              <p style="color: #64748B !important; font-size: 0.82rem !important; margin: 0;">6G Pipe Welder • Germany & Poland</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Story 3 -->
-        <div class="glass-card-premium testimonial-card card-3d-interactive" style="background: #FFFFFF !important; border: 1.5px solid #E2E8F0 !important; box-shadow: 0 4px 16px rgba(11,25,44,0.06) !important; border-radius: 18px !important; padding: 28px !important;">
-          <div class="testimonial-quote-icon" style="color: #F59E0B !important; opacity: 0.45 !important; font-size: 2.2rem; line-height: 1; margin-bottom: 12px;"><i class="fa-solid fa-quote-left"></i></div>
-          <div class="testimonial-stars" style="color: #F59E0B !important; font-size: 0.85rem; margin-bottom: 14px; display: flex; gap: 4px;">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-          </div>
-          <p class="testimonial-text" style="color: #334155 !important; font-size: 0.92rem !important; line-height: 1.68 !important; font-style: italic !important; margin-bottom: 24px;">
-            "Applied through the WhatsApp intake for Dubai logistics. The executive verified my credentials and matched me with a Dubai fulfillment hub with free accommodation. My visa was approved in 11 days!"
-          </p>
-          <div class="testimonial-author-box" style="border-top: 1px solid #E2E8F0 !important; padding-top: 16px; display: flex; align-items: center; gap: 14px;">
-            <div class="author-avatar-badge" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">GS</div>
-            <div class="author-details">
-              <h5 style="color: #0B192C !important; font-weight: 800 !important; font-size: 0.98rem !important; margin: 0 0 2px 0;">Gurpreet Singh</h5>
-              <p style="color: #64748B !important; font-size: 0.82rem !important; margin: 0;">Warehouse Inventory Lead • UAE (Dubai)</p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================================
-       9. GENERAL ELIGIBILITY ASSESSMENT WIZARD (OPTIONAL FULL MATCH)
-       ========================================================================== -->
-  <section id="lead-funnel" class="section-spacing">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-brands fa-whatsapp"></i>
-          <span>Personal Assessment</span>
-        </div>
-        <h2 class="section-title">Check Your Overseas <span class="gold-gradient-text">Eligibility</span></h2>
-        <p class="section-subtitle">
-          Not sure which opening matches your trade experience? Complete this 30-second assessment for personal WhatsApp guidance.
-        </p>
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-brands fa-whatsapp"></i> Quick Career Matching</span>
+        <h2 class="section-title">Check Your Overseas <span class="royal-gradient-text">Eligibility</span></h2>
+        <p class="section-subtitle">Not sure which vacancy fits best? Complete this 3-step assessment and connect directly with our HR desk.</p>
       </div>
 
       <div class="funnel-wrapper">
@@ -957,42 +644,36 @@
 
         <!-- STEP 1 -->
         <div id="panelStep1" class="funnel-step-panel active">
-          <h3 class="panel-question-title" style="color: #FFFFFF !important; font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 800; margin-bottom: 10px;">Step 1: What is your primary skill or trade?</h3>
-          <p class="panel-question-desc" style="color: #94A3B8 !important; font-size: 0.95rem; margin-bottom: 26px;">Select the occupational category that best matches your experience.</p>
+          <h3 class="panel-question-title">Step 1: Select Your Primary Trade or Sector</h3>
+          <p class="panel-question-desc">Choose the work category that matches your experience.</p>
           <div class="trade-options-grid">
-            <div class="trade-card-btn selected" onclick="selectTrade(this, 'Construction & Infrastructure')">
-              <i class="fa-solid fa-trowel-bricks trade-card-icon"></i>
+            <button type="button" class="trade-card-btn selected" onclick="selectTrade(this, 'Manufacturing & Industrial')">
+              <span class="trade-card-icon"><i class="fa-solid fa-industry"></i></span>
+              <span class="trade-card-name">Manufacturing &amp; Packing</span>
+            </button>
+            <button type="button" class="trade-card-btn" onclick="selectTrade(this, 'Logistics & Heavy Driving')">
+              <span class="trade-card-icon"><i class="fa-solid fa-truck"></i></span>
+              <span class="trade-card-name">Logistics &amp; Drivers</span>
+            </button>
+            <button type="button" class="trade-card-btn" onclick="selectTrade(this, 'Hospitality & Catering')">
+              <span class="trade-card-icon"><i class="fa-solid fa-utensils"></i></span>
+              <span class="trade-card-name">Hospitality &amp; Events</span>
+            </button>
+            <button type="button" class="trade-card-btn" onclick="selectTrade(this, 'Electrical, Plumbing & MEP')">
+              <span class="trade-card-icon"><i class="fa-solid fa-wrench"></i></span>
+              <span class="trade-card-name">Electrical &amp; MEP</span>
+            </button>
+            <button type="button" class="trade-card-btn" onclick="selectTrade(this, 'Construction & Infrastructure')">
+              <span class="trade-card-icon"><i class="fa-solid fa-trowel-bricks"></i></span>
               <span class="trade-card-name">Construction</span>
-              <span class="trade-card-badge">High Demand</span>
-            </div>
-            <div class="trade-card-btn" onclick="selectTrade(this, 'Hospitality & Catering')">
-              <i class="fa-solid fa-utensils trade-card-icon"></i>
-              <span class="trade-card-name">Hospitality</span>
-              <span class="trade-card-badge">Employer-Sponsored</span>
-            </div>
-            <div class="trade-card-btn" onclick="selectTrade(this, 'Logistics & Heavy Driving')">
-              <i class="fa-solid fa-truck-fast trade-card-icon"></i>
-              <span class="trade-card-name">Logistics</span>
-              <span class="trade-card-badge">Express Processing</span>
-            </div>
-            <div class="trade-card-btn" onclick="selectTrade(this, 'Manufacturing & Industrial')">
-              <i class="fa-solid fa-industry trade-card-icon"></i>
-              <span class="trade-card-name">Manufacturing</span>
-              <span class="trade-card-badge">Active Quotas</span>
-            </div>
-            <div class="trade-card-btn" onclick="selectTrade(this, 'Electrical, Plumbing & MEP')">
-              <i class="fa-solid fa-plug-circle-bolt trade-card-icon"></i>
-              <span class="trade-card-name">MEP / Technical</span>
-              <span class="trade-card-badge">High Salary</span>
-            </div>
-            <div class="trade-card-btn" onclick="selectTrade(this, 'Other Skilled Trades')">
-              <i class="fa-solid fa-screwdriver-wrench trade-card-icon"></i>
-              <span class="trade-card-name">Other Trades</span>
-              <span class="trade-card-badge">Open Categories</span>
-            </div>
+            </button>
+            <button type="button" class="trade-card-btn" onclick="selectTrade(this, 'Oil & Gas')">
+              <span class="trade-card-icon"><i class="fa-solid fa-gas-pump"></i></span>
+              <span class="trade-card-name">Oil &amp; Gas</span>
+            </button>
           </div>
           <div class="funnel-nav-actions" style="justify-content: flex-end;">
-            <button type="button" class="btn btn-gold" onclick="goToStep(2)">
+            <button type="button" class="btn btn-primary-corporate" onclick="goToStep(2)">
               <span>Next: Select Destination</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1001,56 +682,53 @@
 
         <!-- STEP 2 -->
         <div id="panelStep2" class="funnel-step-panel">
-          <h3 class="panel-question-title" style="color: #FFFFFF !important; font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 800; margin-bottom: 10px;">Step 2: Where do you want to work?</h3>
-          <p class="panel-question-desc" style="color: #94A3B8 !important; font-size: 0.95rem; margin-bottom: 26px;">Choose your preferred international region for visa sponsorship.</p>
+          <h3 class="panel-question-title">Step 2: Preferred Destination Region</h3>
+          <p class="panel-question-desc">Where would you like to pursue overseas work?</p>
           <div class="dest-options-grid">
-            <div class="dest-card-btn selected" onclick="selectDest(this, 'Gulf Countries (UAE, Saudi, Qatar)')">
-              <div class="dest-flag-icon">⚡</div>
+            <button type="button" class="dest-card-btn selected" onclick="selectDest(this, 'Europe (Germany, Netherlands, Luxembourg, Norway)')">
+              <span class="dest-flag-icon">🇪🇺</span>
               <div class="dest-info">
-                <h4>Gulf Countries</h4>
-                <p>UAE, Saudi Arabia, Qatar, Kuwait, Oman</p>
-                <span class="dest-badge-time time-badge-fast"><i class="fa-solid fa-bolt"></i> 1 to 15 Days Fast-Track</span>
+                <h4>Europe &amp; Schengen</h4>
+                <p>Germany, Netherlands, Luxembourg, Norway</p>
               </div>
-            </div>
-            <div class="dest-card-btn" onclick="selectDest(this, 'Europe (Germany, Poland, UK)')">
-              <div class="dest-flag-icon">🇪🇺</div>
+            </button>
+            <button type="button" class="dest-card-btn" onclick="selectDest(this, 'Gulf Countries (UAE, Saudi, Qatar)')">
+              <span class="dest-flag-icon">🇦🇪</span>
               <div class="dest-info">
-                <h4>Europe</h4>
-                <p>Germany, Poland, Czechia, Romania</p>
-                <span class="dest-badge-time time-badge-std"><i class="fa-solid fa-clock"></i> ~3 Months Processing</span>
+                <h4>Gulf &amp; Middle East</h4>
+                <p>UAE, Saudi Arabia, Qatar, Kuwait</p>
               </div>
-            </div>
-            <div class="dest-card-btn" onclick="selectDest(this, 'United States (H-2B / Industry)')">
-              <div class="dest-flag-icon">🇺🇸</div>
+            </button>
+            <button type="button" class="dest-card-btn" onclick="selectDest(this, 'Singapore & Asia')">
+              <span class="dest-flag-icon">🇸🇬</span>
               <div class="dest-info">
-                <h4>United States</h4>
-                <p>H-2B Seasonal, Construction & Logistics</p>
-                <span class="dest-badge-time time-badge-std"><i class="fa-solid fa-clock"></i> ~3 Months Processing</span>
+                <h4>Singapore</h4>
+                <p>Work Permit, S-Pass &amp; E-Pass</p>
               </div>
-            </div>
-            <div class="dest-card-btn" onclick="selectDest(this, 'New Zealand & Australia')">
-              <div class="dest-flag-icon">🇳🇿</div>
+            </button>
+            <button type="button" class="dest-card-btn" onclick="selectDest(this, 'USA / New Zealand / Australia')">
+              <span class="dest-flag-icon">🌍</span>
               <div class="dest-info">
-                <h4>New Zealand / Australia</h4>
-                <p>Accredited Employer Work Visa Programs</p>
-                <span class="dest-badge-time time-badge-std"><i class="fa-solid fa-clock"></i> ~3 Months Processing</span>
+                <h4>USA, New Zealand &amp; Australia</h4>
+                <p>Skilled &amp; seasonal work programs</p>
               </div>
-            </div>
+            </button>
           </div>
           <div class="funnel-nav-actions">
             <button type="button" class="btn btn-secondary" onclick="goToStep(1)">
               <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
             </button>
-            <button type="button" class="btn btn-gold" onclick="goToStep(3)">
-              <span>Next: Contact Details</span> <i class="fa-solid fa-arrow-right"></i>
+            <button type="button" class="btn btn-primary-corporate" onclick="goToStep(3)">
+              <span>Next: Contact Details</span>
+              <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
         </div>
 
         <!-- STEP 3 -->
         <div id="panelStep3" class="funnel-step-panel">
-          <h3 class="panel-question-title" style="color: #FFFFFF !important; font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 800; margin-bottom: 10px;">Step 3: Your Contact Details</h3>
-          <p class="panel-question-desc" style="color: #94A3B8 !important; font-size: 0.95rem; margin-bottom: 26px;">We will verify your profile and connect you directly to our official career executive on WhatsApp.</p>
+          <h3 class="panel-question-title">Step 3: Your Contact Details</h3>
+          <p class="panel-question-desc">Submit your details to save your profile and open WhatsApp with our coordinator.</p>
           <form id="leadCaptureForm" onsubmit="handleFormSubmission(event)">
             <div class="contact-form-grid">
               <div class="form-group">
@@ -1058,20 +736,20 @@
                 <input type="text" id="candidateName" class="form-input-box" placeholder="e.g. Ramesh Patel" autocomplete="name" required />
               </div>
               <div class="form-group">
-                <label class="form-label" for="candidatePhone">WhatsApp Phone Number *</label>
-                <input type="tel" id="candidatePhone" class="form-input-box" placeholder="e.g. 9876543210" inputmode="numeric" autocomplete="tel" required />
+                <label class="form-label" for="candidatePhone">WhatsApp / Mobile Number *</label>
+                <input type="tel" id="candidatePhone" class="form-input-box" placeholder="e.g. +91 98765 43210" inputmode="tel" autocomplete="tel" required />
               </div>
               <div class="form-group">
-                <label class="form-label" for="candidateExp">Years of Trade Experience</label>
+                <label class="form-label" for="candidateExp">Total Experience</label>
                 <select id="candidateExp" class="form-input-box">
-                  <option value="1 to 2 Years">1 to 2 Years (Junior)</option>
-                  <option value="3 to 5 Years" selected>3 to 5 Years (Experienced)</option>
-                  <option value="5+ Years GCC / Overseas">5+ Years (Overseas Returned / Senior)</option>
-                  <option value="Fresher with Certificate">Fresher with Trade ITI / Diploma</option>
+                  <option value="Fresher / Initial Trade">Fresher / Trainee</option>
+                  <option value="1 to 2 Years">1 to 2 Years</option>
+                  <option value="3 to 5 Years" selected>3 to 5 Years Experience</option>
+                  <option value="5+ Years GCC / Overseas">5+ Years (Overseas Returned)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="candidateCity">Your Current City / State</label>
+                <label class="form-label" for="candidateCity">Current City / State</label>
                 <input type="text" id="candidateCity" class="form-input-box" placeholder="e.g. Surat, Gujarat" autocomplete="address-level2" />
               </div>
             </div>
@@ -1079,127 +757,43 @@
               <button type="button" class="btn btn-secondary" onclick="goToStep(2)">
                 <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
               </button>
-              <button type="submit" class="btn btn-whatsapp" style="font-size: 1.02rem; padding: 16px 28px; width: 100%;">
-                <i class="fa-brands fa-whatsapp" style="font-size: 1.3rem;"></i>
-                <span>Check Eligibility &amp; Connect with Recruiter</span>
+              <button type="submit" class="btn btn-whatsapp" style="flex: 1; justify-content: center; min-height: 50px;">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Submit &amp; Connect on WhatsApp</span>
               </button>
             </div>
           </form>
         </div>
-
       </div>
     </div>
   </section>
 
-  <!-- ==========================================================================
-       10. ANTI-FRAUD ADVISORY & VERIFIED CHANNELS BANNER
-       ========================================================================== -->
-  <section id="fraud-advisory" class="fraud-banner-section">
+  <!-- ========================================================================
+       11. CONTACT & WHATSAPP CTA BAND
+       ======================================================================== -->
+  <section id="contact" class="section-spacing ng-section-canvas">
     <div class="container">
-      <div class="fraud-banner-content">
-        <div class="fraud-icon-shield">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div class="fraud-text-box">
-          <div class="fraud-eyebrow-pill">STAY SAFE ONLINE &bull; CANDIDATE SAFETY PROTOCOL</div>
-          <h3>Verify Before You Pay: Protect Yourself from Fraudulent Sub-Agents</h3>
-          <p>
-            NG Global Manpower Services coordinates direct, verified international employment opportunities. Official visa processing, employer trade tests, and authorized GAMCA medicals are always verified through official channels—never transfer cash to unverified personal accounts.
+      <div class="ng-contact-band">
+        <div>
+          <span class="section-badge"><i class="fa-solid fa-phone-volume"></i> Direct HR Desks</span>
+          <h2 class="section-title" style="margin-bottom: 10px;">Ready to Discuss Your Overseas Career?</h2>
+          <p class="section-subtitle" style="margin: 0;">
+            Connect directly with NG Global Manpower Services on our verified WhatsApp numbers or email <strong><%= homeEmail %></strong>.
           </p>
-          <div class="fraud-safety-checklist">
-            <div class="fraud-safety-item">
-              <i class="fa-solid fa-circle-check"></i>
-              <span>Verify Job Codes directly on <strong>ngglobalmp.in/jobs</strong></span>
-            </div>
-            <div class="fraud-safety-item">
-              <i class="fa-solid fa-circle-check"></i>
-              <span>Only trust our 2 official desks: <strong><%= (typeof settings !== 'undefined' && settings.helplinePhone ? settings.helplinePhone : '+91 80800 25670') %></strong> &amp; <strong><%= (typeof settings !== 'undefined' && settings.helplinePhoneSecondary ? settings.helplinePhoneSecondary : '+91 89289 39343') %></strong></span>
-            </div>
-            <div class="fraud-safety-item">
-              <i class="fa-solid fa-circle-check"></i>
-              <span>Embassy &amp; GAMCA fees go to authorized clinics/embassies</span>
-            </div>
-          </div>
         </div>
-        <div class="fraud-verify-actions">
-          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumber ? settings.whatsappNumber : '918080025670' %>?text=Hello%20NG%20Global,%20I%20want%20to%20verify%20a%20recruitment%20agent%20claim." target="_blank" class="btn btn-whatsapp">
+        <div class="ng-contact-band-actions">
+          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss overseas job opportunities.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
             <i class="fa-brands fa-whatsapp"></i>
-            <span>Verify Desk 1</span>
+            <span>WhatsApp: <%= homePhonePrimary %></span>
           </a>
-          <a href="https://wa.me/<%= typeof settings !== 'undefined' && settings.whatsappNumberSecondary ? settings.whatsappNumberSecondary : '918928939343' %>?text=Hello%20NG%20Global,%20I%20want%20to%20verify%20a%20recruitment%20agent%20claim." target="_blank" class="btn btn-secondary">
+          <a href="https://wa.me/<%= homeWaSecondary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss overseas job opportunities.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
             <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
-            <span>Verify Desk 2</span>
+            <span>Desk 2: <%= homePhoneSecondary %></span>
           </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================================================
-       11. FAQ ACCORDION
-       ========================================================================== -->
-  <section id="faq" class="section-spacing">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-solid fa-circle-question"></i>
-          <span>Common Queries</span>
-        </div>
-        <h2 class="section-title">Frequently Asked <span class="gold-gradient-text">Questions</span></h2>
-        <p class="section-subtitle">
-          Everything you need to know about our candidate coordination, employer allocations, and official embassy processing.
-        </p>
-      </div>
-
-      <div class="faq-grid">
-        <div class="faq-item active">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            <span>How are NG Global agency service charges structured?</span>
-            <i class="fa-solid fa-chevron-down faq-icon-arrow"></i>
-          </div>
-          <div class="faq-answer">
-            NG Global operates with transparent, government-compliant service charges. We do not demand unaccounted advance deposits. Once you register, our career executive coordinates 1-on-1 on WhatsApp to evaluate your trade credentials and explain the exact milestone-based fee structure before you commit. In addition, we regularly offer 100% Company-Sponsored Quotas where overseas employers cover all agency expenses for selected trades.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            <span>Why are some international jobs completely free with zero service charges?</span>
-            <i class="fa-solid fa-chevron-down faq-icon-arrow"></i>
-          </div>
-          <div class="faq-answer">
-            A select few international positions have zero service charges because overseas principal companies fully sponsor the recruitment and hiring costs directly to us for those specific project quotas. In these specific cases, candidates do not pay any service charges.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            <span>How do official visa application and processing payments work?</span>
-            <i class="fa-solid fa-chevron-down faq-icon-arrow"></i>
-          </div>
-          <div class="faq-answer">
-            Candidates pay all official visa application fees, GAMCA medical examinations, and consular biometric processing charges directly to the relevant foreign embassies, government portals, or authorized diagnostic clinics. You never pay government visa fees to personal accounts of unverified agents.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            <span>Why is the Gulf process so fast (1 to 15 days) compared to Western countries?</span>
-            <i class="fa-solid fa-chevron-down faq-icon-arrow"></i>
-          </div>
-          <div class="faq-answer">
-            Gulf nations use streamlined electronic e-Visa portals directly connected to employer corporate block visas. In contrast, European countries, the USA, and New Zealand require formal labor market certifications, consular interviews, and biometric physical passport submissions, which take approximately 90 days.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question" onclick="toggleFaq(this)">
-            <span>Are food, accommodation, and transport provided by the employer?</span>
-            <i class="fa-solid fa-chevron-down faq-icon-arrow"></i>
-          </div>
-          <div class="faq-answer">
-            Yes! All contracts secured through NG Global include free bachelor accommodation, duty transportation, medical health insurance, and either free meals or a generous monthly food allowance on top of your base salary.
-          </div>
+          <a href="/contact" class="btn btn-primary-corporate">
+            <span>Full Contact Details</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
         </div>
       </div>
     </div>
@@ -1207,10 +801,6 @@
 
 </main>
 
-<!-- ==========================================================================
-     SPECIAL FEATURE: INTERACTIVE 5-STEP JOB APPLICATION MODAL
-     ========================================================================== -->
 <%- include('../partials/apply-modal') %>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>

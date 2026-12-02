@@ -1,0 +1,50 @@
+<%
+  function cleanText(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&amp;/g, '&')
+      .replace(/&#x2F;/g, '/')
+      .replace(/&#47;/g, '/')
+      .replace(/&#x27;/g, "'")
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  }
+%>
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/mobile-drawer') %>
+
+<main class="job-detail-page-main">
+  <div class="container" style="max-width: 720px;">
+    <div style="margin-bottom: 18px;">
+      <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Job Details</span>
+      </a>
+    </div>
+
+    <div class="job-apply-card">
+      <div class="job-apply-card-header" style="text-align: left;">
+        <span class="job-apply-eyebrow">OFFICIAL JOB APPLICATION</span>
+        <h1 style="font-size: 1.5rem; color: var(--navy-primary); margin: 0 0 6px;"><%= cleanText(job.title) %></h1>
+        <p class="job-apply-card-sub" style="margin: 0;">
+          <%= job.flag || '🌐' %> <%= cleanText(job.country) %> &bull; Ref: <strong><%= job.job_code %></strong>
+          <% if (job.salary_foreign || job.salary_inr) { %>
+            &bull; <%= cleanText(job.salary_foreign || job.salary_inr) %>
+          <% } %>
+        </p>
+      </div>
+
+      <div class="job-apply-form-divider" style="margin-top: 16px; padding-top: 18px;">
+        <%- include('../partials/job-application-form', { formPrefix: 'pageApp', formSource: 'job_apply_page', job, settings, cleanText }) %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/job-application.js"></script>
+
+<%- include('../partials/footer', { isJobDetailPage: true }) %>
+<%- include('../partials/scripts') %>
