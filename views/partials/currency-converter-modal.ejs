@@ -1,0 +1,80 @@
+<%
+  const snap = (typeof currencyRates !== 'undefined' && currencyRates) ? currencyRates : { base: 'INR', source: 'fallback', currencies: [], toInr: {} };
+  const currList = (snap.currencies && snap.currencies.length) ? snap.currencies : [
+    { code: 'INR', symbol: '₹', name: 'Indian Rupee', flag: '🇮🇳' },
+    { code: 'EUR', symbol: '€', name: 'Euro (Schengen)', flag: '🇪🇺' },
+    { code: 'USD', symbol: '$', name: 'US Dollar', flag: '🇺🇸' },
+    { code: 'AED', symbol: 'AED', name: 'UAE Dirham', flag: '🇦🇪' },
+    { code: 'SAR', symbol: 'SAR', name: 'Saudi Riyal', flag: '🇸🇦' },
+    { code: 'QAR', symbol: 'QAR', name: 'Qatari Riyal', flag: '🇶🇦' },
+    { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', flag: '🇸🇬' },
+    { code: 'GBP', symbol: '£', name: 'British Pound', flag: '🇬🇧' },
+    { code: 'KWD', symbol: 'KWD', name: 'Kuwaiti Dinar', flag: '🇰🇼' },
+    { code: 'OMR', symbol: 'OMR', name: 'Omani Rial', flag: '🇴🇲' }
+  ];
+%>
+<script>
+  window.NG_CURRENCY_SNAPSHOT = <%- JSON.stringify(snap) %>;
+</script>
+
+<!-- Reusable Free Currency Converter Modal -->
+<div id="ngCurrencyModal" class="ng-currency-modal" aria-hidden="true" role="dialog" aria-labelledby="ngConvModalTitle" onclick="if (event.target === this && window.NgCurrency) NgCurrency.closeConverterModal()">
+  <div class="ng-currency-modal-card">
+    <div class="ng-currency-modal-head">
+      <div>
+        <h3 id="ngConvModalTitle">
+          <i class="fa-solid fa-coins"></i> Free Salary Currency Converter
+        </h3>
+        <p>Instant zero-fee exchange conversion across overseas deployment currencies &amp; INR</p>
+      </div>
+      <button type="button" class="ng-currency-modal-close" onclick="window.NgCurrency && NgCurrency.closeConverterModal()" aria-label="Close Currency Converter">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="ng-currency-modal-body">
+      <div class="ng-conv-field">
+        <label for="ngConvAmount">Salary / Amount</label>
+        <input type="number" id="ngConvAmount" value="2500" min="1" step="any" inputmode="decimal" />
+      </div>
+
+      <div class="ng-conv-pair-row">
+        <div class="ng-conv-field">
+          <label for="ngConvFrom">From Currency</label>
+          <select id="ngConvFrom">
+            <% currList.forEach(c => { %>
+              <option value="<%= c.code %>" <%= c.code === 'EUR' ? 'selected' : '' %>><%= c.flag %> <%= c.code %> — <%= c.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <button type="button" class="ng-conv-swap-btn" onclick="window.NgCurrency && NgCurrency.swapConverterCurrencies()" title="Swap Currencies" aria-label="Swap Currencies">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+        </button>
+
+        <div class="ng-conv-field">
+          <label for="ngConvTo">Convert To</label>
+          <select id="ngConvTo">
+            <% currList.forEach(c => { %>
+              <option value="<%= c.code %>" <%= c.code === 'INR' ? 'selected' : '' %>><%= c.flag %> <%= c.code %> — <%= c.name %></option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+
+      <div class="ng-conv-result-box">
+        <span class="ng-conv-result-label">Estimated Converted Value</span>
+        <strong id="ngConvOutput" class="ng-conv-result-val">₹2.54 Lakh</strong>
+        <small id="ngConvRateInfo" class="ng-conv-rate-note">1 EUR ≈ 101.50 INR</small>
+      </div>
+
+      <div class="ng-conv-presets">
+        <span>Quick Presets:</span>
+        <button type="button" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')">€1,500 &rarr; INR</button>
+        <button type="button" onclick="window.NgCurrency && NgCurrency.openConverterModal(2500, 'AED', 'INR')">2,500 AED &rarr; INR</button>
+        <button type="button" onclick="window.NgCurrency && NgCurrency.openConverterModal(1700, 'QAR', 'INR')">1,700 QAR &rarr; INR</button>
+        <button type="button" onclick="window.NgCurrency && NgCurrency.openConverterModal(1200, 'SGD', 'INR')">S$1,200 &rarr; INR</button>
+      </div>
+    </div>
+  </div>
+</div>

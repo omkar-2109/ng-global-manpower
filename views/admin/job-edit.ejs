@@ -15,18 +15,18 @@
     
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
       <% if (isEdit && job && job.id) { %>
-        <button type="button" class="btn-admin btn-admin-secondary" onclick="copyWhatsAppBroadcast(<%= job.id %>)" style="border-color: #34d399; color: #34d399;">
+        <button type="button" class="btn-admin btn-admin-secondary" onclick="copyWhatsAppBroadcast(<%= job.id %>)" style="border-color: #A7F3D0; color: #047857; background: #ECFDF5;">
           <i class="fa-brands fa-whatsapp"></i>
           <span>Copy WhatsApp Broadcast Post</span>
         </button>
       <% } %>
 
-      <button type="button" class="btn-admin btn-admin-primary" onclick="openSmartPasteModal()" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+      <button type="button" class="btn-admin btn-admin-primary" onclick="openSmartPasteModal()" style="background: #059669; border-color: #059669;">
         <i class="fa-solid fa-paste"></i>
         <span>⚡ Paste WhatsApp / Agency Post</span>
       </button>
 
-      <button type="button" class="btn-admin btn-admin-primary" onclick="openAiJobModal()" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);">
+      <button type="button" class="btn-admin btn-admin-ai" onclick="openAiJobModal()">
         <i class="fa-solid fa-wand-magic-sparkles"></i>
         <span>✨ Generate with AI</span>
       </button>
@@ -37,33 +37,33 @@
 
     <% if (!isEdit) { %>
       <!-- Fast-Track 1-Click AI Job Creator Card (Upfront on Page) -->
-      <div class="card-panel" style="margin-bottom: 24px; border: 1.5px solid #10b981; background: linear-gradient(180deg, rgba(6, 78, 59, 0.25) 0%, rgba(8, 22, 54, 0.95) 100%); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);">
+      <div class="card-panel" style="margin-bottom: 24px; border: 1.5px solid #A7F3D0; background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);">
         
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid rgba(16, 185, 129, 0.3); padding-bottom: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #D1FAE5; padding-bottom: 12px;">
           <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #059669, #10b981); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem;">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: #059669; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.15rem; flex-shrink: 0;">
               <i class="fa-solid fa-bolt"></i>
             </div>
             <div>
-              <h2 style="font-size: 1.15rem; color: #fff; margin: 0; font-weight: 700;">⚡ 1-Click Fast Post / AI Job Creator (Qwen-3 Engine)</h2>
-              <small style="color: #6ee7b7; font-size: 0.8rem;">Paste opening info directly & attach optional graphic to publish immediately</small>
+              <h2 style="font-size: 1.12rem; color: var(--admin-navy); margin: 0; font-weight: 800;">⚡ 1-Click Fast Post / AI Job Creator (Qwen-3 Engine)</h2>
+              <small style="color: #047857; font-size: 0.8rem; font-weight: 600;">Paste opening info directly &amp; attach optional graphic to publish immediately</small>
             </div>
           </div>
-          <span style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.4);">
+          <span style="background: #D1FAE5; color: #065F46; font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; border: 1px solid #A7F3D0;">
             FAST TRACK
           </span>
         </div>
 
         <!-- Sample Buttons -->
         <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <span style="font-size: 0.76rem; color: var(--admin-text-muted);">Quick Template Samples:</span>
-          <button type="button" onclick="insertFastSample('germany_event')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem; border-color: #10b981; color: #6ee7b7;">
+          <span style="font-size: 0.78rem; color: var(--admin-text-muted); font-weight: 600;">Quick Template Samples:</span>
+          <button type="button" onclick="insertFastSample('germany_event')" class="btn-admin btn-admin-secondary" style="padding: 5px 11px; font-size: 0.76rem; border-color: #A7F3D0; color: #047857;">
             🇩🇪 Germany Event Staff
           </button>
-          <button type="button" onclick="insertFastSample('netherlands_packing')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem; border-color: #3b82f6; color: #93c5fd;">
+          <button type="button" onclick="insertFastSample('netherlands_packing')" class="btn-admin btn-admin-secondary" style="padding: 5px 11px; font-size: 0.76rem; border-color: #BFDBFE; color: #1D4ED8;">
             🇳🇱 Netherlands Packing Operator
           </button>
-          <button type="button" onclick="insertFastSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+          <button type="button" onclick="insertFastSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 5px 11px; font-size: 0.76rem;">
             🇸🇬 Singapore Supermarket
           </button>
         </div>
@@ -71,17 +71,17 @@
         <form id="fast-track-form" action="/admin/jobs/ai-auto-publish" method="POST" enctype="multipart/form-data" onsubmit="handleFastTrackPublish(event)">
           
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label" for="fast_raw_text" style="color: #6ee7b7; font-weight: 600;">
+            <label class="form-label" for="fast_raw_text" style="color: #065F46;">
               Paste Job Description / WhatsApp Opening *
             </label>
-            <textarea id="fast_raw_text" name="rawText" rows="7" class="form-control" style="font-family: monospace; font-size: 0.85rem; line-height: 1.5; background: #040c1e; border: 1px solid rgba(16, 185, 129, 0.4);" placeholder="Paste opening text e.g.&#10;SINGAPORE 🇸🇬 WORK PERMIT&#10;Visa for INDIANs, BANGLADESHIs, NEPALIs to SINGAPORE 🇸🇬&#10;SUPERMARKET ASSISTANT&#10;BASIC $1600&#10;ROOM $400&#10;10 HRS&#10;2 DAYS OFF&#10;# AGE 18-49&#10;# PASSPORT and 1 PHOTO 📸&#10;APPLY NOW URGENTLY REQUIRED" required></textarea>
+            <textarea id="fast_raw_text" name="rawText" rows="7" class="form-control" style="font-family: monospace; font-size: 0.85rem; line-height: 1.5; border-color: #A7F3D0;" placeholder="Paste opening text e.g.&#10;SINGAPORE 🇸🇬 WORK PERMIT&#10;Visa for INDIANs, BANGLADESHIs, NEPALIs to SINGAPORE 🇸🇬&#10;SUPERMARKET ASSISTANT&#10;BASIC $1600&#10;ROOM $400&#10;10 HRS&#10;2 DAYS OFF&#10;# AGE 18-49&#10;# PASSPORT and 1 PHOTO 📸&#10;APPLY NOW URGENTLY REQUIRED" required></textarea>
           </div>
 
           <!-- Optional Graphic Upload -->
-          <div class="form-group" style="background: rgba(255, 255, 255, 0.03); padding: 14px; border-radius: 10px; border: 1px dashed rgba(16, 185, 129, 0.4); margin-bottom: 16px;">
+          <div class="form-group" style="background: #FFFFFF; padding: 14px; border-radius: 10px; border: 1.5px dashed #A7F3D0; margin-bottom: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label class="form-label" for="fast_job_graphic" style="margin: 0; color: #fff; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-image" style="color: #10b981; font-size: 1rem;"></i>
+              <label class="form-label" for="fast_job_graphic" style="margin: 0; color: var(--admin-navy); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-image" style="color: #059669; font-size: 1rem;"></i>
                 <span>Job Graphic / Poster Image (Optional)</span>
               </label>
               <span style="font-size: 0.72rem; color: var(--admin-text-muted);">PNG, JPG, WEBP (Max 25MB)</span>
@@ -91,26 +91,26 @@
               If HR uploads a graphic, it will be prominently displayed on the detailed job page. If left empty, our standard verified trade graphic will be used.
             </small>
             <div id="fast_graphic_preview" style="display: none; margin-top: 10px;">
-              <img src="" alt="Poster preview" style="max-height: 120px; border-radius: 8px; border: 1px solid var(--admin-border-gold);" />
+              <img src="" alt="Poster preview" style="max-height: 120px; border-radius: 8px; border: 1px solid var(--admin-border-strong);" />
             </div>
           </div>
 
           <!-- Buttons -->
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <button type="submit" id="fast-publish-btn" class="btn-admin btn-admin-primary" style="flex: 1; justify-content: center; padding: 12px; font-size: 0.95rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+            <button type="submit" id="fast-publish-btn" class="btn-admin btn-admin-primary" style="flex: 1; justify-content: center; padding: 12px; font-size: 0.95rem; background: #059669; border-color: #059669;">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>⚡ AI Generate & Automatically Publish Job</span>
+              <span>⚡ AI Generate &amp; Automatically Publish Job</span>
             </button>
 
-            <button type="button" id="fast-autofill-btn" onclick="populateManualFormFromFastTrack()" class="btn-admin btn-admin-secondary" style="border-color: #3b82f6; color: #60a5fa; padding: 12px 18px;">
+            <button type="button" id="fast-autofill-btn" onclick="populateManualFormFromFastTrack()" class="btn-admin btn-admin-secondary" style="border-color: #93C5FD; color: #1D4ED8; padding: 12px 18px;">
               <i class="fa-solid fa-pen-to-square"></i>
               <span>✨ Auto-Fill Form Below (Review First)</span>
             </button>
           </div>
 
-          <div id="fast-loading" style="display: none; text-align: center; margin-top: 14px; color: #34d399;">
+          <div id="fast-loading" style="display: none; text-align: center; margin-top: 14px; color: #059669;">
             <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.4rem; margin-bottom: 6px;"></i>
-            <div style="font-size: 0.86rem; color: #fff;">Qwen-3 AI is reading requirements, setting up visa quotas & publishing...</div>
+            <div style="font-size: 0.86rem; color: var(--admin-navy); font-weight: 600;">Qwen-3 AI is reading requirements, setting up visa quotas &amp; publishing...</div>
           </div>
 
         </form>
@@ -122,11 +122,11 @@
     <div class="card-panel">
       
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-        <h3 style="margin: 0; color: #fff; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-sliders" style="color: var(--admin-gold);"></i>
+        <h3 style="margin: 0; color: var(--admin-navy); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-sliders" style="color: var(--admin-blue);"></i>
           <span><%= isEdit ? 'Edit Quota Specifications' : 'Quota Details & Manual Specifications' %></span>
         </h3>
-        <button type="button" id="aiIdentifyBtn" onclick="aiIdentifyCurrentJob()" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe; min-height: auto;">
+        <button type="button" id="aiIdentifyBtn" onclick="aiIdentifyCurrentJob()" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; border-color: #C4B5FD; color: #6D28D9; background: #F5F3FF; min-height: auto;">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span>✨ Auto-Identify Country, Category &amp; Tags (Qwen AI)</span>
         </button>
@@ -153,7 +153,7 @@
         <div class="crm-grid-2">
           <div class="form-group">
             <label class="form-label" for="category">Job Category / Department *</label>
-            <select id="category" name="category" class="form-control" style="background: #081636;" required>
+            <select id="category" name="category" class="form-control" required>
               <% (JOB_CATEGORIES || []).forEach(cat => { %>
                 <option value="<%= cat.name %>" <%= (job.category || '').toLowerCase() === cat.name.toLowerCase() ? 'selected' : '' %>><%= cat.name %></option>
               <% }); %>
@@ -167,9 +167,9 @@
             <label class="form-label" for="country">Destination Country (Sorted A–Z) *</label>
             <div style="display: flex; align-items: center; gap: 10px;">
               <img id="country_flag_preview" src="<%= currFlagUrl %>" alt="Country Flag" class="ng-flag-icon" style="width: 28px; height: 20px; border-radius: 3px;" />
-              <select id="country" name="country" class="form-control" style="background: #081636; flex: 1;" onchange="syncCountryFlagFromSelect(this)" required>
+              <select id="country" name="country" class="form-control" style="flex: 1;" onchange="syncCountryFlagFromSelect(this)" required>
                 <% (COUNTRY_CATALOG || []).forEach(c => { %>
-                  <option value="<%= c.country %>" data-flag="<%= c.flag %>" data-flagurl="<%= c.flagUrl %>" data-iso3="<%= c.iso3 %>" <%= currCountryNorm.country.toLowerCase() === c.country.toLowerCase() ? 'selected' : '' %>>
+                  <option value="<%= c.country %>" data-flag="<%= c.flag %>" data-flagurl="<%= c.flagUrl %>" data-iso3="<%= c.iso3 %>" data-currency="<%= c.currency %>" <%= currCountryNorm.country.toLowerCase() === c.country.toLowerCase() ? 'selected' : '' %>>
                     <%= c.country %>
                   </option>
                 <% }); %>
@@ -185,7 +185,12 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="salary_inr">Estimated INR Salary *</label>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
+              <label class="form-label" for="salary_inr" style="margin-bottom: 0;">Estimated INR Salary *</label>
+              <button type="button" id="convertToInrBtn" onclick="convertForeignSalaryToInr()" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; cursor: pointer;">
+                <i class="fa-solid fa-coins"></i> Convert &rarr; INR
+              </button>
+            </div>
             <input type="text" id="salary_inr" name="salary_inr" class="form-control" placeholder="e.g. ₹2.64 lakh – ₹3.05 lakh / mo" value="<%= job.salary_inr || '' %>" required />
           </div>
 
@@ -244,24 +249,24 @@
         </div>
 
         <!-- Graphic Upload for Manual Form -->
-        <div class="form-group" style="background: rgba(255, 255, 255, 0.03); padding: 14px; border-radius: 8px; border: 1px dashed var(--admin-border);">
+        <div class="form-group" style="background: #F8FAFC; padding: 14px; border-radius: 10px; border: 1.5px dashed var(--admin-border-strong);">
           <label class="form-label" for="job_graphic">
-            <i class="fa-solid fa-image" style="color: var(--admin-gold); margin-right: 6px;"></i> Job Graphic / Poster Image (Optional)
+            <i class="fa-solid fa-image" style="color: var(--admin-blue); margin-right: 6px;"></i> Job Graphic / Poster Image (Optional)
           </label>
           <input type="file" id="job_graphic" name="job_graphic" class="form-control" accept=".jpg,.jpeg,.png,.webp" onchange="previewGraphic(this, 'manual_graphic_preview')" />
           <% if (job.image && job.image.startsWith('/uploads/')) { %>
             <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
               <span style="font-size: 0.8rem; color: var(--admin-text-muted);">Current Graphic:</span>
-              <img src="<%= job.image %>" alt="Current job graphic" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--admin-border-gold);" />
+              <img src="<%= job.image %>" alt="Current job graphic" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--admin-border-strong);" />
             </div>
           <% } %>
           <div id="manual_graphic_preview" style="display: none; margin-top: 10px;">
-            <img src="" alt="Poster preview" style="max-height: 100px; border-radius: 6px; border: 1px solid var(--admin-border-gold);" />
+            <img src="" alt="Poster preview" style="max-height: 100px; border-radius: 6px; border: 1px solid var(--admin-border-strong);" />
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="description">Detailed Job Scope & Description</label>
+          <label class="form-label" for="description">Detailed Job Scope &amp; Description</label>
           <textarea id="description" name="description" rows="4" class="form-control" placeholder="Enter detailed duties, client profile, and interview requirements..."><%= job.description || '' %></textarea>
         </div>
 
@@ -273,16 +278,16 @@
 
           <div class="form-group">
             <label class="form-label">Funding Model</label>
-            <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; color: #fff;">
-              <input type="checkbox" id="employer_funded" name="employer_funded" value="1" <%= job.employer_funded ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
+            <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; color: var(--admin-navy); font-weight: 600;">
+              <input type="checkbox" id="employer_funded" name="employer_funded" value="1" <%= job.employer_funded ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-blue);" />
               <span>100% Employer Funded (Zero Candidate Charge)</span>
             </label>
           </div>
         </div>
 
         <div class="form-group" style="margin-top: 10px;">
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: #fff;">
-            <input type="checkbox" name="active" value="1" <%= job.active !== 0 ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--admin-navy); font-weight: 600;">
+            <input type="checkbox" name="active" value="1" <%= job.active !== 0 ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-blue);" />
             <span>Publish immediately (Make live on website)</span>
           </label>
         </div>
@@ -306,16 +311,16 @@
 </main>
 
 <!-- Smart WhatsApp / Social Job Paste Modal -->
-<div id="smartPasteModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-  <div class="card-panel" style="max-width: 680px; width: 100%; border: 1.5px solid #10b981; background: #081636; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9); max-height: 90vh; overflow-y: auto;">
+<div id="smartPasteModal" style="display: none; position: fixed; inset: 0; background: rgba(16, 42, 67, 0.55); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div class="card-panel" style="max-width: 680px; width: 100%; border: 1.5px solid #A7F3D0; background: #FFFFFF; box-shadow: 0 24px 60px rgba(16, 42, 67, 0.25); max-height: 90vh; overflow-y: auto;">
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #059669, #10b981); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: #059669; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem;">
           <i class="fa-solid fa-paste"></i>
         </div>
         <div>
-          <h2 style="font-size: 1.15rem; color: #fff; margin: 0;">Smart Social / WhatsApp Job Post Creator</h2>
+          <h2 style="font-size: 1.15rem; color: var(--admin-navy); margin: 0;">Smart Social / WhatsApp Job Post Creator</h2>
           <small style="color: var(--admin-text-muted);">Paste raw recruiter WhatsApp or Telegram copy to create structured listings</small>
         </div>
       </div>
@@ -326,10 +331,10 @@
 
     <!-- Quick Sample Inserts -->
     <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-      <span style="font-size: 0.76rem; color: var(--admin-text-muted);">Try Sample Templates:</span>
-      <button type="button" onclick="insertSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 3px 8px; font-size: 0.74rem; border-color: #10b981; color: #6ee7b7;">🇸🇬 Singapore Supermarket</button>
-      <button type="button" onclick="insertSample('hospital')" class="btn-admin btn-admin-secondary" style="padding: 3px 8px; font-size: 0.74rem;">🇸🇬 Singapore Hospital</button>
-      <button type="button" onclick="insertSample('restaurant')" class="btn-admin btn-admin-secondary" style="padding: 3px 8px; font-size: 0.74rem;">🇸🇬 Singapore Restaurant</button>
+      <span style="font-size: 0.76rem; color: var(--admin-text-muted); font-weight: 600;">Try Sample Templates:</span>
+      <button type="button" onclick="insertSample('supermarket')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.74rem; border-color: #A7F3D0; color: #047857;">🇸🇬 Singapore Supermarket</button>
+      <button type="button" onclick="insertSample('hospital')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.74rem;">🇸🇬 Singapore Hospital</button>
+      <button type="button" onclick="insertSample('restaurant')" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.74rem;">🇸🇬 Singapore Restaurant</button>
     </div>
 
     <form id="smart-paste-form" onsubmit="handleSmartPasteSubmit(event)">
@@ -339,9 +344,9 @@
         <small style="color: var(--admin-text-muted); font-size: 0.76rem;">Extracts Title, Country/Flag, Category, SGD/INR Salary, Duty Hours, Age limits, Perks, and Document requirements.</small>
       </div>
 
-      <button type="submit" id="smart-parse-btn" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem; background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none;">
+      <button type="submit" id="smart-parse-btn" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem; background: #059669; border-color: #059669;">
         <i class="fa-solid fa-bolt"></i>
-        <span>Parse & Auto-Fill into Job Form</span>
+        <span>Parse &amp; Auto-Fill into Job Form</span>
       </button>
     </form>
 
@@ -349,17 +354,17 @@
 </div>
 
 <!-- AI Job Generator Modal -->
-<div id="aiModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-  <div class="card-panel" style="max-width: 620px; width: 100%; border: 1.5px solid var(--admin-border-gold); background: #081636; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9); max-height: 90vh; overflow-y: auto;">
+<div id="aiModal" style="display: none; position: fixed; inset: 0; background: rgba(16, 42, 67, 0.55); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div class="card-panel" style="max-width: 620px; width: 100%; border: 1.5px solid #C4B5FD; background: #FFFFFF; box-shadow: 0 24px 60px rgba(16, 42, 67, 0.25); max-height: 90vh; overflow-y: auto;">
     
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center; justify-content: center; color: #fff;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #4F46E5, #7C3AED); display: flex; align-items: center; justify-content: center; color: #fff;">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
         </div>
         <div>
-          <h2 style="font-size: 1.15rem; color: #fff; margin: 0;">AI Overseas Job Post Generator</h2>
-          <small style="color: var(--admin-text-muted);">Powered by Qwen-3 Engine & OpenRouter</small>
+          <h2 style="font-size: 1.15rem; color: var(--admin-navy); margin: 0;">AI Overseas Job Post Generator</h2>
+          <small style="color: var(--admin-text-muted);">Powered by Qwen-3 Engine &amp; OpenRouter</small>
         </div>
       </div>
       <button type="button" onclick="closeAiJobModal()" style="background: none; border: none; color: var(--admin-text-muted); font-size: 1.2rem; cursor: pointer;">
@@ -374,24 +379,24 @@
         <textarea id="ai_details" name="details" rows="4" class="form-control" placeholder="e.g. Urgent demand: Supermarket assistant for Singapore work permit. Basic $1600, room allowance $400, age 18-49, 10 hrs duty, 2 days off, passport and 1 photo required..." required></textarea>
       </div>
 
-      <button type="submit" id="ai-submit-btn" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none;">
+      <button type="submit" id="ai-submit-btn" class="btn-admin btn-admin-ai" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.95rem;">
         <i class="fa-solid fa-sparkles"></i>
         <span>Synthesize Professional Job Opening</span>
       </button>
 
-      <div id="ai-loading" style="display: none; text-align: center; margin-top: 16px; color: var(--admin-gold);">
+      <div id="ai-loading" style="display: none; text-align: center; margin-top: 16px; color: #6D28D9;">
         <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
-        <div style="font-size: 0.88rem; color: #fff;">Qwen-3 AI is reading requirements and calculating packages...</div>
+        <div style="font-size: 0.88rem; color: var(--admin-navy); font-weight: 600;">Qwen-3 AI is reading requirements and calculating packages...</div>
       </div>
 
     </form>
 
     <!-- AI Result Box -->
-    <div id="ai-result-box" style="display: none; margin-top: 20px; padding: 16px; background: rgba(255, 255, 255, 0.04); border-radius: 8px; border: 1px solid var(--admin-border-gold);">
-      <h4 style="color: var(--admin-gold); margin-top: 0; margin-bottom: 8px; font-size: 0.95rem;">
+    <div id="ai-result-box" style="display: none; margin-top: 20px; padding: 16px; background: #F5F3FF; border-radius: 10px; border: 1px solid #DDD6FE;">
+      <h4 style="color: #5B21B6; margin-top: 0; margin-bottom: 8px; font-size: 0.95rem;">
         <i class="fa-solid fa-check-circle"></i> AI Generated Preview
       </h4>
-      <div id="ai-preview-content" style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 14px;"></div>
+      <div id="ai-preview-content" style="font-size: 0.85rem; color: var(--admin-navy); line-height: 1.6; margin-bottom: 14px;"></div>
       
       <button type="button" onclick="applyAiToForm()" class="btn-admin btn-admin-primary" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.9rem;">
         <i class="fa-solid fa-bolt"></i>
@@ -573,6 +578,35 @@
     const previewImg = document.getElementById('country_flag_preview');
     if (flagInput) flagInput.value = f;
     if (previewImg) previewImg.src = fUrl;
+  }
+
+  function convertForeignSalaryToInr() {
+    if (!window.NgCurrency) return;
+    const salForeignEl = document.getElementById('salary_foreign');
+    const salInrEl = document.getElementById('salary_inr');
+    const countrySel = document.getElementById('country');
+    const raw = (salForeignEl && salForeignEl.value) ? salForeignEl.value.trim() : '';
+    if (!raw) {
+      window.NgCurrency.openConverterModal(1500, 'EUR', 'INR');
+      return;
+    }
+    const opt = countrySel && countrySel.options ? countrySel.options[countrySel.selectedIndex] : null;
+    let srcCurr = (opt && opt.getAttribute('data-currency')) || 'EUR';
+    const upper = raw.toUpperCase();
+    if (raw.includes('€') || upper.includes('EUR')) srcCurr = 'EUR';
+    else if (raw.includes('£') || upper.includes('GBP')) srcCurr = 'GBP';
+    else if (upper.includes('AED')) srcCurr = 'AED';
+    else if (upper.includes('SAR')) srcCurr = 'SAR';
+    else if (upper.includes('QAR')) srcCurr = 'QAR';
+    else if (upper.includes('SGD')) srcCurr = 'SGD';
+    else if (raw.includes('$') && srcCurr === 'EUR') srcCurr = 'USD';
+
+    const converted = window.NgCurrency.convertRangeText(raw, srcCurr, 'INR');
+    if (converted && salInrEl) {
+      salInrEl.value = converted;
+    } else {
+      window.NgCurrency.openConverterModal(1500, srcCurr, 'INR');
+    }
   }
 
   async function aiIdentifyCurrentJob() {

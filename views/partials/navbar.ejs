@@ -44,16 +44,22 @@
     <div class="container top-bar-content">
       <div class="top-badge-pulse">
         <span class="pulse-dot"></span>
-        <span>Verified International Recruitment &bull; Transparent Process &bull; Official Desks Only</span>
+        <span class="top-badge-text">Verified International Recruitment &bull; Transparent Process &bull; Official Desks Only</span>
       </div>
-      <div class="top-bar-links">
-        <a href="tel:+<%= navWaPrimary %>"><i class="fa-solid fa-phone"></i> <%= navPhonePrimary %></a>
-        <span>&bull;</span>
-        <a href="tel:<%= navPhoneAlt.replace(/[^0-9+]/g, '') %>"><%= navPhoneAlt %></a>
-        <a href="/#fraud-advisory"><i class="fa-solid fa-shield-halved"></i> Anti-Fraud Advisory</a>
-        <% if (typeof user !== 'undefined' && user) { %>
-          <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: #38BDF8 !important; font-weight: 700;"><i class="fa-solid fa-user-shield"></i> Recruiter Portal</a>
-        <% } %>
+      <div class="top-bar-right-cluster">
+        <span class="ng-ist-clock-pill" data-ist-clock aria-label="Indian Standard Time (IST)"><i class="fa-regular fa-clock"></i> <span><%= typeof initialIstTime !== 'undefined' ? initialIstTime : 'IST --:--' %></span></span>
+        <div class="top-bar-links">
+          <a href="tel:+<%= navWaPrimary %>"><i class="fa-solid fa-phone"></i> <%= navPhonePrimary %></a>
+          <span>&bull;</span>
+          <a href="tel:<%= navPhoneAlt.replace(/[^0-9+]/g, '') %>"><%= navPhoneAlt %></a>
+          <button type="button" class="top-bar-conv-btn" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')" title="Open Free Currency Converter">
+            <i class="fa-solid fa-coins"></i> <span>Currency</span>
+          </button>
+          <a href="/#fraud-advisory"><i class="fa-solid fa-shield-halved"></i> Anti-Fraud Advisory</a>
+          <% if (typeof user !== 'undefined' && user) { %>
+            <a href="<%= typeof adminUrl !== 'undefined' ? adminUrl : '/admin/dashboard' %>" style="color: #38BDF8 !important; font-weight: 700;"><i class="fa-solid fa-user-shield"></i> Recruiter Portal</a>
+          <% } %>
+        </div>
       </div>
     </div>
   </header>

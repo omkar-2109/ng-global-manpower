@@ -5,33 +5,33 @@
   <!-- Status Feedback Alerts -->
   <% if (typeof query !== 'undefined' && query) { %>
     <% if (query.bulk_deleted) { %>
-      <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34D399; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+      <div class="admin-alert admin-alert-success">
         <i class="fa-solid fa-circle-check" style="font-size: 1.2rem;"></i>
         <span>Successfully deleted <strong><%= query.bulk_deleted %></strong> job opening(s). Database updated.</span>
       </div>
     <% } else if (query.deleted) { %>
-      <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34D399; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+      <div class="admin-alert admin-alert-success">
         <i class="fa-solid fa-circle-check" style="font-size: 1.2rem;"></i>
         <span>Job opening removed successfully.</span>
       </div>
     <% } else if (query.created) { %>
-      <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34D399; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+      <div class="admin-alert admin-alert-success">
         <i class="fa-solid fa-circle-check" style="font-size: 1.2rem;"></i>
         <span>New overseas job opening published successfully.</span>
       </div>
     <% } else if (query.updated) { %>
-      <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34D399; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
+      <div class="admin-alert admin-alert-success">
         <i class="fa-solid fa-circle-check" style="font-size: 1.2rem;"></i>
         <span>Job opening details updated.</span>
       </div>
     <% } else if (query.tagged) { %>
-      <div style="background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45); color: #E9D5FF; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
-        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem; color: #C084FC;"></i>
+      <div class="admin-alert admin-alert-purple">
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem;"></i>
         <span>Job country, flag, category, and tags identified and updated via Qwen AI!</span>
       </div>
     <% } else if (query.bulk_tagged) { %>
-      <div style="background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45); color: #E9D5FF; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 500;">
-        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem; color: #C084FC;"></i>
+      <div class="admin-alert admin-alert-purple">
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.2rem;"></i>
         <span>Successfully identified, normalized countries/flags, categorized, and tagged <strong><%= query.bulk_tagged %></strong> job(s) using Qwen AI!</span>
       </div>
     <% } %>
@@ -44,24 +44,24 @@
     </div>
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
       <!-- Bulk Action Trigger Buttons -->
-      <button type="button" id="bulkAiTagBtn" class="btn-admin btn-admin-secondary" style="display: none; padding: 10px 16px; border-color: rgba(168, 85, 247, 0.5); color: #E9D5FF;" onclick="executeBulkAiTag(false)">
+      <button type="button" id="bulkAiTagBtn" class="btn-admin btn-admin-secondary" style="display: none; border-color: #C4B5FD; color: #6D28D9; background: #F5F3FF;" onclick="executeBulkAiTag(false)">
         <i class="fa-solid fa-tags"></i>
         <span>Auto-Tag Selected (<span id="selectedTagBadge">0</span>)</span>
       </button>
 
-      <button type="button" id="bulkDeleteBtn" class="btn-admin btn-admin-danger" style="display: none; padding: 10px 18px; font-weight: 600; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);" onclick="executeBulkDelete()">
+      <button type="button" id="bulkDeleteBtn" class="btn-admin btn-admin-danger" style="display: none; font-weight: 700;" onclick="executeBulkDelete()">
         <i class="fa-solid fa-trash-can"></i>
         <span>Delete Selected (<span id="selectedCountBadge">0</span>)</span>
       </button>
 
       <% if (jobs && jobs.length > 0) { %>
-        <button type="button" class="btn-admin btn-admin-secondary" onclick="executeBulkAiTag(true)" style="border-color: rgba(56, 189, 248, 0.45); color: #7DD3FC;">
+        <button type="button" class="btn-admin btn-admin-secondary" onclick="executeBulkAiTag(true)" style="border-color: #93C5FD; color: #1D4ED8; background: #EFF6FF;">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>Auto-Tag &amp; Normalize All (Qwen AI)</span>
+          <span>Auto-Tag All (Qwen AI)</span>
         </button>
       <% } %>
 
-      <a href="/admin/jobs/new" class="btn-admin btn-admin-primary" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);">
+      <a href="/admin/jobs/new" class="btn-admin btn-admin-ai">
         <i class="fa-solid fa-wand-magic-sparkles"></i>
         <span>⚡ Generate with Qwen AI</span>
       </a>
@@ -72,11 +72,78 @@
     </div>
   </div>
 
+  <!-- Search & Collapsible Mobile Filter Bottom Sheet for Job Quotas -->
+  <%
+    const adminJobCountries = Array.from(new Set((jobs || []).map(j => getJobFlagInfo(j).countryDisplay).filter(Boolean))).sort();
+    const adminJobCategories = Array.from(new Set((jobs || []).map(j => j.category).filter(Boolean))).sort();
+  %>
+  <div class="filter-bar">
+    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
+      <div class="dossier-search-wrapper" style="flex: 1 1 220px;">
+        <i class="fa-solid fa-magnifying-glass dossier-search-icon"></i>
+        <input type="text" id="adminJobsSearch" placeholder="Search job title, code, country, or #tag..." oninput="filterAdminJobsTable()" />
+      </div>
+
+      <div class="crm-mobile-filter-bar">
+        <button type="button" class="crm-mobile-filter-trigger" onclick="openPortalFilterSheet('adminJobsFilterSheet')" style="flex: 1;">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Filters &amp; Currency</span>
+          <span id="adminJobsFilterBadge" class="crm-filter-count-pill" style="display: none;">0</span>
+        </button>
+        <button type="button" class="btn-admin btn-admin-secondary" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')" title="Free Currency Converter">
+          <i class="fa-solid fa-coins" style="color: var(--admin-gold);"></i>
+        </button>
+      </div>
+
+      <div id="adminJobsFilterSheetBackdrop" class="crm-filter-sheet-backdrop" onclick="closePortalFilterSheet('adminJobsFilterSheet')"></div>
+      <div id="adminJobsFilterSheet" class="crm-filter-sheet" role="dialog" aria-label="Filter Job Quotas">
+        <div class="crm-filter-sheet-header">
+          <h3><i class="fa-solid fa-sliders" style="color: var(--admin-blue); margin-right: 6px;"></i>Filter Job Quotas</h3>
+          <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 34px; height: 34px;" onclick="closePortalFilterSheet('adminJobsFilterSheet')" aria-label="Close Filters">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <select id="adminJobsCountryFilter" class="filter-select" onchange="filterAdminJobsTable()">
+            <option value="">All Countries</option>
+            <% adminJobCountries.forEach(cName => { %>
+              <option value="<%= cName.toLowerCase() %>"><%= cName %></option>
+            <% }); %>
+          </select>
+
+          <select id="adminJobsCategoryFilter" class="filter-select" onchange="filterAdminJobsTable()">
+            <option value="">All Categories</option>
+            <% adminJobCategories.forEach(catName => { %>
+              <option value="<%= catName.toLowerCase() %>"><%= catName %></option>
+            <% }); %>
+          </select>
+
+          <select id="adminJobsStatusFilter" class="filter-select" onchange="filterAdminJobsTable()">
+            <option value="">All Statuses</option>
+            <option value="active">Active Only</option>
+            <option value="draft">Drafts Only</option>
+          </select>
+
+          <button type="button" class="btn-admin btn-admin-secondary crm-desktop-inline-filters" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')" title="Open Free Currency Converter">
+            <i class="fa-solid fa-coins" style="color: var(--admin-gold);"></i>
+            <span>Converter</span>
+          </button>
+        </div>
+
+        <div class="crm-filter-sheet-actions-mobile">
+          <button type="button" class="btn-admin btn-admin-secondary" style="flex: 1;" onclick="resetAdminJobsFilters(); closePortalFilterSheet('adminJobsFilterSheet');">Reset</button>
+          <button type="button" class="btn-admin btn-admin-primary" style="flex: 2;" onclick="filterAdminJobsTable(); closePortalFilterSheet('adminJobsFilterSheet');">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Jobs Table -->
   <div class="table-card">
     <!-- Bulk Selection Status Bar -->
-    <div id="selectionStatusBar" style="display: none; padding: 12px 20px; background: rgba(239, 68, 68, 0.1); border-bottom: 1px solid rgba(239, 68, 68, 0.2); justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.9rem; color: #fca5a5;">
+    <div id="selectionStatusBar" style="display: none; padding: 12px 20px; background: #FEF2F2; border-bottom: 1px solid #FECACA; justify-content: space-between; align-items: center;">
+      <span style="font-size: 0.9rem; color: #991B1B;">
         <strong id="barSelectedCount">0</strong> job opening(s) selected
       </span>
       <div style="display: flex; gap: 12px; align-items: center;">
@@ -109,15 +176,23 @@
         <tbody>
           <% if (jobs && jobs.length > 0) { %>
             <% jobs.forEach(job => { %>
-              <tr id="job-row-<%= job.id %>" class="job-data-row">
+              <% const jFlag = getJobFlagInfo(job); %>
+              <tr
+                id="job-row-<%= job.id %>"
+                class="job-data-row"
+                data-search="<%= [job.job_code, job.title, job.category, jFlag.countryDisplay].concat(Array.isArray(job.tags) ? job.tags : []).join(' ').toLowerCase() %>"
+                data-country="<%= jFlag.countryDisplay.toLowerCase() %>"
+                data-category="<%= String(job.category || '').toLowerCase() %>"
+                data-status="<%= job.active ? 'active' : 'draft' %>"
+              >
                 <td data-label="Select" style="text-align: center;">
-                  <input type="checkbox" name="selectedJobIds" value="<%= job.id %>" class="job-checkbox" onchange="updateBulkToolbar()" style="cursor: pointer; width: 17px; height: 17px; accent-color: #ef4444;" />
+                  <input type="checkbox" name="selectedJobIds" value="<%= job.id %>" class="job-checkbox" onchange="updateBulkToolbar()" style="cursor: pointer; width: 17px; height: 17px; accent-color: #DC2626;" />
                 </td>
                 <td data-label="Quota ID">
-                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);"><%= job.job_code %></strong>
+                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-blue);"><%= job.job_code %></strong>
                 </td>
                 <td data-label="Job Title">
-                  <div style="font-weight: 600; color: #fff;"><%= job.title %></div>
+                  <div style="font-weight: 700; color: var(--admin-navy);"><%= job.title %></div>
                   <small style="color: var(--admin-text-muted); display: block;"><%= job.category %></small>
                   <% if (Array.isArray(job.tags) && job.tags.length > 0) { %>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
@@ -128,31 +203,30 @@
                   <% } %>
                 </td>
                 <td data-label="Country">
-                  <% const jFlag = getJobFlagInfo(job); %>
-                  <span style="display: inline-flex; align-items: center; gap: 7px;">
+                  <span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--admin-navy);">
                     <img src="<%= jFlag.flagUrl %>" alt="<%= jFlag.countryDisplay %> flag" class="ng-flag-icon" />
                     <span><%= jFlag.countryDisplay %></span>
                   </span>
                 </td>
                 <td data-label="Salary">
-                  <div style="font-weight: 600; color: #fff;"><%= job.salary_inr %></div>
+                  <div style="font-weight: 700; color: var(--admin-navy);"><%= job.salary_inr %></div>
                   <% if (job.salary_foreign) { %>
-                    <small style="color: var(--admin-cyan);"><%= job.salary_foreign %></small>
+                    <small style="color: var(--admin-cyan); font-weight: 600;"><%= job.salary_foreign %></small>
                   <% } %>
                 </td>
                 <td data-label="Perks">
                   <div style="display: flex; gap: 4px; flex-wrap: wrap;">
                     <% (job.perks || []).slice(0, 2).forEach(p => { %>
-                      <span style="background: rgba(255, 255, 255, 0.06); padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;"><%= p %></span>
+                      <span style="background: #F1F5F9; border: 1px solid var(--admin-border); color: var(--admin-navy); padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 500;"><%= p %></span>
                     <% }); %>
                     <% if ((job.perks || []).length > 2) { %>
-                      <span style="color: var(--admin-text-muted); font-size: 0.78rem;">+<%= job.perks.length - 2 %> more</span>
+                      <span style="color: var(--admin-text-muted); font-size: 0.76rem;">+<%= job.perks.length - 2 %> more</span>
                     <% } %>
                   </div>
                 </td>
                 <td data-label="Model">
                   <% if (job.employer_funded) { %>
-                    <span style="color: #34D399; font-weight: 600; font-size: 0.82rem;"><i class="fa-solid fa-gift"></i> 100% Funded</span>
+                    <span style="color: #047857; font-weight: 700; font-size: 0.82rem;"><i class="fa-solid fa-gift"></i> 100% Funded</span>
                   <% } else { %>
                     <span style="color: var(--admin-text-muted); font-size: 0.82rem;">Direct Embassy</span>
                   <% } %>
@@ -161,11 +235,11 @@
                   <% if (job.active) { %>
                     <span class="status-badge placed">Active</span>
                   <% } else { %>
-                    <span class="status-badge" style="background: rgba(255, 255, 255, 0.08); color: var(--admin-text-muted);">Draft</span>
+                    <span class="status-badge" style="background: #F1F5F9; color: var(--admin-text-muted); border: 1px solid var(--admin-border);">Draft</span>
                   <% } %>
                 </td>
                 <td data-label="Actions" style="text-align: right; white-space: nowrap;">
-                  <button type="button" onclick="triggerSingleAiTag('<%= job.id %>')" class="btn-admin btn-admin-secondary" style="padding: 6px 10px; font-size: 0.78rem; margin-right: 4px; border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe;" title="Identify Country, Category & Tags with Qwen AI">
+                  <button type="button" onclick="triggerSingleAiTag('<%= job.id %>')" class="btn-admin btn-admin-secondary" style="padding: 6px 10px; font-size: 0.78rem; margin-right: 4px; border-color: #C4B5FD; color: #6D28D9; background: #F5F3FF;" title="Identify Country, Category & Tags with Qwen AI">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                   </button>
 
@@ -185,8 +259,8 @@
           <% } else { %>
             <tr>
               <td colspan="9" style="text-align: center; padding: 48px 24px; color: var(--admin-text-muted);">
-                <i class="fa-solid fa-briefcase" style="font-size: 2.5rem; color: var(--admin-gold); opacity: 0.4; margin-bottom: 14px; display: block;"></i>
-                <div style="font-size: 1.1rem; color: #fff; font-weight: 600; margin-bottom: 6px;">0 Job Openings in System</div>
+                <i class="fa-solid fa-briefcase" style="font-size: 2.5rem; color: var(--admin-blue); opacity: 0.35; margin-bottom: 14px; display: block;"></i>
+                <div style="font-size: 1.1rem; color: var(--admin-navy); font-weight: 700; margin-bottom: 6px;">0 Job Openings in System</div>
                 <p style="margin: 0 0 16px 0; font-size: 0.9rem;">
                   No overseas job quotas exist right now. Click "Create Job Quota" or "⚡ Generate with Qwen AI" to publish your first verified opening.
                 </p>
@@ -325,6 +399,34 @@
       input.value = tagAll ? 'all' : checked.join(',');
       form.submit();
     }
+  }
+
+  function filterAdminJobsTable() {
+    const q = (document.getElementById('adminJobsSearch')?.value || '').trim().toLowerCase();
+    const country = (document.getElementById('adminJobsCountryFilter')?.value || '').trim().toLowerCase();
+    const category = (document.getElementById('adminJobsCategoryFilter')?.value || '').trim().toLowerCase();
+    const status = (document.getElementById('adminJobsStatusFilter')?.value || '').trim().toLowerCase();
+    const badge = document.getElementById('adminJobsFilterBadge');
+    const activeCount = [country, category, status].filter(Boolean).length;
+    if (badge) {
+      badge.textContent = activeCount;
+      badge.style.display = activeCount > 0 ? 'inline-block' : 'none';
+    }
+    document.querySelectorAll('.job-data-row').forEach(function (row) {
+      const matchQ = !q || (row.getAttribute('data-search') || '').includes(q);
+      const matchC = !country || (row.getAttribute('data-country') || '') === country;
+      const matchCat = !category || (row.getAttribute('data-category') || '') === category;
+      const matchSt = !status || (row.getAttribute('data-status') || '') === status;
+      row.style.display = (matchQ && matchC && matchCat && matchSt) ? '' : 'none';
+    });
+  }
+
+  function resetAdminJobsFilters() {
+    ['adminJobsSearch', 'adminJobsCountryFilter', 'adminJobsCategoryFilter', 'adminJobsStatusFilter'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    filterAdminJobsTable();
   }
 </script>
 

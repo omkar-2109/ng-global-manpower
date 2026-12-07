@@ -142,15 +142,25 @@
       </form>
     </section>
 
-    <!-- Results Counter Bar -->
+    <!-- Results Counter Bar & Free Currency Switcher -->
     <div class="jobs-results-bar">
       <p>
         Showing <strong id="visibleJobsCount"><%= jobs.length %></strong> of <strong><%= typeof totalActiveCount !== 'undefined' ? totalActiveCount : jobs.length %></strong> verified openings
       </p>
-      <a href="/#lead-funnel" class="jobs-assessment-link">
-        <i class="fa-solid fa-compass"></i>
-        <span>Need help choosing? Take the 30s Assessment &rarr;</span>
-      </a>
+      <div class="ng-currency-bar">
+        <span class="ng-currency-bar-label"><i class="fa-solid fa-coins"></i> View Salary In:</span>
+        <div class="ng-currency-pills" role="group" aria-label="Convert Job Salaries">
+          <button type="button" class="ng-currency-pill active" data-currency-switch="ORIG" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('ORIG')">Original</button>
+          <button type="button" class="ng-currency-pill" data-currency-switch="INR" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('INR')">INR ₹</button>
+          <button type="button" class="ng-currency-pill" data-currency-switch="EUR" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('EUR')">EUR €</button>
+          <button type="button" class="ng-currency-pill" data-currency-switch="USD" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('USD')">USD $</button>
+          <button type="button" class="ng-currency-pill" data-currency-switch="AED" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('AED')">AED</button>
+          <button type="button" class="ng-currency-pill" data-currency-switch="SGD" onclick="window.NgCurrency && NgCurrency.switchSalaryCards('SGD')">SGD</button>
+        </div>
+        <button type="button" class="ng-currency-calc-btn" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')">
+          <i class="fa-solid fa-calculator"></i> Converter
+        </button>
+      </div>
     </div>
 
     <!-- Loading Skeletons (shown briefly when filtering) -->
@@ -210,10 +220,17 @@
               <% } %>
 
               <% if (job.salary_inr || job.salary_foreign) { %>
+              <%
+                const salRaw = cleanText(job.salary_foreign || job.salary_inr);
+                const salCurrCode = (typeof currencyService !== 'undefined') ? currencyService.detectCurrencyFromText(salRaw, job.country) : 'EUR';
+                const salConvertedInr = (typeof currencyService !== 'undefined') ? currencyService.formatConvertedSalaryRange(salRaw, job.country, 'INR') : '';
+              %>
               <div class="ng-job-salary-strip">
-                <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
+                <strong class="js-salary-display" data-orig-primary="<%= salRaw %>" data-salary-raw="<%= salRaw %>" data-salary-currency="<%= salCurrCode %>"><%= salRaw %></strong>
                 <% if (job.salary_foreign && job.salary_inr) { %>
                   <span><%= cleanText(job.salary_inr) %></span>
+                <% } else if (salConvertedInr && salCurrCode !== 'INR') { %>
+                  <span>≈ <%= salConvertedInr %></span>
                 <% } %>
               </div>
               <% } %>

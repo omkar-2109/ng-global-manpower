@@ -109,7 +109,7 @@
 
           <div class="form-group">
             <label class="form-label" for="status">Account Status</label>
-            <select id="status" name="status" class="form-control" style="background: #081636;">
+            <select id="status" name="status" class="form-control">
               <option value="active" <%= agent.status === 'active' ? 'selected' : '' %>>Active (Full Intake Access)</option>
               <option value="suspended" <%= agent.status === 'suspended' ? 'selected' : '' %>>Suspended / Inactive</option>
             </select>
@@ -132,7 +132,7 @@
       <% if (isEdit) { %>
         <!-- Dedicated Reset Password Form for Existing Agent -->
         <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--admin-border);">
-          <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 8px;">
+          <h3 style="font-size: 1.1rem; color: var(--admin-navy); margin-bottom: 8px;">
             <i class="fa-solid fa-key" style="color: var(--admin-gold); margin-right: 6px;"></i> Reset Agent Password
           </h3>
           <p style="color: var(--admin-text-muted); font-size: 0.85rem; margin-bottom: 16px;">

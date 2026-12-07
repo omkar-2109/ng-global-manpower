@@ -15,7 +15,7 @@
     left: 30px;
     right: 30px;
     height: 3px;
-    background: rgba(255, 255, 255, 0.08);
+    background: #E2E8F0;
     z-index: 1;
   }
   .timeline-step {
@@ -28,8 +28,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #040D21;
-    border: 2px solid rgba(255, 255, 255, 0.15);
+    background: #F1F5F9;
+    border: 2px solid #CBD5E1;
     color: var(--admin-text-muted);
     display: flex;
     align-items: center;
@@ -38,19 +38,19 @@
     font-size: 0.9rem;
   }
   .timeline-step.completed .timeline-node {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: #10B981;
-    color: #34D399;
+    background: #ECFDF5;
+    border-color: #059669;
+    color: #059669;
   }
   .timeline-step.active .timeline-node {
-    background: rgba(212, 175, 55, 0.25);
-    border-color: var(--admin-gold);
-    color: var(--admin-gold);
+    background: #EFF6FF;
+    border-color: #2563EB;
+    color: #2563EB;
   }
   .timeline-step.backed-out .timeline-node {
-    background: rgba(244, 63, 94, 0.2);
-    border-color: var(--admin-rose);
-    color: #FB7185;
+    background: #FEF2F2;
+    border-color: #DC2626;
+    color: #DC2626;
   }
   .timeline-label {
     font-size: 0.78rem;
@@ -59,7 +59,8 @@
   }
   .timeline-step.completed .timeline-label,
   .timeline-step.active .timeline-label {
-    color: #fff;
+    color: var(--admin-navy);
+    font-weight: 700;
   }
 </style>
 
@@ -111,13 +112,13 @@
   <% } %>
 
   <% if (candidate.status === 'Backed Out') { %>
-    <div class="admin-alert admin-alert-error" style="border: 1.5px solid #ef4444; color: #fff;">
-      <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1.3rem;"></i>
+    <div class="admin-alert admin-alert-error" style="border-width: 1.5px;">
+      <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626; font-size: 1.3rem;"></i>
       <div>
-        <strong style="color: #fca5a5;">Candidate Marked as Backed Out</strong>
-        <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: #fecaca;">
+        <strong style="color: #991B1B;">Candidate Marked as Backed Out</strong>
+        <p style="margin: 4px 0 0 0; font-size: 0.86rem; color: #7F1D1D;">
           <strong>Reason:</strong> <%= candidate.backout_reason || 'No detailed reason specified.' %>
-          <br><small style="color: #cbd5e1;">Reported by <%= candidate.backed_out_by || 'Agent' %> on <%= candidate.backed_out_at ? new Date(candidate.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
+          <br><small style="color: #52606D;">Reported by <%= candidate.backed_out_by || 'Agent' %> on <%= candidate.backed_out_at ? new Date(candidate.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
         </p>
       </div>
     </div>
@@ -174,8 +175,8 @@
     <div>
       <div class="card-panel">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--admin-border); padding-bottom: 12px;">
-          <h2 style="font-size: 1.12rem; color: #fff; margin: 0;">
-            <i class="fa-solid fa-id-card-clip" style="color: var(--admin-gold); margin-right: 6px;"></i> Candidate Profile &amp; Job Allocation
+          <h2 style="font-size: 1.12rem; color: var(--admin-navy); margin: 0;">
+            <i class="fa-solid fa-id-card-clip" style="color: var(--admin-blue); margin-right: 6px;"></i> Candidate Profile &amp; Job Allocation
           </h2>
           <button type="button" onclick="toggleAgentEditProfile()" class="btn-admin btn-admin-secondary" style="padding: 6px 12px; font-size: 0.8rem; min-height: auto;">
             <i class="fa-solid fa-pen-to-square"></i><span>Edit Details / Job</span>
@@ -185,23 +186,23 @@
         <div class="crm-grid-2" style="font-size: 0.9rem;">
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Full Name</span>
-            <strong style="color: #fff;"><%= candidate.full_name %></strong>
+            <strong style="color: var(--admin-navy);"><%= candidate.full_name %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Allocated Job Post &amp; Position</span>
-            <strong style="color: var(--admin-cyan);"><%= candidate.job_code ? `[${candidate.job_code}] ` : '' %><%= candidate.trade %></strong>
+            <strong style="color: var(--admin-blue);"><%= candidate.job_code ? `[${candidate.job_code}] ` : '' %><%= candidate.trade %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Target Country</span>
-            <strong style="color: #fff;"><%= candidate.destination %></strong>
+            <strong style="color: var(--admin-navy);"><%= candidate.destination %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Phone / WhatsApp</span>
-            <strong style="color: #34d399;"><%= candidate.phone %></strong>
+            <strong style="color: #059669;"><%= candidate.phone %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Experience</span>
-            <strong style="color: #fff;"><%= candidate.experience || 'Not Specified' %></strong>
+            <strong style="color: var(--admin-navy);"><%= candidate.experience || 'Not Specified' %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">Passport No &amp; Expiry</span>
@@ -209,39 +210,39 @@
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">GAMCA Medical Status</span>
-            <strong style="color: <%= (candidate.gamca_status === 'Passed / Fit') ? '#34d399' : '#e2e8f0' %>;"><%= candidate.gamca_status || 'Pending' %></strong>
+            <strong style="color: <%= (candidate.gamca_status === 'Passed / Fit') ? '#059669' : 'var(--admin-navy)' %>;"><%= candidate.gamca_status || 'Pending' %></strong>
           </div>
           <div>
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.78rem;">City / Nationality</span>
-            <strong style="color: #fff;"><%= [candidate.city, candidate.state, candidate.nationality].filter(Boolean).join(', ') %></strong>
+            <strong style="color: var(--admin-navy);"><%= [candidate.city, candidate.state, candidate.nationality].filter(Boolean).join(', ') %></strong>
           </div>
         </div>
 
         <% if (candidate.notes) { %>
           <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--admin-border);">
             <span style="color: var(--admin-text-muted); display: block; font-size: 0.76rem; text-transform: uppercase;">Notes &amp; Remarks</span>
-            <p style="margin: 4px 0 0 0; color: #cbd5e1; font-size: 0.86rem; white-space: pre-wrap;"><%= candidate.notes %></p>
+            <p style="margin: 4px 0 0 0; color: var(--admin-text-body); font-size: 0.86rem; white-space: pre-wrap;"><%= candidate.notes %></p>
           </div>
         <% } %>
 
         <!-- Collapsible Inline Profile & Job Editor -->
-        <div id="agentEditProfileBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(212, 175, 55, 0.35);">
+        <div id="agentEditProfileBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--admin-border-strong);">
           <form action="/agent/candidates/<%= candidate.id %>/edit" method="POST">
             <div class="crm-grid-2">
               <div class="form-group">
                 <label class="form-label" for="edit_job_code">Assigned Active Job Post</label>
-                <select id="edit_job_code" name="job_code" class="form-control" style="background: #081636;" onchange="syncAgentEditJob(this)">
+                <select id="edit_job_code" name="job_code" class="form-control" onchange="syncAgentEditJob(this)">
                   <option value="__custom__" <%= !candidate.job_code ? 'selected' : '' %>>-- Custom Position --</option>
                   <% (activeJobs || []).forEach(j => { %>
                     <option value="<%= j.job_code %>" data-title="<%= j.title %>" data-country="<%= j.country %>" <%= candidate.job_code === j.job_code ? 'selected' : '' %>>
-                      <%= j.flag %> [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
+                      [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
                     </option>
                   <% }); %>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="edit_destination">Target Country</label>
-                <select id="edit_destination" name="destination" class="form-control" style="background: #081636;">
+                <select id="edit_destination" name="destination" class="form-control">
                   <% if (candidate.destination && !(standardCountries || []).some(c => c.toLowerCase() === candidate.destination.toLowerCase())) { %>
                     <option value="<%= candidate.destination %>" selected><%= candidate.destination %></option>
                   <% } %>
@@ -272,7 +273,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="edit_gamca_status">GAMCA Status</label>
-                <select id="edit_gamca_status" name="gamca_status" class="form-control" style="background: #081636;">
+                <select id="edit_gamca_status" name="gamca_status" class="form-control">
                   <option value="Pending" <%= candidate.gamca_status === 'Pending' ? 'selected' : '' %>>Pending</option>
                   <option value="In-Process" <%= candidate.gamca_status === 'In-Process' ? 'selected' : '' %>>In-Process</option>
                   <option value="Passed / Fit" <%= candidate.gamca_status === 'Passed / Fit' ? 'selected' : '' %>>Passed / Fit</option>
@@ -303,15 +304,15 @@
 
     <!-- Right Column: Stage & Backout + Attribution -->
     <div>
-      <div class="card-panel" style="border: 1.5px solid <%= candidate.status === 'Backed Out' ? '#ef4444' : 'var(--admin-border-gold)' %>;">
-        <h4 style="color: #fff; margin-top: 0; margin-bottom: 12px; font-size: 0.98rem;">
-          <i class="fa-solid fa-arrows-spin" style="color: var(--admin-gold); margin-right: 6px;"></i> Update Candidate Stage
+      <div class="card-panel" style="border: 1.5px solid <%= candidate.status === 'Backed Out' ? '#FECACA' : '#BFDBFE' %>;">
+        <h4 style="color: var(--admin-navy); margin-top: 0; margin-bottom: 12px; font-size: 0.98rem;">
+          <i class="fa-solid fa-arrows-spin" style="color: var(--admin-blue); margin-right: 6px;"></i> Update Candidate Stage
         </h4>
 
         <form action="/agent/candidates/<%= candidate.id %>/status" method="POST" id="agentStatusForm">
           <div class="form-group">
             <label class="form-label" for="agent_status_select" style="font-size: 0.82rem;">Recruitment Stage</label>
-            <select name="status" id="agent_status_select" class="form-control" style="background: #081636;" onchange="handleAgentStatusChange(this.value)">
+            <select name="status" id="agent_status_select" class="form-control" onchange="handleAgentStatusChange(this.value)">
               <option value="Confirmed" <%= candidate.status === 'Confirmed' ? 'selected' : '' %>>Confirmed (Ready to Pay &amp; Mobilize)</option>
               <option value="In-Progress" <%= candidate.status === 'In-Progress' ? 'selected' : '' %>>In-Progress (Trade / GAMCA / Embassy)</option>
               <option value="Placed" <%= candidate.status === 'Placed' ? 'selected' : '' %>>Placed (Visa Issued &amp; Deployed)</option>
@@ -319,8 +320,8 @@
             </select>
           </div>
 
-          <div class="form-group" id="backoutReasonGroup" style="<%= candidate.status === 'Backed Out' ? 'display: block;' : 'display: none;' %> background: rgba(239, 68, 68, 0.08); padding: 12px; border-radius: 8px; border: 1px dashed #ef4444;">
-            <label class="form-label" for="backout_reason" style="color: #fca5a5; font-size: 0.82rem;">Reason for Backout (Admin Alert) *</label>
+          <div class="form-group" id="backoutReasonGroup" style="<%= candidate.status === 'Backed Out' ? 'display: block;' : 'display: none;' %> background: #FEF2F2; padding: 12px; border-radius: 8px; border: 1px dashed #DC2626;">
+            <label class="form-label" for="backout_reason" style="color: #991B1B; font-size: 0.82rem;">Reason for Backout (Admin Alert) *</label>
             <textarea name="reason" id="backout_reason" class="form-control" rows="2" placeholder="Explain withdrawal reason..."><%= candidate.backout_reason || '' %></textarea>
           </div>
 
@@ -344,11 +345,11 @@
       </div>
 
       <div class="card-panel">
-        <h4 style="color: #fff; margin-top: 0; margin-bottom: 10px; font-size: 0.95rem;">
-          <i class="fa-solid fa-handshake" style="color: var(--admin-gold); margin-right: 6px;"></i> Sourcing Partner
+        <h4 style="color: var(--admin-navy); margin-top: 0; margin-bottom: 10px; font-size: 0.95rem;">
+          <i class="fa-solid fa-handshake" style="color: var(--admin-blue); margin-right: 6px;"></i> Sourcing Partner
         </h4>
-        <p style="color: #e2e8f0; font-size: 0.9rem; margin: 0 0 4px 0; font-weight: 600;"><%= agent.agency_name %></p>
-        <p style="color: var(--admin-text-muted); font-size: 0.8rem; margin: 0;">Handle: <strong style="color: var(--admin-gold);"><%= agent.username %></strong></p>
+        <p style="color: var(--admin-navy); font-size: 0.92rem; margin: 0 0 4px 0; font-weight: 700;"><%= agent.agency_name %></p>
+        <p style="color: var(--admin-text-muted); font-size: 0.8rem; margin: 0;">Handle: <strong style="color: var(--admin-blue);"><%= agent.username %></strong></p>
         <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--admin-border); font-size: 0.78rem; color: var(--admin-text-muted);">
           Submitted: <%= new Date(candidate.created_at || Date.now()).toLocaleDateString('en-GB') %>
         </div>

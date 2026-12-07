@@ -21,6 +21,7 @@ const agentRoutes = require('./src/routes/agentRoutes');
 const apiRoutes = require('./src/routes/apiRoutes');
 const agentController = require('./src/controllers/agentController');
 const jobService = require('./src/services/jobService');
+const currencyService = require('./src/services/currencyService');
 const Setting = require('./src/models/Setting');
 const db = require('./src/config/db');
 
@@ -86,6 +87,9 @@ app.use((req, res, next) => {
   res.locals.JOB_CATEGORIES = jobTaxonomy.JOB_CATEGORIES;
   res.locals.getJobFlagInfo = jobTaxonomy.getFlagInfo;
   res.locals.normalizeCountryEntry = jobTaxonomy.normalizeCountryEntry;
+  res.locals.currencyRates = currencyService.getCachedSnapshotSync();
+  res.locals.currencyService = currencyService;
+  res.locals.initialIstTime = currencyService.formatIstClockString(new Date(), false);
   res.locals.settings = {
     whatsappNumber: cleanPhoneSetting(allSettings.whatsapp_number, env.whatsappNumber).replace(/[^0-9]/g, '') || '918080025670',
     whatsappNumberSecondary: cleanPhoneSetting(allSettings.whatsapp_number_secondary, env.whatsappNumberSecondary).replace(/[^0-9]/g, '') || '918928939343',
@@ -172,6 +176,11 @@ app.post('/agency/:username/apply', agentController.handlePublicCandidateApplica
 // 8. 404 & Global Error Handling
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
+
+// Trigger non-blocking initial exchange rate warm-up outside test mode
+if (env.nodeEnv !== 'test') {
+  currencyService.refreshRates().catch(() => {});
+}
 
 // 9. Start Server
 let server = null;

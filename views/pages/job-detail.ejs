@@ -120,13 +120,22 @@
           <% } %>
 
           <% if (job.salary_inr || job.salary_foreign) { %>
+          <%
+            const jdSalRaw = cleanText(job.salary_foreign || job.salary_inr);
+            const jdSalCurr = (typeof currencyService !== 'undefined') ? currencyService.detectCurrencyFromText(jdSalRaw, job.country) : 'EUR';
+            const jdInrAuto = (typeof currencyService !== 'undefined') ? currencyService.formatConvertedSalaryRange(jdSalRaw, job.country, 'INR') : '';
+            const jdNums = (typeof currencyService !== 'undefined') ? currencyService.extractSalaryNumbers(jdSalRaw) : null;
+            const jdPrefillAmt = jdNums ? Math.round(jdNums.min) : 1500;
+          %>
           <div class="job-salary-banner">
             <div>
               <span class="job-salary-label">Disclosed Compensation Package</span>
               <div class="job-salary-values">
-                <span><%= cleanText(job.salary_foreign || job.salary_inr) %></span>
+                <span><%= jdSalRaw %></span>
                 <% if (job.salary_foreign && job.salary_inr) { %>
                   <span class="job-salary-foreign">(<%= cleanText(job.salary_inr) %>)</span>
+                <% } else if (jdInrAuto && jdSalCurr !== 'INR') { %>
+                  <span class="job-salary-foreign">(≈ <%= jdInrAuto %>)</span>
                 <% } %>
               </div>
             </div>
@@ -134,6 +143,29 @@
               <span class="job-salary-verified-tag">
                 <i class="fa-solid fa-building-columns"></i> Contract Verified
               </span>
+            </div>
+          </div>
+
+          <div id="jobSalaryConverter" class="ng-detail-currency-box" data-salary-raw="<%= jdSalRaw %>" data-salary-currency="<%= jdSalCurr %>">
+            <div class="ng-detail-conv-top">
+              <div class="ng-detail-conv-result">
+                <span><i class="fa-solid fa-coins"></i> Live Currency Equivalent:</span>
+                <strong id="jobSalaryConvertedDisplay"><%= jdInrAuto || jdSalRaw %></strong>
+                <small id="jobSalaryRateMeta"></small>
+              </div>
+              <button type="button" class="ng-currency-calc-btn" onclick="window.NgCurrency && NgCurrency.openConverterModal(<%= jdPrefillAmt %>, '<%= jdSalCurr %>', 'INR')">
+                <i class="fa-solid fa-calculator"></i> Custom Calculator
+              </button>
+            </div>
+            <div class="ng-currency-pills" role="group" aria-label="Convert Package Currency">
+              <button type="button" class="ng-currency-pill active" data-detail-curr="INR">INR ₹</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="EUR">EUR €</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="USD">USD $</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="AED">AED</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="SAR">SAR</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="QAR">QAR</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="SGD">SGD</button>
+              <button type="button" class="ng-currency-pill" data-detail-curr="GBP">GBP £</button>
             </div>
           </div>
           <% } %>

@@ -33,7 +33,7 @@
         <span>Chat on WhatsApp</span>
       </a>
 
-      <a href="<%= procedureWhatsAppUrl %>" target="_blank" class="btn-admin btn-admin-secondary" style="border-color: #38bdf8; color: #38bdf8;">
+      <a href="<%= procedureWhatsAppUrl %>" target="_blank" class="btn-admin btn-admin-secondary" style="border-color: #93C5FD; color: #1D4ED8;">
         <i class="fa-solid fa-paper-plane"></i>
         <span>Send Procedure</span>
       </a>
@@ -61,14 +61,14 @@
   <% } %>
 
   <% if (lead.status === 'Backed Out') { %>
-    <div class="admin-alert admin-alert-error" style="margin-bottom: 24px; background: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; color: #fff;">
+    <div class="admin-alert admin-alert-error" style="margin-bottom: 24px; border-width: 1.5px;">
       <div style="display: flex; gap: 12px; align-items: flex-start;">
-        <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 1.6rem; margin-top: 2px;"></i>
+        <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626; font-size: 1.5rem; margin-top: 2px;"></i>
         <div>
-          <strong style="color: #fca5a5; font-size: 1.05rem;">ALERT: Candidate Marked as BACKED OUT</strong>
-          <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #fecaca;">
+          <strong style="color: #991B1B; font-size: 1.02rem;">ALERT: Candidate Marked as BACKED OUT</strong>
+          <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #7F1D1D;">
             <strong>Backout Reason:</strong> <%= lead.backout_reason || 'No specific reason reported.' %>
-            <br><small style="color: #cbd5e1;">Reported by: <strong><%= lead.backed_out_by || 'Agent' %></strong> on <%= lead.backed_out_at ? new Date(lead.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
+            <br><small style="color: #52606D;">Reported by: <strong><%= lead.backed_out_by || 'Agent' %></strong> on <%= lead.backed_out_at ? new Date(lead.backed_out_at).toLocaleString('en-IN') : 'N/A' %></small>
           </p>
         </div>
       </div>
@@ -188,7 +188,7 @@
         <% if (lead.gamca_status) { %>
         <div class="info-row">
           <span class="info-label">GAMCA Medical Status</span>
-          <span class="info-value" style="color: <%= lead.gamca_status === 'Passed / Fit' ? '#34d399' : '#fff' %>;"><%= lead.gamca_status %></span>
+          <span class="info-value" style="color: <%= lead.gamca_status === 'Passed / Fit' ? '#059669' : 'var(--admin-navy)' %>;"><%= lead.gamca_status %></span>
         </div>
         <% } %>
 
@@ -200,23 +200,23 @@
         <% } %>
 
         <!-- Collapsible Inline Admin Edit Profile / Job Allocation -->
-        <div id="adminEditLeadBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(212, 175, 55, 0.35);">
+        <div id="adminEditLeadBox" style="display: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--admin-border-strong);">
           <form action="/admin/leads/<%= lead.id %>/edit" method="POST">
             <div class="crm-grid-2">
               <div class="form-group">
                 <label class="form-label" for="admin_edit_job_code">Allocated Active Job Post</label>
-                <select id="admin_edit_job_code" name="job_code" class="form-control" style="background: #081636;" onchange="syncAdminEditJob(this)">
+                <select id="admin_edit_job_code" name="job_code" class="form-control" onchange="syncAdminEditJob(this)">
                   <option value="__custom__" <%= !lead.job_code ? 'selected' : '' %>>-- General / Custom Demand --</option>
                   <% (activeJobs || []).forEach(j => { %>
                     <option value="<%= j.job_code %>" data-title="<%= j.title %>" data-country="<%= j.country %>" <%= lead.job_code === j.job_code ? 'selected' : '' %>>
-                      <%= j.flag %> [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
+                      [<%= j.job_code %>] <%= j.title %> — <%= j.country %>
                     </option>
                   <% }); %>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="admin_edit_destination">Target Destination Country</label>
-                <select id="admin_edit_destination" name="destination" class="form-control" style="background: #081636;">
+                <select id="admin_edit_destination" name="destination" class="form-control">
                   <% if (lead.destination && !(standardCountries || []).some(c => c.toLowerCase() === lead.destination.toLowerCase())) { %>
                     <option value="<%= lead.destination %>" selected><%= lead.destination %></option>
                   <% } %>
@@ -247,7 +247,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="admin_edit_gamca_status">GAMCA Status</label>
-                <select id="admin_edit_gamca_status" name="gamca_status" class="form-control" style="background: #081636;">
+                <select id="admin_edit_gamca_status" name="gamca_status" class="form-control">
                   <option value="Pending" <%= (!lead.gamca_status || lead.gamca_status === 'Pending') ? 'selected' : '' %>>Pending</option>
                   <option value="In-Process" <%= lead.gamca_status === 'In-Process' ? 'selected' : '' %>>In-Process</option>
                   <option value="Passed / Fit" <%= lead.gamca_status === 'Passed / Fit' ? 'selected' : '' %>>Passed / Fit</option>
@@ -303,25 +303,25 @@
     <div>
       
       <!-- Lead Classification & Follow-up Procedure Tracker -->
-      <div class="card-panel" style="border: 1px solid var(--admin-border-gold); margin-bottom: 20px;">
-        <h2 style="font-size: 1.05rem; margin-top: 0; color: #fff; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-headset" style="color: var(--admin-gold);"></i>
+      <div class="card-panel" style="border-color: #BFDBFE; margin-bottom: 20px;">
+        <h2 style="font-size: 1.05rem; margin-top: 0; color: var(--admin-navy); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-headset" style="color: var(--admin-blue);"></i>
           <span>Lead Query Follow-up Tracker</span>
         </h2>
         
         <form action="/admin/leads/<%= lead.id %>/followup" method="POST">
           <div class="form-group">
             <label class="form-label" for="lead_type" style="font-size: 0.8rem;">Lead Classification</label>
-            <select name="lead_type" id="lead_type" class="form-control" style="background: #081636; font-weight: 600;">
+            <select name="lead_type" id="lead_type" class="form-control" style="font-weight: 600;">
               <option value="inquiry_lead" <%= (lead.lead_type || 'inquiry_lead') === 'inquiry_lead' ? 'selected' : '' %>>Inquiry Query Lead (Follow-up & Explain Procedure)</option>
               <option value="confirmed_candidate" <%= lead.lead_type === 'confirmed_candidate' ? 'selected' : '' %>>Confirmed Candidate (Ready to Pay & Mobilize)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: #fff; font-size: 0.88rem;">
-              <input type="checkbox" name="procedure_explained" value="1" <%= lead.procedure_explained ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-gold);" />
-              <span>Overseas procedure & fee breakdown explained to candidate</span>
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--admin-navy); font-weight: 500; font-size: 0.88rem;">
+              <input type="checkbox" name="procedure_explained" value="1" <%= lead.procedure_explained ? 'checked' : '' %> style="width: 18px; height: 18px; accent-color: var(--admin-blue);" />
+              <span>Overseas procedure &amp; fee breakdown explained to candidate</span>
             </label>
           </div>
 
@@ -337,7 +337,7 @@
         </form>
 
         <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--admin-border);">
-          <a href="<%= procedureWhatsAppUrl %>" target="_blank" class="btn-admin btn-admin-secondary" style="width: 100%; justify-content: center; font-size: 0.82rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);">
+          <a href="<%= procedureWhatsAppUrl %>" target="_blank" class="btn-admin btn-admin-secondary" style="width: 100%; justify-content: center; font-size: 0.82rem; color: #1D4ED8; border-color: #93C5FD;">
             <i class="fa-brands fa-whatsapp"></i>
             <span>Send 5-Step Procedure Message</span>
           </a>
@@ -352,7 +352,7 @@
           
           <div class="form-group">
             <label class="form-label" for="status">Current Status</label>
-            <select name="status" id="status" class="form-control" style="font-weight: 600; color: #fff; background: #081636;">
+            <select name="status" id="status" class="form-control" style="font-weight: 600;">
               <option value="New" <%= lead.status === 'New' ? 'selected' : '' %>>New (Pending)</option>
               <option value="Contacted" <%= lead.status === 'Contacted' ? 'selected' : '' %>>Contacted (In Discussion)</option>
               <option value="Confirmed" <%= lead.status === 'Confirmed' ? 'selected' : '' %>>Confirmed (Ready to Pay & Mobilize)</option>
@@ -377,13 +377,13 @@
 
       <!-- Quick Communication Helper -->
       <div class="card-panel">
-        <h3 style="font-size: 1.05rem; margin-top: 0; color: #fff;">Instant WhatsApp Templates</h3>
+        <h3 style="font-size: 1.05rem; margin-top: 0; color: var(--admin-navy);">Instant WhatsApp Templates</h3>
         <p style="font-size: 0.85rem; color: var(--admin-text-muted); line-height: 1.6;">
           One-click preformatted message for official communication with candidate.
         </p>
 
         <a href="<%= quickWhatsAppUrl %>" target="_blank" class="btn-admin btn-admin-secondary" style="width: 100%; justify-content: center; margin-top: 10px;">
-          <i class="fa-brands fa-whatsapp" style="color: #34D399;"></i>
+          <i class="fa-brands fa-whatsapp" style="color: #059669;"></i>
           <span>Send Verification Greeting</span>
         </a>
       </div>

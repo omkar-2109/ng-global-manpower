@@ -21,89 +21,122 @@
 
   <!-- Pipeline Mode Switcher Tabs -->
   <div style="display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;">
-    <a href="/admin/leads" class="btn-admin <%= !filter || (!filter.lead_type && !filter.status) ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 16px; font-size: 0.85rem;">
+    <a href="/admin/leads" class="btn-admin <%= !filter || (!filter.lead_type && !filter.status) ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem;">
       <i class="fa-solid fa-list-check"></i>
-      <span>All Candidates (<%= metrics.total %>)</span>
+      <span>All (<%= metrics.total %>)</span>
     </a>
 
-    <a href="/admin/leads?lead_type=confirmed_candidate" class="btn-admin <%= filter && filter.lead_type === 'confirmed_candidate' ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 16px; font-size: 0.85rem;">
-      <i class="fa-solid fa-badge-check" style="color: var(--admin-gold);"></i>
-      <span>Confirmed Candidates (<%= metrics.confirmed || 0 %>)</span>
+    <a href="/admin/leads?lead_type=confirmed_candidate" class="btn-admin <%= filter && filter.lead_type === 'confirmed_candidate' ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem;">
+      <i class="fa-solid fa-badge-check" style="color: <%= filter && filter.lead_type === 'confirmed_candidate' ? '#fff' : 'var(--admin-gold)' %>;"></i>
+      <span>Confirmed (<%= metrics.confirmed || 0 %>)</span>
     </a>
 
-    <a href="/admin/leads?lead_type=inquiry_lead" class="btn-admin <%= filter && filter.lead_type === 'inquiry_lead' ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 16px; font-size: 0.85rem;">
-      <i class="fa-solid fa-comments" style="color: var(--admin-cyan);"></i>
-      <span>Inquiry Leads / Queries (<%= metrics.inquiries || 0 %>)</span>
+    <a href="/admin/leads?lead_type=inquiry_lead" class="btn-admin <%= filter && filter.lead_type === 'inquiry_lead' ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem;">
+      <i class="fa-solid fa-comments" style="color: <%= filter && filter.lead_type === 'inquiry_lead' ? '#fff' : 'var(--admin-blue)' %>;"></i>
+      <span>Queries (<%= metrics.inquiries || 0 %>)</span>
     </a>
 
-    <a href="/admin/leads?status=Backed+Out" class="btn-admin <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'btn-admin-danger' : 'btn-admin-secondary' %>" style="padding: 8px 16px; font-size: 0.85rem; <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'background: #ef4444; color: #fff;' : 'color: #fca5a5;' %>">
+    <a href="/admin/leads?status=Backed+Out" class="btn-admin <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'btn-admin-danger' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem; <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'background: #DC2626; color: #FFFFFF; border-color: #DC2626;' : 'color: #DC2626; border-color: #FECACA;' %>">
       <i class="fa-solid fa-user-xmark"></i>
-      <span>Backed Out Alerts (<%= metrics.backedOut || 0 %>)</span>
+      <span>Backed Out (<%= metrics.backedOut || 0 %>)</span>
     </a>
   </div>
 
-  <!-- Filter Toolbar -->
+  <%
+    const activeLeadFilters = [filter && filter.status, filter && filter.trade, filter && filter.destination, filter && filter.job_code].filter(Boolean).length;
+  %>
+
+  <!-- Filter Toolbar + Mobile Slide-Up Bottom Sheet -->
   <div class="filter-bar">
-    <form action="/admin/leads" method="GET" style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 14px;">
+    <form action="/admin/leads" method="GET" id="adminLeadsFilterForm" style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
       <% if (filter && filter.lead_type) { %>
         <input type="hidden" name="lead_type" value="<%= filter.lead_type %>" />
       <% } %>
-      
-      <div class="filter-group">
-        <!-- Search -->
+
+      <!-- Always-visible Search + Mobile Filter Trigger -->
+      <div class="dossier-search-wrapper" style="flex: 1 1 240px;">
+        <i class="fa-solid fa-magnifying-glass dossier-search-icon"></i>
         <input 
           type="text" 
           name="search" 
-          class="filter-input" 
-          placeholder="Search by candidate name, phone, trade, or city..." 
+          placeholder="Search candidate, phone, trade, or city..." 
           value="<%= filter && filter.search ? filter.search : '' %>" 
-          style="min-width: 260px;"
         />
-
-        <!-- Status Filter -->
-        <select name="status" class="filter-select" onchange="this.form.submit()">
-          <option value="">All Pipeline Stages</option>
-          <option value="New" <%= filter && filter.status === 'New' ? 'selected' : '' %>>New (<%= metrics.new %>)</option>
-          <option value="Contacted" <%= filter && filter.status === 'Contacted' ? 'selected' : '' %>>Contacted (<%= metrics.contacted %>)</option>
-          <option value="Confirmed" <%= filter && filter.status === 'Confirmed' ? 'selected' : '' %>>Confirmed / Ready to Pay</option>
-          <option value="In-Progress" <%= filter && filter.status === 'In-Progress' ? 'selected' : '' %>>In-Progress (<%= metrics.inProgress %>)</option>
-          <option value="Placed" <%= filter && filter.status === 'Placed' ? 'selected' : '' %>>Placed (<%= metrics.placed %>)</option>
-          <option value="Backed Out" <%= filter && filter.status === 'Backed Out' ? 'selected' : '' %>>Backed Out (<%= metrics.backedOut || 0 %>)</option>
-        </select>
-
-        <!-- Trade Filter -->
-        <select name="trade" class="filter-select" onchange="this.form.submit()">
-          <option value="">All Trade Categories</option>
-          <option value="Construction" <%= filter && filter.trade === 'Construction' ? 'selected' : '' %>>Construction &amp; Infrastructure</option>
-          <option value="Manufacturing" <%= filter && filter.trade === 'Manufacturing' ? 'selected' : '' %>>Manufacturing &amp; Welding</option>
-          <option value="Logistics" <%= filter && filter.trade === 'Logistics' ? 'selected' : '' %>>Logistics &amp; Heavy Driving</option>
-          <option value="Electrical" <%= filter && filter.trade === 'Electrical' ? 'selected' : '' %>>Electrical &amp; MEP</option>
-          <option value="Hospitality" <%= filter && filter.trade === 'Hospitality' ? 'selected' : '' %>>Hospitality &amp; Catering</option>
-        </select>
-
-        <!-- Destination Filter -->
-        <select name="destination" class="filter-select" onchange="this.form.submit()">
-          <option value="">All Countries</option>
-          <% (typeof standardCountries !== 'undefined' ? standardCountries : []).forEach(cOpt => { %>
-            <option value="<%= cOpt.split('(')[0].trim() %>" <%= filter && filter.destination === cOpt.split('(')[0].trim() ? 'selected' : '' %>><%= cOpt.split('(')[0].trim() %></option>
-          <% }); %>
-        </select>
-
-        <!-- Job Code Filter -->
-        <% if (typeof activeJobs !== 'undefined' && activeJobs && activeJobs.length > 0) { %>
-          <select name="job_code" class="filter-select" onchange="this.form.submit()">
-            <option value="">All Job Quotas</option>
-            <% activeJobs.forEach(j => { %>
-              <option value="<%= j.job_code %>" <%= filter && filter.job_code === j.job_code ? 'selected' : '' %>>[<%= j.job_code %>] <%= j.title.slice(0, 22) %></option>
-            <% }); %>
-          </select>
-        <% } %>
       </div>
 
-      <div style="display: flex; gap: 10px;">
-        <button type="submit" class="btn-admin btn-admin-secondary">
+      <div class="crm-mobile-filter-bar">
+        <button type="submit" class="btn-admin btn-admin-primary" style="flex: 1;">
+          <i class="fa-solid fa-magnifying-glass"></i><span>Search</span>
+        </button>
+        <button type="button" class="crm-mobile-filter-trigger" id="adminLeadsFilterBtn" onclick="openPortalFilterSheet('adminLeadsFilterSheet')">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Filters</span>
+          <% if (activeLeadFilters > 0) { %>
+            <span class="crm-filter-count-pill"><%= activeLeadFilters %></span>
+          <% } %>
+        </button>
+      </div>
+
+      <div id="adminLeadsFilterSheetBackdrop" class="crm-filter-sheet-backdrop" onclick="closePortalFilterSheet('adminLeadsFilterSheet')"></div>
+      <div id="adminLeadsFilterSheet" class="crm-filter-sheet" role="dialog" aria-label="Filter Candidates">
+        <div class="crm-filter-sheet-header">
+          <h3><i class="fa-solid fa-sliders" style="color: var(--admin-blue); margin-right: 6px;"></i>Filter Candidates</h3>
+          <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 34px; height: 34px;" onclick="closePortalFilterSheet('adminLeadsFilterSheet')" aria-label="Close Filters">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <!-- Status Filter -->
+          <select name="status" class="filter-select">
+            <option value="">All Pipeline Stages</option>
+            <option value="New" <%= filter && filter.status === 'New' ? 'selected' : '' %>>New (<%= metrics.new %>)</option>
+            <option value="Contacted" <%= filter && filter.status === 'Contacted' ? 'selected' : '' %>>Contacted (<%= metrics.contacted %>)</option>
+            <option value="Confirmed" <%= filter && filter.status === 'Confirmed' ? 'selected' : '' %>>Confirmed / Ready to Pay</option>
+            <option value="In-Progress" <%= filter && filter.status === 'In-Progress' ? 'selected' : '' %>>In-Progress (<%= metrics.inProgress %>)</option>
+            <option value="Placed" <%= filter && filter.status === 'Placed' ? 'selected' : '' %>>Placed (<%= metrics.placed %>)</option>
+            <option value="Backed Out" <%= filter && filter.status === 'Backed Out' ? 'selected' : '' %>>Backed Out (<%= metrics.backedOut || 0 %>)</option>
+          </select>
+
+          <!-- Trade Filter -->
+          <select name="trade" class="filter-select">
+            <option value="">All Trade Categories</option>
+            <option value="Construction" <%= filter && filter.trade === 'Construction' ? 'selected' : '' %>>Construction &amp; Infrastructure</option>
+            <option value="Manufacturing" <%= filter && filter.trade === 'Manufacturing' ? 'selected' : '' %>>Manufacturing &amp; Welding</option>
+            <option value="Logistics" <%= filter && filter.trade === 'Logistics' ? 'selected' : '' %>>Logistics &amp; Heavy Driving</option>
+            <option value="Electrical" <%= filter && filter.trade === 'Electrical' ? 'selected' : '' %>>Electrical &amp; MEP</option>
+            <option value="Hospitality" <%= filter && filter.trade === 'Hospitality' ? 'selected' : '' %>>Hospitality &amp; Catering</option>
+          </select>
+
+          <!-- Destination Filter -->
+          <select name="destination" class="filter-select">
+            <option value="">All Countries</option>
+            <% (typeof standardCountries !== 'undefined' ? standardCountries : []).forEach(cOpt => { %>
+              <option value="<%= cOpt.split('(')[0].trim() %>" <%= filter && filter.destination === cOpt.split('(')[0].trim() ? 'selected' : '' %>><%= cOpt.split('(')[0].trim() %></option>
+            <% }); %>
+          </select>
+
+          <!-- Job Code Filter -->
+          <% if (typeof activeJobs !== 'undefined' && activeJobs && activeJobs.length > 0) { %>
+            <select name="job_code" class="filter-select">
+              <option value="">All Job Quotas</option>
+              <% activeJobs.forEach(j => { %>
+                <option value="<%= j.job_code %>" <%= filter && filter.job_code === j.job_code ? 'selected' : '' %>>[<%= j.job_code %>] <%= j.title.slice(0, 22) %></option>
+              <% }); %>
+            </select>
+          <% } %>
+        </div>
+
+        <div class="crm-filter-sheet-actions-mobile">
+          <a href="/admin/leads" class="btn-admin btn-admin-secondary" style="flex: 1;">Reset</a>
+          <button type="submit" class="btn-admin btn-admin-primary" style="flex: 2;">Apply Filters</button>
+        </div>
+      </div>
+
+      <div class="crm-desktop-inline-filters" style="display: flex; gap: 8px;">
+        <button type="submit" class="btn-admin btn-admin-primary">
           <i class="fa-solid fa-filter"></i>
-          <span>Apply Filters</span>
+          <span>Apply</span>
         </button>
         <% if (filter && (filter.status || filter.trade || filter.search || filter.destination || filter.job_code)) { %>
           <a href="/admin/leads" class="btn-admin btn-admin-secondary" title="Clear all filters">
@@ -136,41 +169,41 @@
         <tbody>
           <% if (leads && leads.length > 0) { %>
             <% leads.forEach(lead => { %>
-              <tr style="<%= lead.status === 'Backed Out' ? 'background: rgba(239, 68, 68, 0.04);' : '' %>">
+              <tr style="<%= lead.status === 'Backed Out' ? 'background: #FEF2F2;' : '' %>">
                 <td data-label="Ref #">
-                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);">#NG-<%= lead.id %></strong>
+                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-blue);">#NG-<%= lead.id %></strong>
                   <% if (lead.job_code) { %>
-                    <br><small style="color: var(--admin-cyan);">Quota: <%= lead.job_code %></small>
+                    <br><small style="color: var(--admin-cyan); font-weight: 600;">Quota: <%= lead.job_code %></small>
                   <% } %>
                 </td>
                 <td data-label="Candidate">
-                  <div style="font-weight: 600; color: #fff;"><%= lead.full_name %></div>
+                  <div style="font-weight: 700; color: var(--admin-navy);"><%= lead.full_name %></div>
                   <small style="color: var(--admin-text-muted);"><i class="fa-solid fa-location-dot"></i> <%= lead.city %></small>
                 </td>
                 <td data-label="Phone / WA">
-                  <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #34D399; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                  <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #059669; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-brands fa-whatsapp"></i>
                     <span><%= lead.phone %></span>
                   </a>
                 </td>
                 <td data-label="Channel">
                   <% if (lead.lead_type === 'confirmed_candidate') { %>
-                    <span style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap;">
+                    <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap;">
                       <i class="fa-solid fa-check-double"></i> Confirmed
                     </span>
                   <% } else { %>
-                    <span style="background: rgba(56, 189, 248, 0.15); color: var(--admin-cyan); font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap;">
+                    <span style="background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap;">
                       <i class="fa-solid fa-comment-dots"></i> Query Lead
                     </span>
                   <% } %>
                 </td>
                 <td data-label="Trade & Country">
-                  <div style="font-weight: 500; color: #fff;"><%= lead.trade %></div>
+                  <div style="font-weight: 600; color: var(--admin-navy);"><%= lead.trade %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.destination %> &bull; <%= lead.experience %></small>
                 </td>
                 <td data-label="Dossier PDF">
                   <% if (lead.merged_dossier_pdf) { %>
-                    <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #34d399; text-decoration: none; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; background: rgba(52, 211, 153, 0.1); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(52, 211, 153, 0.3);">
+                    <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #047857; text-decoration: none; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; background: #ECFDF5; padding: 3px 9px; border-radius: 999px; border: 1px solid #A7F3D0;">
                       <i class="fa-solid fa-file-pdf"></i>
                       <span>Master Dossier</span>
                     </a>
@@ -196,7 +229,7 @@
                   %>
                   <span class="status-badge <%= statusClass %>"><%= lead.status %></span>
                   <% if (lead.status === 'Backed Out' && lead.backout_reason) { %>
-                    <div style="font-size: 0.72rem; color: #fca5a5; margin-top: 3px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= lead.backout_reason %>">
+                    <div style="font-size: 0.72rem; color: #B91C1C; margin-top: 3px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= lead.backout_reason %>">
                       <%= lead.backout_reason %>
                     </div>
                   <% } %>
@@ -212,8 +245,8 @@
           <% } else { %>
             <tr>
               <td colspan="9" style="text-align: center; padding: 50px 20px; color: var(--admin-text-muted);">
-                <i class="fa-solid fa-user-slash" style="font-size: 2.5rem; margin-bottom: 12px; color: var(--admin-border-gold);"></i>
-                <p style="margin: 0; font-size: 1rem; color: #fff;">No candidate records found matching this criteria.</p>
+                <i class="fa-solid fa-user-slash" style="font-size: 2.5rem; margin-bottom: 12px; color: var(--admin-blue); opacity: 0.45;"></i>
+                <p style="margin: 0; font-size: 1rem; color: var(--admin-navy); font-weight: 700;">No candidate records found matching this criteria.</p>
                 <small>Try clearing your filters or check back once candidates complete the eligibility funnel.</small>
               </td>
             </tr>

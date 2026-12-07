@@ -3,6 +3,7 @@ const router = express.Router();
 const leadController = require('../controllers/leadController');
 const jobController = require('../controllers/jobController');
 const documentService = require('../services/documentService');
+const currencyService = require('../services/currencyService');
 const { requireAuth } = require('../middleware/authMiddleware');
 const { leadSubmissionLimiter } = require('../middleware/rateLimiter');
 const { validate, leadValidation, jobValidation } = require('../middleware/validator');
@@ -11,6 +12,14 @@ const { validate, leadValidation, jobValidation } = require('../middleware/valid
 router.post('/v1/leads', leadSubmissionLimiter, documentService.handlePublicResumeUpload, validate(leadValidation), leadController.submitLead);
 router.get('/v1/jobs', jobController.getActiveJobs);
 router.get('/v1/jobs/:id', jobController.getJobById);
+router.get('/v1/currency/rates', async (req, res) => {
+  try {
+    const snapshot = await currencyService.getRatesSnapshot();
+    res.json({ success: true, ...snapshot });
+  } catch (err) {
+    res.json({ success: true, ...currencyService.getCachedSnapshotSync() });
+  }
+});
 
 // Protected Admin API endpoints
 router.get('/v1/admin/leads', requireAuth, leadController.getLeads);

@@ -11,7 +11,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- FontAwesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -20,8 +20,11 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <% } %>
 
-  <!-- Admin & Portal Luxury Stylesheet -->
-  <link rel="stylesheet" href="/css/admin.css?v=2.0.0" />
+  <!-- Light-Corporate Portal Stylesheet -->
+  <link rel="stylesheet" href="/css/admin.css?v=3.0.0" />
+  <script src="/js/ist-clock.js" defer></script>
+  <script src="/js/currency-converter.js" defer></script>
+  <script src="/js/portal-ui.js" defer></script>
 </head>
 <body class="admin-body">
 
@@ -30,11 +33,25 @@
     const isDash = typeof path !== 'undefined' && path === '/agent/dashboard';
   %>
 
+  <!-- Top Utility Strip with Live IST Time & Quick Currency Converter -->
+  <div class="crm-top-strip">
+    <div class="crm-top-strip-left">
+      <i class="fa-solid fa-handshake" style="color: #FACC15;"></i>
+      <span>NG Global Partner Network &bull; Verified Agencies</span>
+    </div>
+    <div class="crm-top-strip-right">
+      <button type="button" class="crm-strip-conv-btn" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')" title="Free Live Currency Converter">
+        <i class="fa-solid fa-coins"></i> <span>Currency</span>
+      </button>
+      <span class="ng-ist-clock-pill" data-ist-clock aria-label="Indian Standard Time (IST)"><i class="fa-regular fa-clock"></i> <span><%= typeof initialIstTime !== 'undefined' ? initialIstTime : 'IST --:--' %></span></span>
+    </div>
+  </div>
+
   <!-- Top Agent Navigation Bar -->
   <header class="admin-navbar">
     <a href="/agent/dashboard" class="admin-nav-brand">
       <img src="/brand/4_Brand_Emblem_Only/ng-emblem-transparent-1024px.png" alt="NG Global Emblem" />
-      <span>NG GLOBAL <small style="font-weight: 700; color: var(--admin-gold); font-size: 0.8rem; margin-left: 6px; letter-spacing: 0.04em;">AGENT PORTAL</small></span>
+      <span>NG GLOBAL <small>AGENT PORTAL</small></span>
     </a>
 
     <ul class="admin-nav-links">
@@ -86,7 +103,7 @@
   <div id="agentDrawerBackdrop" class="crm-mobile-drawer-backdrop" onclick="toggleAgentDrawer(false)"></div>
   <nav id="agentMobileDrawer" class="crm-mobile-drawer" aria-label="Agent Mobile Navigation">
     <div class="crm-drawer-header">
-      <strong style="color: var(--admin-gold); font-size: 0.95rem;">AGENT PORTAL</strong>
+      <strong style="color: var(--admin-navy); font-size: 0.95rem;">AGENT PARTNER PORTAL</strong>
       <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 36px; height: 36px;" onclick="toggleAgentDrawer(false)" aria-label="Close Menu">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -129,3 +146,5 @@
       document.body.style.overflow = open ? 'hidden' : '';
     }
   </script>
+
+  <%- include('./currency-converter-modal') %>

@@ -21,6 +21,10 @@
         <i class="fa-solid fa-plus"></i>
         <span>Add Job Quota</span>
       </a>
+      <button type="button" class="btn-admin btn-admin-secondary" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')">
+        <i class="fa-solid fa-coins" style="color: var(--admin-gold);"></i>
+        <span>Currency Tool</span>
+      </button>
     </div>
   </div>
 
@@ -28,19 +32,19 @@
     <!-- High-Priority Admin Alert Feed -->
     <div style="margin-bottom: 24px; display: flex; flex-direction: column; gap: 10px;">
       <% unreadNotifications.forEach(notif => { %>
-        <div style="background: <%= notif.priority === 'urgent' ? 'linear-gradient(90deg, rgba(239, 68, 68, 0.2) 0%, rgba(15, 23, 42, 0.95) 100%)' : 'rgba(212, 175, 55, 0.12)' %>; border: 1.5px solid <%= notif.priority === 'urgent' ? '#ef4444' : 'var(--admin-border-gold)' %>; border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);">
-          <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 40px; height: 40px; border-radius: 10px; background: <%= notif.priority === 'urgent' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(212, 175, 55, 0.2)' %>; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: <%= notif.priority === 'urgent' ? '#ef4444' : 'var(--admin-gold)' %>;">
+        <div class="crm-alert-item <%= notif.priority === 'urgent' ? 'urgent' : '' %>">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: <%= notif.priority === 'urgent' ? '#FEE2E2' : '#FEF3C7' %>; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: <%= notif.priority === 'urgent' ? '#DC2626' : '#B45309' %>; flex-shrink: 0;">
               <i class="fa-solid <%= notif.priority === 'urgent' ? 'fa-triangle-exclamation' : 'fa-bell' %>"></i>
             </div>
             <div>
-              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">
+              <div style="font-weight: 700; color: var(--admin-navy); font-size: 0.95rem;">
                 <%= notif.title %>
                 <% if (notif.priority === 'urgent') { %>
-                  <span style="background: #ef4444; color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; font-weight: 700; text-transform: uppercase;">Urgent Backout</span>
+                  <span style="background: #DC2626; color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; margin-left: 8px; font-weight: 700; text-transform: uppercase;">Urgent Backout</span>
                 <% } %>
               </div>
-              <p style="margin: 3px 0 0 0; color: #cbd5e1; font-size: 0.85rem;">
+              <p style="margin: 3px 0 0 0; color: var(--admin-text-muted); font-size: 0.85rem;">
                 <%= notif.message %>
               </p>
             </div>
@@ -113,22 +117,22 @@
       <p style="margin: 8px 0 0 0; font-size: 0.78rem; color: var(--admin-text-muted);"><%= metrics.placed || 0 %> Mobilized Overseas</p>
     </div>
 
-    <div class="kpi-card" style="<%= (metrics.backedOut || 0) > 0 ? 'border-color: #ef4444; background: rgba(239, 68, 68, 0.08);' : '' %>">
+    <div class="kpi-card" style="<%= (metrics.backedOut || 0) > 0 ? 'border-color: #FCA5A5; background: #FEF2F2;' : '' %>">
       <div class="kpi-header">
-        <span class="kpi-title" style="<%= (metrics.backedOut || 0) > 0 ? 'color: #fca5a5;' : '' %>">Backed Out</span>
-        <div class="kpi-icon" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;"><i class="fa-solid fa-user-xmark"></i></div>
+        <span class="kpi-title" style="<%= (metrics.backedOut || 0) > 0 ? 'color: #B91C1C;' : '' %>">Backed Out</span>
+        <div class="kpi-icon icon-rose"><i class="fa-solid fa-user-xmark"></i></div>
       </div>
-      <div class="kpi-value" style="color: #ef4444;"><%= metrics.backedOut || 0 %></div>
+      <div class="kpi-value" style="color: #DC2626;"><%= metrics.backedOut || 0 %></div>
       <p style="margin: 8px 0 0 0; font-size: 0.78rem; color: var(--admin-text-muted);">Reported Backouts</p>
     </div>
   </div>
 
   <!-- Quick Overview Row -->
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-    <h2 style="font-size: 1.3rem; margin: 0; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+    <h2 style="font-size: 1.25rem; margin: 0; color: var(--admin-navy); font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;">
       Recent Candidate Applications
     </h2>
-    <a href="/admin/leads" style="color: var(--admin-gold); text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+    <a href="/admin/leads" style="color: var(--admin-blue); text-decoration: none; font-size: 0.9rem; font-weight: 700;">
       View All Candidates &rarr;
     </a>
   </div>
@@ -154,36 +158,36 @@
             <% recentLeads.forEach(lead => { %>
               <tr>
                 <td data-label="Ref #">
-                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-gold);">#NG-<%= lead.id %></strong>
+                  <strong style="font-family: 'Space Grotesk', monospace; color: var(--admin-blue);">#NG-<%= lead.id %></strong>
                 </td>
                 <td data-label="Candidate">
-                  <div style="font-weight: 600; color: #fff;"><%= lead.full_name %></div>
+                  <div style="font-weight: 700; color: var(--admin-navy);"><%= lead.full_name %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.city %></small>
                 </td>
                 <td data-label="Phone / WA">
-                  <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #34D399; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                  <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g, '') %>" target="_blank" style="color: #059669; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-brands fa-whatsapp"></i>
                     <span><%= lead.phone %></span>
                   </a>
                 </td>
                 <td data-label="Channel">
                   <% if (lead.lead_type === 'confirmed_candidate') { %>
-                    <span style="background: rgba(212, 175, 55, 0.15); color: var(--admin-gold); font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 600;">
+                    <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; font-weight: 700;">
                       <i class="fa-solid fa-check-double"></i> Confirmed
                     </span>
                   <% } else { %>
-                    <span style="background: rgba(56, 189, 248, 0.15); color: var(--admin-cyan); font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 600;">
+                    <span style="background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; font-weight: 700;">
                       <i class="fa-solid fa-comment-dots"></i> Query Lead
                     </span>
                   <% } %>
                 </td>
                 <td data-label="Trade &amp; Country">
-                  <div style="font-weight: 500;"><%= lead.trade %></div>
+                  <div style="font-weight: 600; color: var(--admin-navy);"><%= lead.trade %></div>
                   <small style="color: var(--admin-text-muted);"><%= lead.destination %></small>
                 </td>
                 <td data-label="Dossier PDF">
                   <% if (lead.merged_dossier_pdf) { %>
-                    <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #34d399; text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                    <a href="<%= lead.merged_dossier_pdf %>" target="_blank" style="color: #047857; text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 8px; border-radius: 999px;">
                       <i class="fa-solid fa-file-pdf"></i>
                       <span>Dossier Ready</span>
                     </a>
@@ -223,18 +227,18 @@
   </div>
 
   <!-- Quick Navigation Highlights -->
-  <div class="crm-grid-2" style="margin-top: 28px;">
+  <div class="crm-grid-2" style="margin-top: 24px;">
     
     <div class="card-panel">
       <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
         <div class="kpi-icon icon-gold"><i class="fa-solid fa-briefcase"></i></div>
         <div>
-          <h3 style="margin: 0; color: #fff; font-size: 1.1rem;">Active Overseas Quotas</h3>
+          <h3 style="margin: 0; color: var(--admin-navy); font-size: 1.08rem;">Active Overseas Quotas</h3>
           <p style="margin: 0; color: var(--admin-text-muted); font-size: 0.85rem;"><%= activeJobsCount %> verified job openings live</p>
         </div>
       </div>
       <p style="color: var(--admin-text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">
-        Manage employer openings for Saudi Arabia, UAE, Qatar, Germany, USA, and New Zealand.
+        Manage employer openings for Saudi Arabia, UAE, Qatar, Germany, Netherlands, USA, and New Zealand.
       </p>
       <a href="/admin/jobs" class="btn-admin btn-admin-secondary" style="width: 100%; justify-content: center;">
         <span>Manage Job Quotas</span>
@@ -245,8 +249,8 @@
       <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
         <div class="kpi-icon icon-emerald"><i class="fa-solid fa-sliders"></i></div>
         <div>
-          <h3 style="margin: 0; color: #fff; font-size: 1.1rem;">Routing & Helpline</h3>
-          <p style="margin: 0; color: var(--admin-text-muted); font-size: 0.85rem;">WhatsApp & Anti-Fraud config</p>
+          <h3 style="margin: 0; color: var(--admin-navy); font-size: 1.08rem;">Routing &amp; Helpline</h3>
+          <p style="margin: 0; color: var(--admin-text-muted); font-size: 0.85rem;">WhatsApp &amp; Anti-Fraud config</p>
         </div>
       </div>
       <p style="color: var(--admin-text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">

@@ -285,9 +285,9 @@
           </div>
 
           <!-- Medical & Passport Readiness Summary Box -->
-          <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--admin-border);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span style="font-size: 0.85rem; color: #fff; font-weight: 700;">
+              <span style="font-size: 0.85rem; color: var(--admin-navy); font-weight: 700;">
                 <i class="fa-solid fa-passport" style="color: var(--admin-gold); margin-right: 6px;"></i> Compliance &amp; Document Readiness
               </span>
               <span style="font-size: 0.75rem; color: var(--admin-text-muted);">Embassy Pre-requisites</span>
@@ -295,13 +295,13 @@
 
             <div class="readiness-meter-grid">
               <div class="readiness-box">
-                <div class="readiness-box-val" style="color: #34d399;">
+                <div class="readiness-box-val" style="color: #059669;">
                   <%= (analytics && analytics.gamcaBreakdown) ? analytics.gamcaBreakdown.passed : 0 %>
                 </div>
                 <div class="readiness-box-label">GAMCA Fit</div>
               </div>
               <div class="readiness-box">
-                <div class="readiness-box-val" style="color: var(--admin-cyan);">
+                <div class="readiness-box-val" style="color: var(--admin-blue);">
                   <%= (analytics && analytics.gamcaBreakdown) ? analytics.gamcaBreakdown.inProcess : 0 %>
                 </div>
                 <div class="readiness-box-label">Medical In-Proc</div>
@@ -313,7 +313,7 @@
                 <div class="readiness-box-label">Passport On File</div>
               </div>
               <div class="readiness-box">
-                <div class="readiness-box-val" style="color: #c084fc;">
+                <div class="readiness-box-val" style="color: #7C3AED;">
                   <%= (analytics && analytics.dossiersReadyCount) ? analytics.dossiersReadyCount : 0 %>
                 </div>
                 <div class="readiness-box-label">Master PDF Ready</div>
@@ -347,36 +347,62 @@
          ====================================================================== -->
     <div id="tabContentDossiers" class="portal-tab-content active">
 
-      <!-- Candidate Dossier Interactive Filter Toolbar -->
+      <!-- Candidate Dossier Interactive Filter Toolbar + Mobile Bottom Sheet -->
       <div class="dossier-toolbar">
         <div class="dossier-search-wrapper">
           <i class="fa-solid fa-magnifying-glass dossier-search-icon"></i>
           <input type="text" id="candidateSearchInput" placeholder="Live search by name, phone, trade, passport no..." oninput="filterCandidateTable()" />
         </div>
 
-        <div class="dossier-filters-group">
-          <select id="countryFilterSelect" class="filter-select-control" onchange="filterCandidateTable()">
-            <option value="">All Destinations</option>
-            <% if (analytics && analytics.countryBreakdown) { %>
-              <% analytics.countryBreakdown.forEach(c => { %>
-                <option value="<%= c.name.toLowerCase() %>"><%= c.flag %> <%= c.name %></option>
-              <% }); %>
-            <% } %>
-          </select>
-
-          <select id="statusFilterSelect" class="filter-select-control" onchange="filterCandidateTable()">
-            <option value="">All Statuses</option>
-            <option value="new">New</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="in-progress">In-Progress</option>
-            <option value="placed">Placed Overseas</option>
-            <option value="backed out">Backed Out</option>
-          </select>
-
-          <a href="/agent/candidates/export" class="btn-admin btn-admin-secondary" style="padding: 9px 14px; font-size: 0.85rem;" title="Export filtered records to CSV">
-            <i class="fa-solid fa-file-csv"></i>
-            <span>Export CSV</span>
+        <div class="crm-mobile-filter-bar">
+          <button type="button" class="crm-mobile-filter-trigger" id="agentDossierFilterBtn" onclick="openPortalFilterSheet('agentDossierFilterSheet')" style="flex: 1;">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Filters</span>
+            <span id="agentDossierFilterBadge" class="crm-filter-count-pill" style="display: none;">0</span>
+          </button>
+          <a href="/agent/candidates/export" class="btn-admin btn-admin-secondary" title="Export filtered records to CSV">
+            <i class="fa-solid fa-file-csv"></i><span>CSV</span>
           </a>
+        </div>
+
+        <div id="agentDossierFilterSheetBackdrop" class="crm-filter-sheet-backdrop" onclick="closePortalFilterSheet('agentDossierFilterSheet')"></div>
+        <div id="agentDossierFilterSheet" class="crm-filter-sheet" role="dialog" aria-label="Filter Candidate Dossiers">
+          <div class="crm-filter-sheet-header">
+            <h3><i class="fa-solid fa-sliders" style="color: var(--admin-blue); margin-right: 6px;"></i>Filter My Candidates</h3>
+            <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 34px; height: 34px;" onclick="closePortalFilterSheet('agentDossierFilterSheet')" aria-label="Close Filters">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="dossier-filters-group">
+            <select id="countryFilterSelect" class="filter-select-control" onchange="filterCandidateTable()">
+              <option value="">All Destinations</option>
+              <% if (analytics && analytics.countryBreakdown) { %>
+                <% analytics.countryBreakdown.forEach(c => { %>
+                  <option value="<%= c.name.toLowerCase() %>"><%= c.flag %> <%= c.name %></option>
+                <% }); %>
+              <% } %>
+            </select>
+
+            <select id="statusFilterSelect" class="filter-select-control" onchange="filterCandidateTable()">
+              <option value="">All Statuses</option>
+              <option value="new">New</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="in-progress">In-Progress</option>
+              <option value="placed">Placed Overseas</option>
+              <option value="backed out">Backed Out</option>
+            </select>
+
+            <a href="/agent/candidates/export" class="btn-admin btn-admin-secondary crm-desktop-inline-filters" style="padding: 9px 14px; font-size: 0.85rem;" title="Export filtered records to CSV">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Export CSV</span>
+            </a>
+          </div>
+
+          <div class="crm-filter-sheet-actions-mobile">
+            <button type="button" class="btn-admin btn-admin-secondary" style="flex: 1;" onclick="resetAgentDossierFilters(); closePortalFilterSheet('agentDossierFilterSheet');">Reset</button>
+            <button type="button" class="btn-admin btn-admin-primary" style="flex: 2;" onclick="filterCandidateTable(); closePortalFilterSheet('agentDossierFilterSheet');">Apply</button>
+          </div>
         </div>
       </div>
 
@@ -418,11 +444,11 @@
                       <div style="display: flex; align-items: center; gap: 12px;">
                         <div class="candidate-avatar"><%= initials %></div>
                         <div>
-                          <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">
+                          <div style="font-weight: 700; color: var(--admin-navy); font-size: 0.95rem;">
                             <%= c.full_name %>
                           </div>
                           <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
-                            <i class="fa-solid fa-phone" style="margin-right: 4px; color: var(--admin-cyan);"></i> <%= c.phone %>
+                            <i class="fa-solid fa-phone" style="margin-right: 4px; color: var(--admin-blue);"></i> <%= c.phone %>
                             <% if (c.city && c.city !== 'Not Specified') { %>
                               &bull; <%= c.city %>
                             <% } %>
@@ -432,15 +458,15 @@
                     </td>
 
                     <td data-label="Job Post &amp; Country">
-                      <div style="font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                      <div style="font-weight: 600; color: var(--admin-navy); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         <i class="fa-solid fa-briefcase" style="color: var(--admin-gold); font-size: 0.8rem;"></i>
                         <span><%= c.trade %></span>
                         <% if (c.job_code) { %>
-                          <small style="color: var(--admin-cyan); font-family: 'Space Grotesk', monospace;">(<%= c.job_code %>)</small>
+                          <small style="color: var(--admin-blue); font-family: 'Space Grotesk', monospace; font-weight: 700;">(<%= c.job_code %>)</small>
                         <% } %>
                       </div>
                       <small style="color: var(--admin-text-muted); display: block; margin-top: 2px;">
-                        <%= c.experience || '1-2 Yrs' %> &bull; <span style="color: #38bdf8;"><%= c.destination || 'Gulf' %></span>
+                        <%= c.experience || '1-2 Yrs' %> &bull; <span style="color: var(--admin-navy); font-weight: 600;"><%= c.destination || 'Gulf' %></span>
                       </small>
                     </td>
 
@@ -453,7 +479,7 @@
                           Exp: <%= c.passport_expiry ? new Date(c.passport_expiry).toLocaleDateString('en-GB') : 'Valid' %>
                         </small>
                       <% } else { %>
-                        <span style="color: #fb7185; font-size: 0.8rem; background: rgba(244, 63, 94, 0.1); padding: 2px 6px; border-radius: 4px;">
+                        <span style="color: #DC2626; font-size: 0.78rem; background: #FEF2F2; border: 1px solid #FECACA; padding: 2px 7px; border-radius: 6px; font-weight: 600;">
                           <i class="fa-solid fa-triangle-exclamation"></i> Missing
                         </span>
                       <% } %>
@@ -464,7 +490,7 @@
                         const isFit = (c.gamca_status || '').toLowerCase().includes('pass') || (c.gamca_status || '').toLowerCase().includes('fit');
                         const isProc = (c.gamca_status || '').toLowerCase().includes('process');
                       %>
-                      <span style="font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: <%= isFit ? '#34d399' : (isProc ? '#38bdf8' : '#e2e8f0') %>;">
+                      <span style="font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: <%= isFit ? '#059669' : (isProc ? '#0891B2' : 'var(--admin-text-muted)') %>;">
                         <i class="fa-solid <%= isFit ? 'fa-circle-check' : (isProc ? 'fa-spinner fa-spin' : 'fa-clock') %>"></i>
                         <span><%= c.gamca_status || 'Pending' %></span>
                       </span>
@@ -477,7 +503,7 @@
                           <span>Download Master PDF</span>
                         </a>
                       <% } else { %>
-                        <span style="color: var(--admin-text-muted); font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); padding: 3px 8px; border-radius: 4px;">
+                        <span style="color: var(--admin-text-muted); font-size: 0.8rem; background: #F1F5F9; border: 1px solid var(--admin-border); padding: 3px 8px; border-radius: 6px;">
                           <%= (c.documents || []).length %> files uploaded
                         </span>
                       <% } %>
@@ -521,7 +547,7 @@
     </div>
 
     <!-- ======================================================================
-         TAB 2.5: OPEN ACTIVE JOB QUOTAS (ASSIGN CANDIDATES DIRECTLY)
+         TAB 2.5: OPEN ACTIVE JOB QUOTAS (WITH CURRENCY SWITCHER & MOBILE FILTER SHEET)
          ====================================================================== -->
     <div id="tabContentJobs" class="portal-tab-content">
       <div class="analytics-panel">
@@ -530,28 +556,87 @@
             <i class="fa-solid fa-briefcase"></i>
             <span>Live Overseas Job Quotas (<%= (typeof activeJobs !== 'undefined' && activeJobs) ? activeJobs.length : 0 %>)</span>
           </h3>
-          <a href="/agent/candidates/new" class="btn-admin btn-admin-primary" style="padding: 8px 14px; font-size: 0.84rem;">
-            <i class="fa-solid fa-plus"></i><span>Submit Custom Candidate</span>
-          </a>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-admin btn-admin-secondary" style="padding: 8px 13px; font-size: 0.82rem;" onclick="window.NgCurrency && NgCurrency.openConverterModal(1500, 'EUR', 'INR')">
+              <i class="fa-solid fa-coins" style="color: var(--admin-gold);"></i><span>Currency Converter</span>
+            </button>
+            <a href="/agent/candidates/new" class="btn-admin btn-admin-primary" style="padding: 8px 14px; font-size: 0.84rem;">
+              <i class="fa-solid fa-plus"></i><span>Submit Custom Candidate</span>
+            </a>
+          </div>
         </div>
 
         <% if (typeof activeJobs !== 'undefined' && activeJobs && activeJobs.length > 0) { %>
+          <%
+            const agentJobCountries = Array.from(new Set(activeJobs.map(j => getJobFlagInfo(j).countryDisplay).filter(Boolean))).sort();
+          %>
+          <div class="filter-bar" style="margin-bottom: 18px; background: #F8FAFC;">
+            <div class="dossier-search-wrapper" style="flex: 1 1 220px;">
+              <i class="fa-solid fa-magnifying-glass dossier-search-icon"></i>
+              <input type="text" id="agentJobsSearch" placeholder="Search open job quotas or codes..." oninput="filterAgentJobsGrid()" />
+            </div>
+
+            <div class="crm-mobile-filter-bar">
+              <button type="button" class="crm-mobile-filter-trigger" onclick="openPortalFilterSheet('agentJobsFilterSheet')" style="flex: 1;">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Country &amp; Currency</span>
+              </button>
+            </div>
+
+            <div id="agentJobsFilterSheetBackdrop" class="crm-filter-sheet-backdrop" onclick="closePortalFilterSheet('agentJobsFilterSheet')"></div>
+            <div id="agentJobsFilterSheet" class="crm-filter-sheet" role="dialog" aria-label="Filter Open Job Quotas">
+              <div class="crm-filter-sheet-header">
+                <h3><i class="fa-solid fa-sliders" style="color: var(--admin-blue); margin-right: 6px;"></i>Filter Open Jobs &amp; Currency</h3>
+                <button type="button" class="crm-mobile-toggle" style="display: inline-flex; width: 34px; height: 34px;" onclick="closePortalFilterSheet('agentJobsFilterSheet')" aria-label="Close">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <div class="filter-group">
+                <select id="agentJobsCountryFilter" class="filter-select" onchange="filterAgentJobsGrid()">
+                  <option value="">All Countries</option>
+                  <% agentJobCountries.forEach(cName => { %>
+                    <option value="<%= cName.toLowerCase() %>"><%= cName %></option>
+                  <% }); %>
+                </select>
+                <select id="agentJobsCurrencySelect" class="filter-select" onchange="window.NgCurrency && NgCurrency.switchSalaryCards(this.value)">
+                  <option value="ORIG">Salary: Contract Currency</option>
+                  <option value="INR">Convert All &rarr; INR ₹</option>
+                  <option value="USD">Convert All &rarr; USD $</option>
+                  <option value="EUR">Convert All &rarr; EUR €</option>
+                  <option value="AED">Convert All &rarr; AED</option>
+                </select>
+              </div>
+              <div class="crm-filter-sheet-actions-mobile">
+                <button type="button" class="btn-admin btn-admin-secondary" style="flex: 1;" onclick="resetAgentJobsFilters(); closePortalFilterSheet('agentJobsFilterSheet');">Reset</button>
+                <button type="button" class="btn-admin btn-admin-primary" style="flex: 2;" onclick="filterAgentJobsGrid(); closePortalFilterSheet('agentJobsFilterSheet');">Done</button>
+              </div>
+            </div>
+          </div>
+
           <div class="crm-job-quota-grid">
             <% activeJobs.forEach(job => { %>
-              <article class="crm-job-quota-card">
+              <%
+                const qFlag = getJobFlagInfo(job);
+                const qSalRaw = job.salary_foreign || job.salary_inr || '';
+                const qCurr = (typeof currencyService !== 'undefined' && qSalRaw) ? currencyService.detectCurrencyFromText(qSalRaw, job.country) : 'EUR';
+                const qInrEst = (typeof currencyService !== 'undefined' && qSalRaw && qCurr !== 'INR') ? currencyService.formatConvertedSalaryRange(qSalRaw, job.country, 'INR') : '';
+              %>
+              <article class="crm-job-quota-card agent-job-quota-item" data-search="<%= [job.job_code, job.title, job.category, qFlag.countryDisplay].join(' ').toLowerCase() %>" data-country="<%= qFlag.countryDisplay.toLowerCase() %>">
                 <div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <% const qFlag = getJobFlagInfo(job); %>
-                    <span style="font-size: 0.78rem; color: var(--admin-cyan); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 0.78rem; color: var(--admin-navy); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                       <img src="<%= qFlag.flagUrl %>" alt="<%= qFlag.countryDisplay %> flag" class="ng-flag-icon" />
                       <span><%= qFlag.countryDisplay %></span>
                     </span>
-                    <code style="font-family: 'Space Grotesk', monospace; font-size: 0.76rem; color: var(--admin-gold);"><%= job.job_code %></code>
+                    <code style="font-family: 'Space Grotesk', monospace; font-size: 0.76rem; color: var(--admin-blue); font-weight: 700; background: #EFF6FF; padding: 2px 7px; border-radius: 6px;"><%= job.job_code %></code>
                   </div>
-                  <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1rem;"><%= job.title %></h4>
+                  <h4 style="margin: 0 0 6px 0; color: var(--admin-navy); font-size: 1rem; font-weight: 700;"><%= job.title %></h4>
                   <div style="font-size: 0.8rem; color: var(--admin-text-muted); margin-bottom: 8px;"><%= job.category %></div>
-                  <% if (job.salary_foreign || job.salary_inr) { %>
-                    <div style="font-size: 0.86rem; font-weight: 700; color: #34d399;"><%= job.salary_foreign || job.salary_inr %></div>
+                  <% if (qSalRaw) { %>
+                    <div class="js-salary-display" data-orig-primary="<%= qSalRaw %>" data-salary-raw="<%= qSalRaw %>" data-salary-currency="<%= qCurr %>" style="font-size: 0.9rem; font-weight: 800; color: #059669;"><%= qSalRaw %></div>
+                    <% if (qInrEst) { %>
+                      <div style="font-size: 0.74rem; color: var(--admin-text-muted); margin-top: 2px;">≈ <%= qInrEst %></div>
+                    <% } %>
                   <% } %>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -646,14 +731,14 @@
               <% systemNotices.forEach(notice => { %>
                 <div class="update-card <%= notice.priority %>">
                   <div class="update-body">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
                       <h4 style="margin: 0;"><%= notice.title %></h4>
-                      <span style="font-size: 0.72rem; background: rgba(255, 255, 255, 0.08); padding: 2px 8px; border-radius: 999px; color: #fff;">
+                      <span style="font-size: 0.72rem; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 8px; border-radius: 999px; color: #1D4ED8; font-weight: 700;">
                         <%= notice.badge %>
                       </span>
                     </div>
                     <p><%= notice.message %></p>
-                    <span class="update-time"><i class="fa-solid fa-signal" style="color: #34d399;"></i> Status: <%= notice.date %></span>
+                    <span class="update-time"><i class="fa-solid fa-signal" style="color: #059669;"></i> Status: <%= notice.date %></span>
                   </div>
                 </div>
               <% }); %>
@@ -722,6 +807,13 @@
       const country = (document.getElementById('countryFilterSelect')?.value || '').toLowerCase().trim();
       const status = (document.getElementById('statusFilterSelect')?.value || '').toLowerCase().trim();
 
+      const badge = document.getElementById('agentDossierFilterBadge');
+      const count = [country, status].filter(Boolean).length;
+      if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? 'inline-block' : 'none';
+      }
+
       const rows = document.querySelectorAll('.candidate-row');
       let visibleCount = 0;
 
@@ -751,6 +843,37 @@
       });
     }
 
+    function resetAgentDossierFilters() {
+      ['candidateSearchInput', 'countryFilterSelect', 'statusFilterSelect'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      filterCandidateTable();
+    }
+
+    function filterAgentJobsGrid() {
+      const q = (document.getElementById('agentJobsSearch')?.value || '').toLowerCase().trim();
+      const country = (document.getElementById('agentJobsCountryFilter')?.value || '').toLowerCase().trim();
+      document.querySelectorAll('.agent-job-quota-item').forEach(function (card) {
+        const mQ = !q || (card.getAttribute('data-search') || '').includes(q);
+        const mC = !country || (card.getAttribute('data-country') || '') === country;
+        card.style.display = (mQ && mC) ? '' : 'none';
+      });
+    }
+
+    function resetAgentJobsFilters() {
+      ['agentJobsSearch', 'agentJobsCountryFilter'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const sel = document.getElementById('agentJobsCurrencySelect');
+      if (sel) {
+        sel.value = 'ORIG';
+        if (window.NgCurrency) NgCurrency.switchSalaryCards('ORIG');
+      }
+      filterAgentJobsGrid();
+    }
+
     // Initialize Chart.js Analytics on Page Load
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Check URL query for default tab
@@ -772,9 +895,9 @@
             datasets: [{
               data: <%- JSON.stringify(countryCounts) %>,
               backgroundColor: [
-                '#D4AF37', '#38BDF8', '#10B981', '#A855F7', '#F59E0B', '#06B6D4', '#F43F5E'
+                '#2563EB', '#0891B2', '#059669', '#D97706', '#7C3AED', '#DC2626', '#0284C7'
               ],
-              borderColor: '#040D21',
+              borderColor: '#FFFFFF',
               borderWidth: 2,
               hoverOffset: 6
             }]
@@ -785,10 +908,10 @@
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: 'rgba(4, 13, 33, 0.95)',
-                titleColor: '#D4AF37',
-                bodyColor: '#fff',
-                borderColor: 'rgba(212, 175, 55, 0.4)',
+                backgroundColor: '#102A43',
+                titleColor: '#FACC15',
+                bodyColor: '#FFFFFF',
+                borderColor: '#1E3A8A',
                 borderWidth: 1,
                 padding: 10,
                 callbacks: {
@@ -817,13 +940,13 @@
             datasets: [{
               label: 'Candidates Submitted',
               data: <%- JSON.stringify(trendCounts) %>,
-              borderColor: '#38BDF8',
-              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              borderColor: '#2563EB',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
               borderWidth: 3,
               fill: true,
               tension: 0.35,
-              pointBackgroundColor: '#D4AF37',
-              pointBorderColor: '#fff',
+              pointBackgroundColor: '#102A43',
+              pointBorderColor: '#FFFFFF',
               pointRadius: 5,
               pointHoverRadius: 7
             }]
@@ -833,22 +956,22 @@
             maintainAspectRatio: false,
             scales: {
               x: {
-                grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                ticks: { color: '#94a3b8', font: { family: 'Space Grotesk' } }
+                grid: { color: 'rgba(16, 42, 67, 0.07)' },
+                ticks: { color: '#52606D', font: { family: 'Space Grotesk' } }
               },
               y: {
                 beginAtZero: true,
-                grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                ticks: { color: '#94a3b8', stepSize: 1, font: { family: 'Space Grotesk' } }
+                grid: { color: 'rgba(16, 42, 67, 0.07)' },
+                ticks: { color: '#52606D', stepSize: 1, font: { family: 'Space Grotesk' } }
               }
             },
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: 'rgba(4, 13, 33, 0.95)',
+                backgroundColor: '#102A43',
                 titleColor: '#38BDF8',
-                bodyColor: '#fff',
-                borderColor: 'rgba(56, 189, 248, 0.4)',
+                bodyColor: '#FFFFFF',
+                borderColor: '#1E3A8A',
                 borderWidth: 1,
                 padding: 10
               }

@@ -33,11 +33,11 @@
 <% } %>
 
 <!-- Master Merged Dossier Card + Merge Controls -->
-<div class="card-panel" style="border: 1.5px solid var(--admin-border-gold); background: linear-gradient(135deg, rgba(8, 22, 54, 0.95) 0%, rgba(3, 10, 26, 0.98) 100%);">
+<div class="card-panel crm-card-accent-navy" style="border-width: 1.5px;">
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--admin-border);">
     <div>
-      <h2 style="font-size: 1.15rem; color: #fff; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
-        <i class="fa-solid fa-file-shield" style="color: var(--admin-gold);"></i>
+      <h2 style="font-size: 1.15rem; color: var(--admin-navy); margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-file-shield" style="color: var(--admin-blue);"></i>
         <span>CV Vault, Compression &amp; Master PDF Merger</span>
       </h2>
       <small style="color: var(--admin-text-muted);">
@@ -54,7 +54,7 @@
   </div>
 
   <% if (wordDocs.length > 0 || skippedWords.length > 0) { %>
-    <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.82rem; color: #FDE68A;">
+    <div class="admin-alert admin-alert-warning" style="margin-bottom: 16px; font-size: 0.82rem; display: block;">
       <i class="fa-solid fa-file-word" style="margin-right: 6px;"></i>
       <strong>Word CV Stored Safely:</strong> Word files (.doc/.docx) are stored for direct download below and indexed on the Cover Sheet, while only PDF/Image files are binary-merged inside the combined Master PDF. Upload a PDF export of the CV to embed its full pages in the merged PDF.
     </div>
@@ -64,7 +64,7 @@
   <% if (docs.length > 0) { %>
     <form action="<%= baseActionPath %>/merge" method="POST" id="mergeDossierForm">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-        <span style="font-size: 0.85rem; color: #cbd5e1; font-weight: 600;">
+        <span style="font-size: 0.85rem; color: var(--admin-navy); font-weight: 700;">
           Stored Documents (<%= docs.length %> Files) — Select files to include in Master PDF:
         </span>
         <button type="button" onclick="toggleAllMergeCheckboxes()" class="btn-admin btn-admin-secondary" style="padding: 4px 10px; font-size: 0.76rem; min-height: auto;">
@@ -121,8 +121,8 @@
       </div>
 
       <div class="doc-merge-controls">
-        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; color: #cbd5e1;">
-          <input type="checkbox" name="include_cover_sheet" value="1" checked style="width: 17px; height: 17px; accent-color: var(--admin-gold);" />
+        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; color: var(--admin-navy); font-weight: 600;">
+          <input type="checkbox" name="include_cover_sheet" value="1" checked style="width: 17px; height: 17px; accent-color: var(--admin-blue);" />
           <span>Include NG Global Candidate Cover Sheet</span>
         </label>
 
@@ -138,16 +138,16 @@
       <input type="hidden" name="docKey" id="deleteDocKeyInput" value="" />
     </form>
   <% } else { %>
-    <div style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--admin-border); border-radius: 10px; padding: 18px; text-align: center; color: var(--admin-text-muted); font-size: 0.88rem; margin-bottom: 18px;">
-      <i class="fa-solid fa-folder-open" style="font-size: 1.6rem; color: var(--admin-gold); display: block; margin-bottom: 6px;"></i>
+    <div style="background: #F8FAFC; border: 1px dashed var(--admin-border-strong); border-radius: 10px; padding: 18px; text-align: center; color: var(--admin-text-muted); font-size: 0.88rem; margin-bottom: 18px;">
+      <i class="fa-solid fa-folder-open" style="font-size: 1.6rem; color: var(--admin-blue); display: block; margin-bottom: 6px;"></i>
       No documents stored yet. Upload CV, Passport, Experience Certificates, or other required documents below — all files are automatically compressed and merged into one Master PDF.
     </div>
   <% } %>
 
   <!-- Add / Upload Additional Compressed Documents -->
   <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--admin-border);">
-    <h3 style="font-size: 1rem; color: var(--admin-gold); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
-      <i class="fa-solid fa-cloud-arrow-up"></i>
+    <h3 style="font-size: 1rem; color: var(--admin-navy); margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-cloud-arrow-up" style="color: var(--admin-blue);"></i>
       <span>Add / Compress Candidate Documents (Auto-Merges Into Master PDF)</span>
     </h3>
 
@@ -155,7 +155,7 @@
       <div class="crm-upload-grid">
         <% (docSlots || []).forEach(slot => { %>
           <div class="upload-card-zone" id="vault_zone_<%= slot.key %>">
-            <label class="form-label" for="vault_<%= slot.key %>" style="color: #fff; font-weight: 600; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+            <label class="form-label" for="vault_<%= slot.key %>" style="color: var(--admin-navy); font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
               <i class="fa-solid <%= slot.icon %>" style="color: <%= slot.color %>;"></i>
               <span><%= slot.priority %>. <%= slot.label %></span>
             </label>
