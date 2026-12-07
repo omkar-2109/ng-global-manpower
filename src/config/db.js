@@ -95,8 +95,8 @@ function createTableInterface(tableName) {
       items.push(record);
       persist();
 
-      // Cloud sync to Supabase (fire-and-forget)
-      supabaseService.pushRecord(tableName, record).catch(() => {});
+      // Cloud sync to Supabase (tracked & upserted)
+      supabaseService.trackWrite(supabaseService.pushRecord(tableName, record));
 
       return record;
     },
@@ -116,8 +116,10 @@ function createTableInterface(tableName) {
       };
       persist();
 
-      // Cloud sync to Supabase (fire-and-forget)
-      supabaseService.updateRecord(tableName, numericId, data).catch(() => {});
+      // Upsert full updated record to Supabase so missing rows are auto-healed and persisted reliably
+      supabaseService.trackWrite(
+        supabaseService.updateRecord(tableName, items[index].id, data, items[index])
+      );
 
       return items[index];
     },
@@ -132,8 +134,10 @@ function createTableInterface(tableName) {
       items.splice(index, 1);
       persist();
 
-      // Cloud sync to Supabase (fire-and-forget)
-      supabaseService.deleteRecord(tableName, removedItem.id || id, removedItem).catch(() => {});
+      // Cloud sync delete to Supabase (tracked)
+      supabaseService.trackWrite(
+        supabaseService.deleteRecord(tableName, removedItem.id || id, removedItem)
+      );
 
       return true;
     },
@@ -147,8 +151,10 @@ function createTableInterface(tableName) {
       const deletedCount = initialLength - store[tableName].length;
       if (deletedCount > 0) {
         persist();
-        // Cloud sync to Supabase (fire-and-forget)
-        supabaseService.deleteManyRecords(tableName, ids).catch(() => {});
+        // Cloud sync batch delete to Supabase (tracked)
+        supabaseService.trackWrite(
+          supabaseService.deleteManyRecords(tableName, ids)
+        );
       }
       return deletedCount;
     }
@@ -169,7 +175,7 @@ const db = {
       if (!store.settings) store.settings = {};
       store.settings[key] = value;
       persist();
-      supabaseService.pushRecord('settings', { key, value }).catch(() => {});
+      supabaseService.trackWrite(supabaseService.pushRecord('settings', { key, value }));
       return value;
     },
     all() {
@@ -178,7 +184,9 @@ const db = {
   },
   _raw: store,
   persist,
-  syncWithSupabase: () => supabaseService.syncOnStartup(store, persist)
+  syncWithSupabase: (opts = {}) => supabaseService.syncOnStartup(store, persist, opts),
+  ensureFresh: (opts = {}) => supabaseService.ensureFresh(store, persist, opts),
+  flushCloudWrites: () => supabaseService.flushWrites()
 };
 
 module.exports = db;

@@ -11,10 +11,11 @@
   <%- include('./currency-converter-modal') %>
 
   <!-- Modular Client Scripts -->
-  <script src="/js/ist-clock.js"></script>
-  <script src="/js/currency-converter.js"></script>
-  <script src="/js/apply-modal.js"></script>
-  <script src="/js/wizard.js"></script>
-  <script src="/js/main.js"></script>
+  <% const sav = typeof assetVersion !== 'undefined' ? assetVersion : '3.2.0'; %>
+  <script src="/js/ist-clock.js?v=<%= sav %>"></script>
+  <script src="/js/currency-converter.js?v=<%= sav %>"></script>
+  <script src="/js/apply-modal.js?v=<%= sav %>"></script>
+  <script src="/js/wizard.js?v=<%= sav %>"></script>
+  <script src="/js/main.js?v=<%= sav %>"></script>
 </body>
 </html>

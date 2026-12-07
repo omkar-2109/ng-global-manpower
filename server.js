@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const compression = require('compression');
 const morgan = require('morgan');
@@ -22,19 +23,33 @@ const apiRoutes = require('./src/routes/apiRoutes');
 const agentController = require('./src/controllers/agentController');
 const jobService = require('./src/services/jobService');
 const currencyService = require('./src/services/currencyService');
+const documentService = require('./src/services/documentService');
 const Setting = require('./src/models/Setting');
 const db = require('./src/config/db');
 
+const ASSET_VERSION = '3.2.0';
 const app = express();
 
 // Trust reverse proxy (Render / Cloudflare) for accurate client IP, secure cookies, and protocol
 app.set('trust proxy', 1);
 
-// 1. Initialize & Seed Database (Strict HR Admin & Sample Agent)
-initializeDatabase();
-db.syncWithSupabase()
-  .then(() => jobService.invalidateCache())
-  .catch(err => console.warn('[Supabase] Initial sync note:', err.message));
+// 1. Synchronize Cloud Database BEFORE Local Seed Initialization
+let _bootstrapped = false;
+const bootstrapPromise = (async () => {
+  try {
+    await db.syncWithSupabase({ force: true });
+  } catch (err) {
+    console.warn('[Supabase] Initial sync note:', err.message);
+  }
+  initializeDatabase();
+  jobService.invalidateCache();
+  _bootstrapped = true;
+})();
+
+app.use((req, res, next) => {
+  if (_bootstrapped) return next();
+  bootstrapPromise.then(() => next()).catch(() => next());
+});
 
 // 2. View Engine Configuration (EJS)
 app.set('view engine', 'ejs');
@@ -57,9 +72,9 @@ app.use(cookieParser(env.cookieSecret));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// 5. Static Assets with Cache-Control
+// 5. Static Assets with Safe Revalidation & Cache-Busting Support
 app.use(express.static(path.join(__dirname, 'public'), {
-  maxAge: env.isProduction ? '7d' : '0',
+  maxAge: env.isProduction ? '1h' : '0',
   etag: true
 }));
 
@@ -68,10 +83,26 @@ app.use('/assets', express.static(path.join(__dirname, 'public')));
 app.use('/NG_Global_Manpower_Logo_Kit', express.static(path.join(__dirname, 'public/brand')));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
+// Transparent Supabase Storage Fallback for /uploads/* when local container disk restarted
+app.use('/uploads', async (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  try {
+    const cleanRel = decodeURIComponent(req.path || '');
+    const restoredPath = await documentService.ensureLocalUploadFile(`/uploads${cleanRel}`);
+    if (restoredPath && fs.existsSync(restoredPath)) {
+      return res.sendFile(restoredPath);
+    }
+  } catch (err) {
+    // Fall through cleanly to 404
+  }
+  return next();
+});
+
 // 6. Subdomain Routing & Global View Context
 app.use(optionalAuth);
 app.use(subdomainMiddleware);
 app.use((req, res, next) => {
+  res.locals.assetVersion = ASSET_VERSION;
   res.locals.appName = env.appName;
   res.locals.appUrl = env.appUrl;
   res.locals.currentYear = new Date().getFullYear();
@@ -199,4 +230,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, server };
+module.exports = { app, server, bootstrapPromise };

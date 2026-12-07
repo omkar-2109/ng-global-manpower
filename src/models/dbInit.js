@@ -34,27 +34,8 @@ function initializeDatabase() {
     });
   }
 
-  // 1b. Seed Sample Verified Agent if table empty
-  if (db.agents && db.agents.count() === 0) {
-    const agentSalt = bcrypt.genSaltSync(10);
-    const agentHash = bcrypt.hashSync('Agent@2026', agentSalt);
-    db.agents.insert({
-      name: 'Vikram Sharma',
-      agency_name: 'Apex Global Manpower Services',
-      username: 'apex-global',
-      email: 'vikram@apexrecruitment.in',
-      phone: '+91 98123 45670',
-      city: 'Chandigarh',
-      state: 'Punjab',
-      country: 'India',
-      license_no: 'RA/B-0982/PUN/PER/1000+/5/9921',
-      status: 'active',
-      password_hash: agentHash,
-      commission_notes: '15% referral bonus on successful GCC placement',
-      candidates_count: 0
-    });
-    console.log('[DB] Initialized sample recruitment partner agent: apex-global');
-  }
+  // 1b. Partner Agents are strictly managed by HR Admin & persisted in Supabase
+  // No demo or sample agent is auto-seeded here to avoid overwriting or restoring deleted partner agencies.
 
   // 2. Job Openings are strictly managed by HR Admin
   // No sample or dummy jobs are seeded here to prevent overwriting live HR data.

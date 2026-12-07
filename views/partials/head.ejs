@@ -34,11 +34,12 @@
   <meta name="theme-color" content="#102A43" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/brand/1_Favicons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/brand/1_Favicons/android-chrome-192x192.png" />
+  <% const av = typeof assetVersion !== 'undefined' ? assetVersion : '3.2.0'; %>
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png?v=<%= av %>" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/brand/1_Favicons/favicon-16x16.png?v=<%= av %>" />
+  <link rel="shortcut icon" href="/favicon.ico?v=<%= av %>" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png?v=<%= av %>" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/brand/1_Favicons/android-chrome-192x192.png?v=<%= av %>" />
 
   <!-- Google Fonts: Manrope & Inter & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,7 +51,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- NG Global Design System Stylesheet -->
-  <link rel="stylesheet" href="/css/main.css?v=3.0.0" />
+  <link rel="stylesheet" href="/css/main.css?v=<%= av %>" />
 
   <!-- Schema.org JSON-LD Structured Data -->
   <script type="application/ld+json">

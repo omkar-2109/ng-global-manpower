@@ -1,7 +1,8 @@
 const env = require('../config/env');
 
 const REQUEST_TIMEOUT_MS = 10000;
-const MAX_COLUMN_RETRIES = 5;
+const MAX_COLUMN_RETRIES = 6;
+const NULLABLE_TIMESTAMPS = ['consent_at', 'backed_out_at', 'read_at', 'created_at', 'updated_at'];
 
 function cleanCredential(val) {
   return String(val || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
@@ -23,21 +24,51 @@ function isPublishableOrAnonKey(key) {
   }
 }
 
+function toTimestampMs(record) {
+  if (!record) return 0;
+  const raw = record.updated_at || record.created_at;
+  if (!raw) return 0;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function encodeStoragePath(objectPath) {
+  return String(objectPath || '')
+    .replace(/^\/+/, '')
+    .split('/')
+    .filter(Boolean)
+    .map(seg => encodeURIComponent(seg))
+    .join('/');
+}
+
+const _pendingWrites = new Set();
+const _knownRemoteIds = {
+  users: new Set(),
+  agents: new Set(),
+  jobs: new Set(),
+  leads: new Set(),
+  notifications: new Set()
+};
+let _lastSyncAt = 0;
+let _inFlightSync = null;
+let _bucketReady = false;
+
 const supabaseService = {
   getKey() {
     return cleanCredential(env.supabase && env.supabase.key);
+  },
+
+  getBucket() {
+    return cleanCredential(env.supabase && env.supabase.storageBucket) || 'ng-uploads';
   },
 
   isEnabled() {
     return Boolean(env.supabase && cleanCredential(env.supabase.url) && this.getKey());
   },
 
-  getHeaders() {
+  getAuthHeaders() {
     const key = this.getKey();
-    const headers = {
-      'apikey': key,
-      'Content-Type': 'application/json'
-    };
+    const headers = { apikey: key };
     // Legacy JWTs require Authorization: Bearer; opaque sb_secret_/sb_publishable_ keys authenticate via apikey.
     if (isJwtKey(key)) {
       headers['Authorization'] = `Bearer ${key}`;
@@ -45,14 +76,50 @@ const supabaseService = {
     return headers;
   },
 
+  getHeaders() {
+    return {
+      ...this.getAuthHeaders(),
+      'Content-Type': 'application/json'
+    };
+  },
+
   getBaseUrl() {
     const url = cleanCredential(env.supabase && env.supabase.url).replace(/\/+$/, '');
     return `${url}/rest/v1`;
   },
 
+  getStorageBaseUrl() {
+    const url = cleanCredential(env.supabase && env.supabase.url).replace(/\/+$/, '');
+    return `${url}/storage/v1`;
+  },
+
+  trackWrite(promise) {
+    if (!promise || typeof promise.then !== 'function') return Promise.resolve(false);
+    const wrapped = Promise.resolve(promise)
+      .catch(() => false)
+      .finally(() => _pendingWrites.delete(wrapped));
+    _pendingWrites.add(wrapped);
+    return wrapped;
+  },
+
+  async flushWrites() {
+    if (_pendingWrites.size === 0) return;
+    await Promise.allSettled([..._pendingWrites]);
+  },
+
+  sanitizePayload(data) {
+    const payload = { ...data };
+    for (const col of NULLABLE_TIMESTAMPS) {
+      if (payload[col] === '') {
+        payload[col] = null;
+      }
+    }
+    return payload;
+  },
+
   // Execute POST/PATCH write with automatic stripping of schema-mismatched columns
   async sendWriteRequest(url, method, extraHeaders, data, contextLabel) {
-    const payload = { ...data };
+    const payload = this.sanitizePayload(data);
     try {
       for (let attempt = 0; attempt <= MAX_COLUMN_RETRIES; attempt++) {
         const res = await fetch(url, {
@@ -83,11 +150,12 @@ const supabaseService = {
     }
   },
 
-  // Fetch all rows from a Supabase table
+  // Fetch all rows from a Supabase table ordered stably by id
   async fetchTable(table) {
     if (!this.isEnabled()) return null;
     try {
-      const url = `${this.getBaseUrl()}/${table}?select=*`;
+      const orderCol = table === 'settings' ? 'key.asc' : 'id.asc';
+      const url = `${this.getBaseUrl()}/${table}?select=*&order=${orderCol}`;
       const res = await fetch(url, { headers: this.getHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (!res.ok) {
         const errorText = await res.text();
@@ -102,23 +170,31 @@ const supabaseService = {
     }
   },
 
-  // Push single record (upsert)
+  // Push / Upsert full record cleanly
   async pushRecord(table, data) {
     if (!this.isEnabled() || !data) return false;
-    const url = `${this.getBaseUrl()}/${table}`;
-    return this.sendWriteRequest(
+    const conflictCol = table === 'settings' ? 'key' : 'id';
+    const url = `${this.getBaseUrl()}/${table}?on_conflict=${encodeURIComponent(conflictCol)}`;
+    const ok = await this.sendWriteRequest(
       url,
       'POST',
-      { 'Prefer': 'resolution=merge-duplicates' },
+      { Prefer: 'resolution=merge-duplicates,return=minimal' },
       data,
       `Upsert into ${table}`
     );
+    if (ok && _knownRemoteIds[table] && data.id !== undefined) {
+      _knownRemoteIds[table].add(String(data.id));
+    }
+    return ok;
   },
 
-  // Update record by id
-  async updateRecord(table, id, data) {
+  // Update record: upsert full merged record when available, or PATCH partial fields
+  async updateRecord(table, id, data, fullRecord = null) {
     if (!this.isEnabled() || !id) return false;
-    const url = `${this.getBaseUrl()}/${table}?id=eq.${id}`;
+    if (fullRecord && fullRecord.id !== undefined) {
+      return this.pushRecord(table, fullRecord);
+    }
+    const url = `${this.getBaseUrl()}/${table}?id=eq.${encodeURIComponent(id)}`;
     return this.sendWriteRequest(
       url,
       'PATCH',
@@ -132,7 +208,10 @@ const supabaseService = {
   async deleteRecord(table, id, extra = null) {
     if (!this.isEnabled() || !id) return;
     try {
-      const url = `${this.getBaseUrl()}/${table}?id=eq.${id}`;
+      if (_knownRemoteIds[table]) {
+        _knownRemoteIds[table].delete(String(id));
+      }
+      const url = `${this.getBaseUrl()}/${table}?id=eq.${encodeURIComponent(id)}`;
       const res = await fetch(url, {
         method: 'DELETE',
         headers: this.getHeaders(),
@@ -143,7 +222,6 @@ const supabaseService = {
         console.warn(`[Supabase] deleteRecord from ${table} id=${id} failed (${res.status}):`, errText.slice(0, 300));
       }
 
-      // If deleting a job, also delete by job_code just in case it was stored under its unique code
       if (table === 'jobs' && extra && extra.job_code) {
         const urlCode = `${this.getBaseUrl()}/${table}?job_code=eq.${encodeURIComponent(extra.job_code)}`;
         await fetch(urlCode, {
@@ -161,6 +239,9 @@ const supabaseService = {
   async deleteManyRecords(table, ids) {
     if (!this.isEnabled() || !Array.isArray(ids) || ids.length === 0) return;
     try {
+      if (_knownRemoteIds[table]) {
+        ids.forEach(id => _knownRemoteIds[table].delete(String(id)));
+      }
       const idList = ids.map(id => encodeURIComponent(id)).join(',');
       const url = `${this.getBaseUrl()}/${table}?id=in.(${idList})`;
       const res = await fetch(url, {
@@ -177,91 +258,273 @@ const supabaseService = {
     }
   },
 
-  // Synchronize on startup: fetch remote state and merge any unsynced local jobs safely
-  async syncOnStartup(store, persistFn) {
+  // Supabase Storage bucket setup & binary file sync (survives Render ephemeral redeploys)
+  async ensureBucketExists() {
+    if (_bucketReady || !this.isEnabled()) return _bucketReady;
+    const key = this.getKey();
+    if (isPublishableOrAnonKey(key)) return false;
+
+    const bucket = this.getBucket();
+    try {
+      const res = await fetch(`${this.getStorageBaseUrl()}/bucket`, {
+        method: 'POST',
+        headers: this.getHeaders(),
+        body: JSON.stringify({ id: bucket, name: bucket, public: false }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+      if (res.ok || res.status === 409) {
+        _bucketReady = true;
+        return true;
+      }
+      // If bucket already exists or returned 400 duplicate message
+      const text = await res.text();
+      if (text.toLowerCase().includes('already exists')) {
+        _bucketReady = true;
+        return true;
+      }
+      console.warn(`[Supabase Storage] ensureBucket(${bucket}) returned ${res.status}:`, text.slice(0, 200));
+    } catch (err) {
+      console.warn('[Supabase Storage] ensureBucket notice:', err.message);
+    }
+    return false;
+  },
+
+  async uploadStorageFile(objectPath, buffer, contentType = 'application/octet-stream') {
+    if (!this.isEnabled() || !objectPath || !buffer) return false;
+    const encoded = encodeStoragePath(objectPath);
+    if (!encoded) return false;
+
+    try {
+      await this.ensureBucketExists();
+      const bucket = encodeURIComponent(this.getBucket());
+      const res = await fetch(`${this.getStorageBaseUrl()}/object/${bucket}/${encoded}`, {
+        method: 'POST',
+        headers: {
+          ...this.getAuthHeaders(),
+          'Content-Type': contentType,
+          'x-upsert': 'true'
+        },
+        body: buffer,
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        console.warn(`[Supabase Storage] Upload ${objectPath} failed (${res.status}):`, errText.slice(0, 200));
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.warn(`[Supabase Storage] Upload error (${objectPath}):`, err.message);
+      return false;
+    }
+  },
+
+  async downloadStorageFile(objectPath) {
+    if (!this.isEnabled() || !objectPath) return null;
+    const encoded = encodeStoragePath(objectPath);
+    if (!encoded) return null;
+
+    try {
+      const bucket = encodeURIComponent(this.getBucket());
+      const res = await fetch(`${this.getStorageBaseUrl()}/object/${bucket}/${encoded}`, {
+        method: 'GET',
+        headers: this.getAuthHeaders(),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      return {
+        buffer: Buffer.from(arr),
+        contentType: res.headers.get('content-type') || 'application/octet-stream'
+      };
+    } catch (err) {
+      return null;
+    }
+  },
+
+  async deleteStorageFile(objectPath) {
+    if (!this.isEnabled() || !objectPath) return false;
+    const encoded = encodeStoragePath(objectPath);
+    if (!encoded) return false;
+
+    try {
+      const bucket = encodeURIComponent(this.getBucket());
+      const res = await fetch(`${this.getStorageBaseUrl()}/object/${bucket}/${encoded}`, {
+        method: 'DELETE',
+        headers: this.getAuthHeaders(),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
+  // Reconcile one table between Supabase (authoritative cloud) and local JSON store
+  async reconcileTable(table, store, uniqueField = null, opts = {}) {
+    const remoteRows = await this.fetchTable(table);
+    if (!Array.isArray(remoteRows)) return false;
+
+    const isStartup = Boolean(opts.isStartup);
+    const localRows = Array.isArray(store[table]) ? store[table] : [];
+    const knownSet = _knownRemoteIds[table] || new Set();
+    const remoteById = new Map();
+    const remoteByUnique = new Map();
+
+    let maxId = 0;
+    for (const rRow of remoteRows) {
+      const idStr = String(rRow.id);
+      remoteById.set(idStr, rRow);
+      if (Number(rRow.id) > maxId) maxId = Number(rRow.id);
+      if (uniqueField && rRow[uniqueField]) {
+        remoteByUnique.set(String(rRow[uniqueField]).trim().toLowerCase(), rRow);
+      }
+    }
+
+    const mergedMap = new Map();
+    for (const rRow of remoteRows) {
+      mergedMap.set(String(rRow.id), { ...rRow });
+    }
+
+    for (const lRow of localRows) {
+      const lIdStr = String(lRow.id);
+      const uVal = uniqueField && lRow[uniqueField] ? String(lRow[uniqueField]).trim().toLowerCase() : null;
+      const matchedRemote = remoteById.get(lIdStr) || (uVal ? remoteByUnique.get(uVal) : null);
+
+      if (matchedRemote) {
+        const localTs = toTimestampMs(lRow);
+        const remoteTs = toTimestampMs(matchedRemote);
+        // Only push local over remote if local was explicitly modified strictly > 1s after remote
+        if (localTs > remoteTs + 1000) {
+          const reconciled = { ...matchedRemote, ...lRow, id: matchedRemote.id };
+          mergedMap.set(String(matchedRemote.id), reconciled);
+          this.trackWrite(this.pushRecord(table, reconciled));
+        }
+      } else {
+        // Local record is not in Supabase:
+        // If it was previously synced from remote (knownSet), it was deleted remotely -> drop it locally.
+        // If it's a genuinely new offline/startup local row, assign a non-colliding ID and push it to Supabase.
+        if (!isStartup && knownSet.has(lIdStr)) {
+          continue;
+        }
+        const localToSync = { ...lRow };
+        if (mergedMap.has(String(localToSync.id))) {
+          maxId += 1;
+          localToSync.id = maxId;
+        } else if (Number(localToSync.id) > maxId) {
+          maxId = Number(localToSync.id);
+        }
+        mergedMap.set(String(localToSync.id), localToSync);
+        this.trackWrite(this.pushRecord(table, localToSync));
+      }
+    }
+
+    knownSet.clear();
+    for (const rRow of remoteRows) {
+      knownSet.add(String(rRow.id));
+    }
+
+    store[table] = Array.from(mergedMap.values()).sort((a, b) => Number(a.id) - Number(b.id));
+    return true;
+  },
+
+  // Full 6-table synchronization (used at startup and live portal refreshes)
+  async syncAllTables(store, persistFn, options = {}) {
     if (!this.isEnabled()) {
-      console.log('[Supabase] Supabase credentials not configured; operating in local JSON mode.');
-      return;
+      if (options.isStartup) {
+        console.log('[Supabase] Supabase credentials not configured; operating in local JSON mode.');
+      }
+      return false;
     }
 
     const activeKey = this.getKey();
-    if (isPublishableOrAnonKey(activeKey)) {
+    if (options.isStartup && isPublishableOrAnonKey(activeKey)) {
       console.warn('[Supabase] Warning: Using a publishable/anon key. Writes/reads may be blocked by RLS; set SUPABASE_SERVICE_ROLE_KEY to your secret key.');
     }
 
+    // Wait for any in-flight local -> Supabase mutations to finish before reading remote state
+    await this.flushWrites();
+
     try {
-      console.log('[Supabase] Connecting to Supabase to fetch live jobs & database state...');
-      const remoteJobs = await this.fetchTable('jobs');
-
-      if (Array.isArray(remoteJobs) && remoteJobs.length > 0) {
-        console.log(`[Supabase] Successfully fetched ${remoteJobs.length} live jobs from Supabase.`);
-        const remoteCodes = new Set(remoteJobs.map(j => j.job_code).filter(Boolean));
-        const remoteIds = new Set(remoteJobs.map(j => j.id));
-        let maxId = remoteJobs.reduce((max, j) => (Number(j.id) > max ? Number(j.id) : max), 0);
-
-        const localOnlyJobs = (store.jobs || []).filter(j => {
-          if (j.job_code) return !remoteCodes.has(j.job_code);
-          return !remoteIds.has(j.id);
-        });
-
-        const mergedJobs = [...remoteJobs];
-        for (const localJob of localOnlyJobs) {
-          const jobToSync = { ...localJob };
-          if (remoteIds.has(jobToSync.id)) {
-            maxId += 1;
-            jobToSync.id = maxId;
-          }
-          remoteIds.add(jobToSync.id);
-          if (jobToSync.job_code) remoteCodes.add(jobToSync.job_code);
-          mergedJobs.push(jobToSync);
-          this.pushRecord('jobs', jobToSync).catch(() => {});
-        }
-
-        if (localOnlyJobs.length > 0) {
-          console.log(`[Supabase] Merged and queued ${localOnlyJobs.length} local-only jobs for Supabase sync.`);
-        }
-
-        store.jobs = mergedJobs;
-        if (typeof persistFn === 'function') persistFn();
-      } else if (Array.isArray(remoteJobs) && remoteJobs.length === 0) {
-        if (store.jobs && store.jobs.length > 0) {
-          console.log(`[Supabase] Remote jobs table is empty; preserving ${store.jobs.length} local catalog jobs.`);
-          for (const localJob of store.jobs) {
-            this.pushRecord('jobs', localJob).catch(() => {});
-          }
-        } else {
-          console.log('[Supabase] No jobs found locally or in Supabase.');
-        }
-      } else {
-        console.warn('[Supabase] Could not fetch jobs from Supabase (returned non-array or error). Keeping current memory state.');
+      if (options.isStartup) {
+        console.log('[Supabase] Synchronizing all 6 tables (users, agents, jobs, leads, notifications, settings)...');
       }
 
-      // Check leads
-      const remoteLeads = await this.fetchTable('leads');
-      if (Array.isArray(remoteLeads) && remoteLeads.length > 0) {
-        console.log(`[Supabase] Found ${remoteLeads.length} leads in Supabase.`);
-        const localLeadIds = new Set((store.leads || []).map(l => l.id));
-        for (const rLead of remoteLeads) {
-          if (!localLeadIds.has(rLead.id)) {
-            store.leads.push(rLead);
-          }
-        }
-        if (typeof persistFn === 'function') persistFn();
-      }
+      const changed = await Promise.all([
+        this.reconcileTable('users', store, 'email', options),
+        this.reconcileTable('agents', store, 'username', options),
+        this.reconcileTable('jobs', store, 'job_code', options),
+        this.reconcileTable('leads', store, null, options),
+        this.reconcileTable('notifications', store, null, options)
+      ]);
 
-      // Check settings
+      // Sync Settings key-value map
       const remoteSettings = await this.fetchTable('settings');
-      if (Array.isArray(remoteSettings) && remoteSettings.length > 0) {
+      let settingsSynced = false;
+      if (Array.isArray(remoteSettings)) {
+        if (!store.settings) store.settings = {};
+        const remoteKeys = new Set();
         for (const s of remoteSettings) {
           if (s.key && s.value !== undefined) {
             store.settings[s.key] = s.value;
+            remoteKeys.add(s.key);
           }
         }
-        if (typeof persistFn === 'function') persistFn();
+        // Push local-only default keys if missing remotely
+        for (const [k, v] of Object.entries(store.settings)) {
+          if (!remoteKeys.has(k)) {
+            this.trackWrite(this.pushRecord('settings', { key: k, value: v }));
+          }
+        }
+        settingsSynced = true;
       }
+
+      if ((changed.some(Boolean) || settingsSynced) && typeof persistFn === 'function') {
+        persistFn();
+      }
+
+      if (options.isStartup) {
+        console.log(
+          `[Supabase] Startup sync complete: ${store.users.length} users, ${store.agents.length} agents, ` +
+          `${store.jobs.length} jobs, ${store.leads.length} leads, ${store.notifications.length} notifications.`
+        );
+      }
+      _lastSyncAt = Date.now();
+      return true;
     } catch (err) {
-      console.warn('[Supabase] Startup synchronization notice:', err.message);
+      console.warn('[Supabase] Synchronization notice:', err.message);
+      return false;
     }
+  },
+
+  async syncOnStartup(store, persistFn) {
+    return this.syncAllTables(store, persistFn, { isStartup: true, force: true });
+  },
+
+  async ensureFresh(store, persistFn, options = {}) {
+    if (!this.isEnabled()) return false;
+    const minIntervalMs = typeof options.minIntervalMs === 'number' ? options.minIntervalMs : 10000;
+    const force = Boolean(options.force);
+
+    if (!force && Date.now() - _lastSyncAt < minIntervalMs) {
+      return true;
+    }
+    if (_inFlightSync) {
+      return _inFlightSync;
+    }
+
+    _inFlightSync = this.syncAllTables(store, persistFn, { isStartup: false, force })
+      .finally(() => {
+        _inFlightSync = null;
+      });
+    return _inFlightSync;
+  },
+
+  resetSyncCacheForTests() {
+    _lastSyncAt = 0;
+    _inFlightSync = null;
+    _bucketReady = false;
+    Object.values(_knownRemoteIds).forEach(s => s.clear());
   }
 };
 

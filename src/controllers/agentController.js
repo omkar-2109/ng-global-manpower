@@ -1,4 +1,5 @@
 const authService = require('../services/authService');
+const db = require('../config/db');
 const documentService = require('../services/documentService');
 const candidatePortalService = require('../services/candidatePortalService');
 const Lead = require('../models/Lead');
@@ -23,6 +24,7 @@ const agentController = {
   // Agent Login POST
   async login(req, res, next) {
     try {
+      await db.ensureFresh({ force: true }).catch(() => {});
       const { identifier, password, redirect } = req.body;
       const { token, agent } = authService.agentLogin(identifier, password);
 
@@ -220,6 +222,7 @@ const agentController = {
         req.files,
         { agent: req.agent }
       );
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?created=true`);
     } catch (err) {
       const activeJobs = candidatePortalService.getActiveJobsForForm();
@@ -271,13 +274,14 @@ const agentController = {
   },
 
   // Update Candidate Profile, Job Post & Country (Agent Action)
-  updateCandidateProfile(req, res, next) {
+  async updateCandidateProfile(req, res, next) {
     try {
       const candidate = Lead.findById(req.params.id);
       if (!candidate || candidate.agent_id !== req.agent.id) {
         return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
       }
       candidatePortalService.updateCandidateDetails(candidate, req.body);
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?profileUpdated=true`);
     } catch (err) {
       next(err);
@@ -384,8 +388,9 @@ const agentController = {
   },
 
   // Public Verified Agent Profile Page ([username].url or /agency/:username)
-  showAgencyProfile(req, res, next) {
+  async showAgencyProfile(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const username = req.params.username || (req.subdomainAgent ? req.subdomainAgent.username : null);
       if (!username) {
         return res.status(404).render('pages/404', { title: 'Agent Profile Not Found' });
@@ -430,6 +435,7 @@ const agentController = {
       });
 
       Agent.incrementCandidateCount(agent.id);
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Application submitted directly to partner agent.' });

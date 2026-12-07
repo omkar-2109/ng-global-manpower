@@ -68,8 +68,9 @@
   <nav class="navbar" aria-label="Primary Navigation">
     <div class="container nav-container">
       <a href="/" class="brand-logo" aria-label="NG Global Manpower Services">
-        <img src="/brand/4_Brand_Emblem_Only/ng-emblem-160px.png" alt="NG Global Emblem" class="ng-nav-emblem" />
-        <img src="/brand/2_Web_Navbar_Logos/logo-wordmark-transparent@2x.png" alt="NG Global Manpower Services" class="ng-nav-wordmark" />
+        <% const navAv = typeof assetVersion !== 'undefined' ? assetVersion : '3.2.0'; %>
+        <img src="/brand/4_Brand_Emblem_Only/ng-emblem-160px.png?v=<%= navAv %>" alt="NG Global Emblem" class="ng-nav-emblem" />
+        <img src="/brand/2_Web_Navbar_Logos/logo-wordmark-header@2x.png?v=<%= navAv %>" alt="NG Global Manpower Services" class="ng-nav-wordmark" />
       </a>
 
       <!-- Desktop Links -->

@@ -92,22 +92,25 @@ async function main() {
   const whiteBg = { r: 255, g: 255, b: 255, alpha: 1 };
   const clearBg = { r: 0, g: 0, b: 0, alpha: 0 };
 
-  const ico16 = await makeSquareIcon(trimEmblem, 16, 0.92, clearBg);
-  const ico32 = await makeSquareIcon(trimEmblem, 32, 0.92, clearBg);
-  const fav32White = await makeSquareIcon(trimEmblem, 32, 0.86, whiteBg);
+  // Transparent tab favicons (no white square box in browser dark/light tabs)
+  const ico16 = await makeSquareIcon(trimEmblem, 16, 0.94, clearBg);
+  const ico32 = await makeSquareIcon(trimEmblem, 32, 0.94, clearBg);
+  const ico48 = await makeSquareIcon(trimEmblem, 48, 0.94, clearBg);
   const fav48White = await makeSquareIcon(trimEmblem, 48, 0.86, whiteBg);
   const apple180 = await makeSquareIcon(trimEmblem, 180, 0.82, whiteBg);
   const android192 = await makeSquareIcon(trimEmblem, 192, 0.84, whiteBg);
   const android512 = await makeSquareIcon(trimEmblem, 512, 0.84, whiteBg);
   const faviconIco = buildIcoBuffer([
     { size: 16, buffer: ico16 },
-    { size: 32, buffer: ico32 }
+    { size: 32, buffer: ico32 },
+    { size: 48, buffer: ico48 }
   ]);
 
   fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-16x16.png'), ico16);
   fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-32x32-transparent.png'), ico32);
-  fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-32x32.png'), fav32White);
-  fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-48x48.png'), fav48White);
+  fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-32x32.png'), ico32);
+  fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-48x48.png'), ico48);
+  fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/favicon-48x48-white.png'), fav48White);
   fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/apple-touch-icon-180x180.png'), apple180);
   fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/android-chrome-192x192.png'), android192);
   fs.writeFileSync(path.join(BRAND_DIR, '1_Favicons/android-chrome-512x512.png'), android512);
@@ -146,6 +149,57 @@ async function main() {
     .resize(1200, null, { kernel: 'lanczos3' })
     .png({ compressionLevel: 9 }).toBuffer();
 
+  // Extract header-only 2-line Wordmark (NG GLOBAL + MANPOWER SERVICES) cleanly above the bottom tagline ribbon
+  const { data: wData, info: wInfo } = await sharp(trimWordmark)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const startY = Math.floor(wInfo.height * 0.45);
+  const endY = Math.floor(wInfo.height * 0.85);
+  let bestGapCenter = Math.floor(wInfo.height * 0.64);
+  let currentRunStart = -1;
+  let longestRun = 0;
+
+  for (let y = startY; y <= endY; y++) {
+    let rowHasInk = false;
+    const rowOffset = y * wInfo.width * 4;
+    for (let x = 0; x < wInfo.width; x++) {
+      if (wData[rowOffset + x * 4 + 3] > 20) {
+        rowHasInk = true;
+        break;
+      }
+    }
+    if (!rowHasInk) {
+      if (currentRunStart === -1) currentRunStart = y;
+      const runLen = y - currentRunStart + 1;
+      if (runLen > longestRun) {
+        longestRun = runLen;
+        bestGapCenter = currentRunStart + Math.floor(runLen / 2);
+      }
+    } else {
+      currentRunStart = -1;
+    }
+  }
+
+  const trimHeaderWordmark = await sharp(trimWordmark)
+    .extract({ left: 0, top: 0, width: wInfo.width, height: bestGapCenter })
+    .trim({ threshold: 8 })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+
+  const headerWordmark2x = await sharp(trimHeaderWordmark)
+    .resize({ height: 120, kernel: 'lanczos3' })
+    .png({ compressionLevel: 9, palette: true, quality: 95 }).toBuffer();
+  const headerWordmark1x = await sharp(trimHeaderWordmark)
+    .resize({ height: 64, kernel: 'lanczos3' })
+    .png({ compressionLevel: 9, palette: true, quality: 95 }).toBuffer();
+
+  const hwMeta = await sharp(headerWordmark2x).metadata();
+  console.log(`Header wordmark split at y=${bestGapCenter}/${wInfo.height} (gap=${longestRun}px) -> ${hwMeta.width}x${hwMeta.height}px`);
+
+  fs.writeFileSync(path.join(BRAND_DIR, '2_Web_Navbar_Logos/logo-wordmark-header@2x.png'), headerWordmark2x);
+  fs.writeFileSync(path.join(BRAND_DIR, '2_Web_Navbar_Logos/logo-wordmark-header.png'), headerWordmark1x);
   fs.writeFileSync(path.join(BRAND_DIR, '2_Web_Navbar_Logos/logo-wordmark-transparent@2x.png'), wordmark2x);
   fs.writeFileSync(path.join(BRAND_DIR, '2_Web_Navbar_Logos/logo-wordmark-transparent.png'), wordmark1x);
   fs.writeFileSync(path.join(BRAND_DIR, '6_Transparent_PNGs/ng-global-wordmark-transparent.png'), wordmarkMaster);

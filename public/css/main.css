@@ -325,6 +325,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
       height: 74px;
       width: 100%;
       box-sizing: border-box;
@@ -333,8 +334,9 @@
     .brand-logo {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
+      flex-shrink: 0;
       min-width: 0;
     }
 
@@ -384,8 +386,11 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: clamp(12px, 1.4vw, 22px);
       list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: nowrap;
     }
 
     .nav-links a {
@@ -395,6 +400,8 @@
       font-weight: 600;
       transition: var(--transition-fast);
       position: relative;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .nav-links a:hover {
@@ -420,7 +427,13 @@
     .nav-cta-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .nav-cta-group .btn {
+      white-space: nowrap;
     }
 
     /* Mobile Hamburger Menu Toggle Button */
@@ -2291,7 +2304,7 @@
     /* ==========================================================================
        10. RESPONSIVE DESIGN BREAKPOINTS (COMPREHENSIVE MOBILE & TABLET SUITE)
        ========================================================================== */
-    @media (max-width: 1024px) {
+    @media (max-width: 1080px) {
       .container {
         padding: 0 20px;
       }
@@ -7728,9 +7741,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Brand Lockup, Navbar Emblem + Wordmark & Footer White Card */
+/* Brand Lockup, Navbar Emblem + Header Wordmark & Footer White Card */
 .ng-nav-emblem {
-  height: 38px;
+  height: 42px;
   width: auto;
   object-fit: contain;
   display: block;
@@ -7740,37 +7753,53 @@ h1, h2, h3, h4, h5, h6 {
 .ng-nav-wordmark {
   height: 34px;
   width: auto;
-  max-width: 210px;
+  max-width: 185px;
   object-fit: contain;
   display: block;
 }
 
 .ng-nav-emblem-sm {
-  height: 30px;
+  height: 32px;
 }
 
 .ng-nav-wordmark-sm {
   height: 26px;
-  max-width: 165px;
+  max-width: 148px;
+}
+
+@media (max-width: 1220px) and (min-width: 1081px) {
+  .ng-nav-emblem {
+    height: 36px;
+  }
+  .ng-nav-wordmark {
+    height: 29px;
+    max-width: 160px;
+  }
+  .nav-cta-group .btn-nav-wa,
+  .nav-cta-group .btn-primary-corporate {
+    padding: 9px 14px !important;
+    font-size: 0.86rem !important;
+    min-height: 40px;
+  }
 }
 
 @media (max-width: 768px) {
   .ng-nav-emblem {
-    height: 30px;
+    height: 32px;
   }
   .ng-nav-wordmark {
     height: 26px;
-    max-width: 155px;
+    max-width: 145px;
   }
 }
 
 @media (max-width: 360px) {
   .ng-nav-emblem {
-    height: 26px;
+    height: 28px;
   }
   .ng-nav-wordmark {
     height: 22px;
-    max-width: 128px;
+    max-width: 122px;
   }
 }
 

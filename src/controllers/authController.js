@@ -1,4 +1,5 @@
 const authService = require('../services/authService');
+const db = require('../config/db');
 const env = require('../config/env');
 const { getCookieDomain, clearAuthCookie } = require('../middleware/authMiddleware');
 
@@ -17,6 +18,7 @@ const authController = {
 
   async login(req, res, next) {
     try {
+      await db.ensureFresh({ force: true }).catch(() => {});
       const { email, password, redirect } = req.body;
       const { token, user } = authService.login(email, password);
 

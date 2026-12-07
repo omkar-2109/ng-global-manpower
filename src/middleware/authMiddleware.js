@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
+const db = require('../config/db');
 const User = require('../models/User');
 const Agent = require('../models/Agent');
+const jobService = require('../services/jobService');
 
 // Helper to extract root domain for wildcard cookie sharing across admin/agent subdomains
 function getCookieDomain(req) {
@@ -49,7 +51,7 @@ function extractToken(req) {
 }
 
 // Admin / Staff Authentication Guard
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const token = (req.cookies && req.cookies.auth_token) || 
                 (req.headers.authorization && req.headers.authorization.startsWith('Bearer ') && req.headers.authorization.split(' ')[1]);
 
@@ -72,6 +74,11 @@ function requireAuth(req, res, next) {
         return res.redirect(`${proto}://agents.${rootDomain}/agent/dashboard`);
       }
       return res.redirect('/agent/dashboard');
+    }
+
+    if (req.method === 'GET') {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
+      jobService.invalidateCache();
     }
 
     const user = User.findById(decoded.id);
@@ -102,7 +109,7 @@ function requireAuth(req, res, next) {
 }
 
 // Agent Authentication Guard
-function requireAgentAuth(req, res, next) {
+async function requireAgentAuth(req, res, next) {
   const token = (req.cookies && req.cookies.agent_token) || 
                 (req.cookies && req.cookies.auth_token) ||
                 (req.headers.authorization && req.headers.authorization.startsWith('Bearer ') && req.headers.authorization.split(' ')[1]);
@@ -117,6 +124,10 @@ function requireAgentAuth(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, env.jwtSecret);
+    if (req.method === 'GET') {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
+      jobService.invalidateCache();
+    }
     const agent = Agent.findById(decoded.id);
 
     if (!agent || agent.status !== 'active') {

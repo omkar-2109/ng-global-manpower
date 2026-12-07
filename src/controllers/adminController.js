@@ -1,5 +1,6 @@
 const leadService = require('../services/leadService');
 const jobService = require('../services/jobService');
+const db = require('../config/db');
 const Setting = require('../models/Setting');
 const Agent = require('../models/Agent');
 const Lead = require('../models/Lead');
@@ -289,7 +290,7 @@ const adminController = {
   },
 
   // Agent Management: Create new agent
-  createAgent(req, res, next) {
+  async createAgent(req, res, next) {
     try {
       const {
         name,
@@ -335,6 +336,7 @@ const adminController = {
         commission_notes,
         status: status || 'active'
       });
+      await db.flushCloudWrites();
 
       res.redirect('/admin/agents?created=true');
     } catch (err) {
@@ -349,7 +351,7 @@ const adminController = {
   },
 
   // Agent Management: Update agent
-  updateAgent(req, res, next) {
+  async updateAgent(req, res, next) {
     try {
       const { id } = req.params;
       const {
@@ -388,6 +390,7 @@ const adminController = {
       }
 
       Agent.update(id, updateData);
+      await db.flushCloudWrites();
 
       const queryNotice = passToSet && passToSet.trim().length >= 6 ? 'updated=true&passwordReset=true' : 'updated=true';
       res.redirect(`/admin/agents?${queryNotice}`);
@@ -397,7 +400,7 @@ const adminController = {
   },
 
   // Agent Management: Reset Password
-  resetAgentPassword(req, res, next) {
+  async resetAgentPassword(req, res, next) {
     try {
       const { id } = req.params;
       const new_password = req.body.new_password || req.body.password;
@@ -418,6 +421,7 @@ const adminController = {
       }
 
       Agent.updatePassword(id, new_password.trim());
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: `Password for agent ${agent.agency_name || agent.name} successfully updated.` });
@@ -433,10 +437,11 @@ const adminController = {
   },
 
   // Agent Management: Delete agent
-  deleteAgent(req, res, next) {
+  async deleteAgent(req, res, next) {
     try {
       const { id } = req.params;
       Agent.delete(id);
+      await db.flushCloudWrites();
       res.redirect('/admin/agents?deleted=true');
     } catch (err) {
       next(err);

@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title><%= typeof title !== 'undefined' ? title : 'Recruiter Command Center | NG Global' %></title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png" />
+  <% const av = typeof assetVersion !== 'undefined' ? assetVersion : '3.2.0'; %>
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand/1_Favicons/favicon-32x32.png?v=<%= av %>" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/brand/1_Favicons/favicon-16x16.png?v=<%= av %>" />
+  <link rel="shortcut icon" href="/favicon.ico?v=<%= av %>" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand/1_Favicons/apple-touch-icon-180x180.png?v=<%= av %>" />
 
   <!-- Google Fonts: Manrope, Plus Jakarta Sans & Inter & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,10 +19,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Admin Stylesheet -->
-  <link rel="stylesheet" href="/css/admin.css?v=3.0.0" />
-  <script src="/js/ist-clock.js" defer></script>
-  <script src="/js/currency-converter.js" defer></script>
-  <script src="/js/portal-ui.js" defer></script>
+  <link rel="stylesheet" href="/css/admin.css?v=<%= av %>" />
+  <script src="/js/ist-clock.js?v=<%= av %>" defer></script>
+  <script src="/js/currency-converter.js?v=<%= av %>" defer></script>
+  <script src="/js/portal-ui.js?v=<%= av %>" defer></script>
 </head>
 <body class="admin-body">
 
@@ -41,8 +43,8 @@
   <!-- Top Admin Bar -->
   <header class="admin-navbar">
     <a href="/admin/dashboard" class="admin-nav-brand">
-      <img src="/brand/4_Brand_Emblem_Only/ng-emblem-160px.png" alt="NG Global Emblem" class="crm-nav-emblem" />
-      <img src="/brand/2_Web_Navbar_Logos/logo-wordmark-transparent@2x.png" alt="NG Global Manpower Services" class="crm-nav-wordmark" />
+      <img src="/brand/4_Brand_Emblem_Only/ng-emblem-160px.png?v=<%= av %>" alt="NG Global Emblem" class="crm-nav-emblem" />
+      <img src="/brand/2_Web_Navbar_Logos/logo-wordmark-header@2x.png?v=<%= av %>" alt="NG Global Manpower Services" class="crm-nav-wordmark" />
       <span class="crm-portal-pill">HR PORTAL</span>
     </a>
 

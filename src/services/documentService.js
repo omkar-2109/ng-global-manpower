@@ -3,9 +3,11 @@ const path = require('path');
 const sharp = require('sharp');
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 const multer = require('multer');
+const supabaseService = require('./supabaseService');
 
-const UPLOADS_DIR = path.join(__dirname, '../../public/uploads/candidates');
-const JOB_BANNERS_DIR = path.join(__dirname, '../../public/uploads/job-banners');
+const PUBLIC_UPLOADS_ROOT = path.resolve(__dirname, '../../public/uploads');
+const UPLOADS_DIR = path.join(PUBLIC_UPLOADS_ROOT, 'candidates');
+const JOB_BANNERS_DIR = path.join(PUBLIC_UPLOADS_ROOT, 'job-banners');
 
 // Ensure upload directories exist
 [UPLOADS_DIR, JOB_BANNERS_DIR].forEach(dir => {
@@ -321,28 +323,35 @@ async function compressPdfBuffer(buffer) {
 function resolveCandidateSubdir(candidate, existingSubdir = null) {
   if (existingSubdir) {
     const resolved = path.resolve(existingSubdir);
-    if (resolved.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(resolved)) {
+    if (resolved.startsWith(path.resolve(UPLOADS_DIR))) {
+      if (!fs.existsSync(resolved)) fs.mkdirSync(resolved, { recursive: true });
       return resolved;
     }
   }
   const docs = (candidate && Array.isArray(candidate.documents)) ? candidate.documents : [];
   for (const doc of docs) {
-    if (doc.absolutePath && fs.existsSync(doc.absolutePath)) {
-      return path.dirname(doc.absolutePath);
-    }
     if (doc.path && doc.path.startsWith('/uploads/candidates/')) {
       const folderPart = doc.path.replace('/uploads/candidates/', '').split('/')[0];
-      const absFolder = path.resolve(UPLOADS_DIR, folderPart);
-      if (absFolder.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(absFolder)) {
-        return absFolder;
+      if (folderPart) {
+        const absFolder = path.resolve(UPLOADS_DIR, folderPart);
+        if (absFolder.startsWith(path.resolve(UPLOADS_DIR))) {
+          if (!fs.existsSync(absFolder)) fs.mkdirSync(absFolder, { recursive: true });
+          return absFolder;
+        }
       }
+    }
+    if (doc.absolutePath && fs.existsSync(doc.absolutePath)) {
+      return path.dirname(doc.absolutePath);
     }
   }
   if (candidate && candidate.merged_dossier_pdf && candidate.merged_dossier_pdf.startsWith('/uploads/candidates/')) {
     const folderPart = candidate.merged_dossier_pdf.replace('/uploads/candidates/', '').split('/')[0];
-    const absFolder = path.resolve(UPLOADS_DIR, folderPart);
-    if (absFolder.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(absFolder)) {
-      return absFolder;
+    if (folderPart) {
+      const absFolder = path.resolve(UPLOADS_DIR, folderPart);
+      if (absFolder.startsWith(path.resolve(UPLOADS_DIR))) {
+        if (!fs.existsSync(absFolder)) fs.mkdirSync(absFolder, { recursive: true });
+        return absFolder;
+      }
     }
   }
 
@@ -355,13 +364,34 @@ function resolveCandidateSubdir(candidate, existingSubdir = null) {
   return created;
 }
 
+function getStorageKeyFromUrl(urlPath) {
+  const clean = String(urlPath || '').split('?')[0];
+  if (!clean.startsWith('/uploads/')) return null;
+  return clean.replace(/^\/uploads\//, '');
+}
+
+async function ensureLocalUploadFile(urlPath) {
+  const rel = getStorageKeyFromUrl(urlPath);
+  if (!rel) return null;
+  const absPath = path.resolve(PUBLIC_UPLOADS_ROOT, rel);
+  if (!absPath.startsWith(PUBLIC_UPLOADS_ROOT)) return null;
+  if (fs.existsSync(absPath)) return absPath;
+
+  const remote = await supabaseService.downloadStorageFile(rel);
+  if (!remote || !remote.buffer) return null;
+
+  fs.mkdirSync(path.dirname(absPath), { recursive: true });
+  fs.writeFileSync(absPath, remote.buffer);
+  return absPath;
+}
+
 function getAbsoluteDocPath(doc) {
   if (!doc) return null;
   if (doc.absolutePath && fs.existsSync(doc.absolutePath)) {
     return doc.absolutePath;
   }
   if (doc.path && doc.path.startsWith('/uploads/candidates/')) {
-    const rel = doc.path.replace('/uploads/candidates/', '');
+    const rel = doc.path.split('?')[0].replace('/uploads/candidates/', '');
     const candidatePath = path.resolve(UPLOADS_DIR, rel);
     if (candidatePath.startsWith(path.resolve(UPLOADS_DIR)) && fs.existsSync(candidatePath)) {
       return candidatePath;
@@ -438,6 +468,10 @@ const documentService = {
     const filePath = path.join(candidateSubdir, filename);
     fs.writeFileSync(filePath, finalBuffer);
 
+    const mimeType = file.mimetype || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream');
+    const relStoragePath = `candidates/${folderName}/${filename}`;
+    supabaseService.trackWrite(supabaseService.uploadStorageFile(relStoragePath, finalBuffer, mimeType));
+
     return {
       id: `resume_${timestamp}`,
       type: 'resume',
@@ -446,7 +480,7 @@ const documentService = {
       filename,
       path: `/uploads/candidates/${folderName}/${filename}`,
       absolutePath: filePath,
-      mime: file.mimetype || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream'),
+      mime: mimeType,
       rawSize,
       size: finalSize,
       savingsPct,
@@ -465,11 +499,16 @@ const documentService = {
       const filename = `job_poster_${Date.now()}.jpg`;
       const outputPath = path.join(JOB_BANNERS_DIR, filename);
 
-      await sharp(file.buffer)
+      const bannerBuf = await sharp(file.buffer)
         .rotate()
         .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
         .jpeg({ quality: 86, mozjpeg: true, progressive: true })
-        .toFile(outputPath);
+        .toBuffer();
+
+      fs.writeFileSync(outputPath, bannerBuf);
+      supabaseService.trackWrite(
+        supabaseService.uploadStorageFile(`job-banners/${filename}`, bannerBuf, 'image/jpeg')
+      );
 
       return `/uploads/job-banners/${filename}`;
     } catch (err) {
@@ -521,6 +560,9 @@ const documentService = {
           const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.pdf`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, compactedBuffer);
+          supabaseService.trackWrite(
+            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compactedBuffer, 'application/pdf')
+          );
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -544,6 +586,10 @@ const documentService = {
           const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}${safeExt}`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, file.buffer);
+          const wordMime = mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          supabaseService.trackWrite(
+            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, file.buffer, wordMime)
+          );
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -553,7 +599,7 @@ const documentService = {
             filename,
             path: `/uploads/candidates/${actualFolderName}/${filename}`,
             absolutePath: filePath,
-            mime: mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            mime: wordMime,
             rawSize,
             size: rawSize,
             savingsPct: 0,
@@ -571,6 +617,9 @@ const documentService = {
           const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.jpg`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, compressedBuffer);
+          supabaseService.trackWrite(
+            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compressedBuffer, 'image/jpeg')
+          );
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -798,7 +847,10 @@ const documentService = {
     const skippedWordDocs = [];
 
     for (const f of sortedFiles) {
-      const abs = getAbsoluteDocPath(f);
+      let abs = getAbsoluteDocPath(f);
+      if (!abs && f.path) {
+        abs = await ensureLocalUploadFile(f.path);
+      }
       if (!abs) continue;
       const ext = path.extname(f.filename || f.originalName || '').toLowerCase();
       const mime = (f.mime || f.mimetype || '').toLowerCase();
@@ -885,6 +937,9 @@ const documentService = {
     fs.writeFileSync(mergedPath, mergedBytes);
 
     const folderRelative = path.basename(candidateSubdir);
+    supabaseService.trackWrite(
+      supabaseService.uploadStorageFile(`candidates/${folderRelative}/${mergedFilename}`, Buffer.from(mergedBytes), 'application/pdf')
+    );
     const url = `/uploads/candidates/${folderRelative}/${mergedFilename}?v=${Date.now()}`;
 
     return {
@@ -908,6 +963,10 @@ const documentService = {
 
   deleteCandidateDocFile(doc) {
     try {
+      const storageKey = doc && doc.path ? getStorageKeyFromUrl(doc.path) : null;
+      if (storageKey) {
+        supabaseService.trackWrite(supabaseService.deleteStorageFile(storageKey));
+      }
       const absPath = getAbsoluteDocPath(doc);
       if (absPath && fs.existsSync(absPath)) {
         fs.unlinkSync(absPath);
@@ -921,11 +980,18 @@ const documentService = {
 
   removeMasterDossierFile(candidateSubdir, candidateName) {
     try {
-      if (!candidateSubdir || !fs.existsSync(candidateSubdir)) return;
-      const mergedPath = path.join(candidateSubdir, `${sanitizeName(candidateName)}_COMPLETE_DOSSIER.pdf`);
+      if (!candidateSubdir) return;
+      const mergedFilename = `${sanitizeName(candidateName)}_COMPLETE_DOSSIER.pdf`;
+      const folderRelative = path.basename(candidateSubdir);
+      supabaseService.trackWrite(supabaseService.deleteStorageFile(`candidates/${folderRelative}/${mergedFilename}`));
+      if (!fs.existsSync(candidateSubdir)) return;
+      const mergedPath = path.join(candidateSubdir, mergedFilename);
       if (fs.existsSync(mergedPath)) fs.unlinkSync(mergedPath);
     } catch {}
-  }
+  },
+
+  ensureLocalUploadFile,
+  getStorageKeyFromUrl
 };
 
 module.exports = documentService;

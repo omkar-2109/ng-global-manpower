@@ -215,3 +215,8 @@ CREATE POLICY "Allow anon all on settings" ON settings FOR ALL TO anon, authenti
 -- ALTER TABLE notifications DISABLE ROW LEVEL SECURITY;
 -- ALTER TABLE settings DISABLE ROW LEVEL SECURITY;
 
+-- 8. SUPABASE STORAGE BUCKET (For Candidate CVs, Scans & Master Dossier PDFs)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('ng-uploads', 'ng-uploads', false)
+ON CONFLICT (id) DO NOTHING;
+
