@@ -621,6 +621,30 @@ const documentService = {
     page.drawRectangle({ x: 0, y: A4_HEIGHT - 110, width: A4_WIDTH, height: 110, color: navy });
     page.drawRectangle({ x: 0, y: A4_HEIGHT - 114, width: A4_WIDTH, height: 4, color: gold });
 
+    // Embed crisp brand emblem seal on top-right of PDF cover page
+    try {
+      const sealPath = path.join(__dirname, '../../public/brand/4_Brand_Emblem_Only/ng-emblem-64px.png');
+      if (fs.existsSync(sealPath)) {
+        const emblemImg = await mergedDoc.embedPng(fs.readFileSync(sealPath));
+        const dims = emblemImg.scale(0.65);
+        page.drawRectangle({
+          x: A4_WIDTH - 122,
+          y: A4_HEIGHT - 88,
+          width: 82,
+          height: 58,
+          color: rgb(1, 1, 1),
+          borderColor: gold,
+          borderWidth: 1.5
+        });
+        page.drawImage(emblemImg, {
+          x: A4_WIDTH - 122 + (82 - dims.width) / 2,
+          y: A4_HEIGHT - 88 + (58 - dims.height) / 2,
+          width: dims.width,
+          height: dims.height
+        });
+      }
+    } catch {}
+
     page.drawText('NG GLOBAL MANPOWER SERVICES', {
       x: 40,
       y: A4_HEIGHT - 44,

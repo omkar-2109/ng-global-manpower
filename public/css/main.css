@@ -7727,3 +7727,91 @@ h1, h2, h3, h4, h5, h6 {
     height: 38px;
   }
 }
+
+/* Brand Lockup, Navbar Emblem + Wordmark & Footer White Card */
+.ng-nav-emblem {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.ng-nav-wordmark {
+  height: 34px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  display: block;
+}
+
+.ng-nav-emblem-sm {
+  height: 30px;
+}
+
+.ng-nav-wordmark-sm {
+  height: 26px;
+  max-width: 165px;
+}
+
+@media (max-width: 768px) {
+  .ng-nav-emblem {
+    height: 30px;
+  }
+  .ng-nav-wordmark {
+    height: 26px;
+    max-width: 155px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ng-nav-emblem {
+    height: 26px;
+  }
+  .ng-nav-wordmark {
+    height: 22px;
+    max-width: 128px;
+  }
+}
+
+.footer-brand-badge {
+  display: inline-block;
+  background: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  margin-bottom: 16px;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.footer-full-lockup {
+  display: block;
+  height: auto;
+  max-height: 92px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.ng-about-brand-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(16, 42, 67, 0.05);
+  flex-wrap: wrap;
+}
+
+.ng-about-brand-card img {
+  height: 76px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
