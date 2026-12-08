@@ -13,8 +13,9 @@ const env = require('../config/env');
 
 const adminController = {
   // Dashboard Overview with real-time backout alerts and notifications
-  showDashboard(req, res, next) {
+  async showDashboard(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const metrics = leadService.getDashboardMetrics();
       const recentLeads = leadService.getAllLeads().slice(0, 10);
       const activeJobsCount = jobService.getActiveJobs().length;
@@ -36,8 +37,9 @@ const adminController = {
   },
 
   // Leads Management Page with Pipeline Tab Filtering
-  showLeads(req, res, next) {
+  async showLeads(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const { status, trade, search, lead_type, destination, job_code } = req.query;
       const filter = { status, trade, search };
       if (lead_type) filter.lead_type = lead_type;
@@ -89,6 +91,7 @@ const adminController = {
   async createAdminLead(req, res) {
     try {
       const candidate = await candidatePortalService.createCandidateWithDossier(req.body, req.files);
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${candidate.id}?docsUploaded=true`);
     } catch (err) {
       res.render('admin/lead-new', {
@@ -108,8 +111,9 @@ const adminController = {
   },
 
   // Single Lead Detail Page with Documentation Management & Follow-up Actions
-  showLeadDetail(req, res, next) {
+  async showLeadDetail(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const lead = leadService.getLeadById(req.params.id);
       if (!lead) {
         return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
@@ -156,8 +160,9 @@ const adminController = {
   },
 
   // Jobs Management Page
-  showJobs(req, res, next) {
+  async showJobs(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const jobs = jobService.getAllJobs();
       res.render('admin/jobs', {
         title: 'Overseas Job Openings | NG Global',
@@ -219,7 +224,7 @@ const adminController = {
   },
 
   // Update Settings
-  updateSettings(req, res, next) {
+  async updateSettings(req, res, next) {
     try {
       const {
         whatsapp_number,
@@ -235,6 +240,7 @@ const adminController = {
       if (helpline_phone_secondary) Setting.set('helpline_phone_secondary', helpline_phone_secondary.trim());
       if (support_email) Setting.set('support_email', support_email.trim());
       if (anti_fraud_notice) Setting.set('anti_fraud_notice', anti_fraud_notice.trim());
+      await db.flushCloudWrites();
 
       res.redirect('/admin/settings?saved=true');
     } catch (err) {
@@ -243,8 +249,9 @@ const adminController = {
   },
 
   // Agent Management: List all agents
-  showAgents(req, res, next) {
+  async showAgents(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const agents = Agent.all();
       const { passwordReset, updated, created, deleted, error } = req.query;
       res.render('admin/agents', {
@@ -480,6 +487,7 @@ const adminController = {
         return res.redirect(`/admin/leads/${lead.id}?docError=${encodeURIComponent('Please choose at least one document file to upload.')}`);
       }
       await candidatePortalService.appendCandidateDocuments(lead, req.files, 'admin', req.body);
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${lead.id}?docsUploaded=true`);
     } catch (err) {
       res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -497,6 +505,7 @@ const adminController = {
         selectedDocIds: req.body.docIds,
         includeCoverSheet: req.body.include_cover_sheet !== '0'
       });
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${lead.id}?merged=true`);
     } catch (err) {
       res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -511,6 +520,7 @@ const adminController = {
         return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
       }
       await candidatePortalService.removeCandidateDocument(lead, req.body.docKey);
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${lead.id}?docDeleted=true`);
     } catch (err) {
       res.redirect(`/admin/leads/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -518,13 +528,14 @@ const adminController = {
   },
 
   // Admin: Edit Candidate Bio, Job Code, Country, Passport & GAMCA
-  updateLeadProfile(req, res, next) {
+  async updateLeadProfile(req, res, next) {
     try {
       const lead = leadService.getLeadById(req.params.id);
       if (!lead) {
         return res.status(404).render('pages/404', { title: 'Candidate Not Found' });
       }
       candidatePortalService.updateCandidateDetails(lead, req.body);
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${lead.id}?updated=true`);
     } catch (err) {
       next(err);
@@ -532,7 +543,7 @@ const adminController = {
   },
 
   // Update Lead Procedure Follow-up notes & Classification
-  updateLeadFollowup(req, res, next) {
+  async updateLeadFollowup(req, res, next) {
     try {
       const { id } = req.params;
       const { lead_type, status, procedure_explained, followup_notes } = req.body;
@@ -547,6 +558,7 @@ const adminController = {
       }
 
       Lead.update(id, updateData);
+      await db.flushCloudWrites();
       res.redirect(`/admin/leads/${id}?updated=true`);
     } catch (err) {
       next(err);
@@ -554,10 +566,11 @@ const adminController = {
   },
 
   // Notification Dismissal
-  dismissNotification(req, res, next) {
+  async dismissNotification(req, res, next) {
     try {
       const { id } = req.params;
       Notification.markAsRead(id);
+      await db.flushCloudWrites();
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Notification marked as read.' });
       }
@@ -568,9 +581,10 @@ const adminController = {
   },
 
   // Dismiss All Notifications
-  dismissAllNotifications(req, res, next) {
+  async dismissAllNotifications(req, res, next) {
     try {
       Notification.markAllAsRead();
+      await db.flushCloudWrites();
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'All notifications cleared.' });
       }
@@ -633,6 +647,7 @@ const adminController = {
       }
       const tagged = await aiJobService.identifyAndTagJob(job);
       const updated = jobService.updateJob(job.id, tagged);
+      await db.flushCloudWrites();
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, job: updated, aiPowered: tagged.aiPowered });
       }
@@ -664,6 +679,7 @@ const adminController = {
         jobService.updateJob(job.id, tagged);
         count++;
       }
+      await db.flushCloudWrites();
       res.redirect(`/admin/jobs?bulk_tagged=${count}`);
     } catch (err) {
       res.redirect('/admin/jobs?error=' + encodeURIComponent(err.message));
@@ -691,6 +707,8 @@ const adminController = {
 
       // Insert job directly into database
       const newJob = Job.create(jobData);
+      jobService.invalidateCache();
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.status(201).json({

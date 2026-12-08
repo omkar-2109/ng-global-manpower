@@ -255,9 +255,12 @@
           </label>
           <input type="file" id="job_graphic" name="job_graphic" class="form-control" accept=".jpg,.jpeg,.png,.webp" onchange="previewGraphic(this, 'manual_graphic_preview')" />
           <% if (job.image && job.image.startsWith('/uploads/')) { %>
-            <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
+            <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
               <span style="font-size: 0.8rem; color: var(--admin-text-muted);">Current Graphic:</span>
-              <img src="<%= job.image %>" alt="Current job graphic" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--admin-border-strong);" />
+              <img src="<%= job.image %>" alt="Current job graphic" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--admin-border-strong);" onerror="this.style.display='none'; var w=this.nextElementSibling; if(w) w.style.display='inline-flex';" />
+              <span style="display: none; align-items: center; gap: 6px; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Previous graphic was lost before Supabase Storage sync. Re-upload below &amp; save to store permanently.
+              </span>
             </div>
           <% } %>
           <div id="manual_graphic_preview" style="display: none; margin-top: 10px;">

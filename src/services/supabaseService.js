@@ -1,8 +1,14 @@
 const env = require('../config/env');
 
 const REQUEST_TIMEOUT_MS = 10000;
-const MAX_COLUMN_RETRIES = 6;
+const MAX_COLUMN_RETRIES = 25;
 const NULLABLE_TIMESTAMPS = ['consent_at', 'backed_out_at', 'read_at', 'created_at', 'updated_at'];
+const UNIQUE_CONFLICT_BY_TABLE = {
+  users: 'email',
+  agents: 'username',
+  jobs: 'job_code',
+  settings: 'key'
+};
 
 function cleanCredential(val) {
   return String(val || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
@@ -52,6 +58,7 @@ const _knownRemoteIds = {
 let _lastSyncAt = 0;
 let _inFlightSync = null;
 let _bucketReady = false;
+let _onSyncCallbacks = [];
 
 const supabaseService = {
   getKey() {
@@ -131,7 +138,7 @@ const supabaseService = {
           body: JSON.stringify(payload),
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
         });
-        if (res.ok) return true;
+        if (res.ok) return { ok: true, status: res.status };
 
         const errText = await res.text();
         const colMatch = errText.match(/Could not find the '([^']+)' column/i);
@@ -140,13 +147,13 @@ const supabaseService = {
           continue;
         }
         console.warn(`[Supabase] ${contextLabel} failed (${res.status}):`, errText.slice(0, 300));
-        return false;
+        return { ok: false, status: res.status, error: errText };
       }
       console.warn(`[Supabase] ${contextLabel} failed after ${MAX_COLUMN_RETRIES} column fallback retries.`);
-      return false;
+      return { ok: false, status: 400, error: 'Too many unknown columns' };
     } catch (err) {
       console.warn(`[Supabase] ${contextLabel} error:`, err.message);
-      return false;
+      return { ok: false, status: 0, error: err.message };
     }
   },
 
@@ -170,18 +177,34 @@ const supabaseService = {
     }
   },
 
-  // Push / Upsert full record cleanly
+  // Push / Upsert full record cleanly (falls back to unique column on 409 ID drift)
   async pushRecord(table, data) {
     if (!this.isEnabled() || !data) return false;
     const conflictCol = table === 'settings' ? 'key' : 'id';
     const url = `${this.getBaseUrl()}/${table}?on_conflict=${encodeURIComponent(conflictCol)}`;
-    const ok = await this.sendWriteRequest(
+    let result = await this.sendWriteRequest(
       url,
       'POST',
       { Prefer: 'resolution=merge-duplicates,return=minimal' },
       data,
       `Upsert into ${table}`
     );
+
+    const uniqueAlt = UNIQUE_CONFLICT_BY_TABLE[table];
+    if (!result.ok && result.status === 409 && uniqueAlt && uniqueAlt !== conflictCol && data[uniqueAlt]) {
+      const altPayload = { ...data };
+      delete altPayload.id;
+      const altUrl = `${this.getBaseUrl()}/${table}?on_conflict=${encodeURIComponent(uniqueAlt)}`;
+      result = await this.sendWriteRequest(
+        altUrl,
+        'POST',
+        { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        altPayload,
+        `Upsert into ${table} (${uniqueAlt})`
+      );
+    }
+
+    const ok = Boolean(result && result.ok);
     if (ok && _knownRemoteIds[table] && data.id !== undefined) {
       _knownRemoteIds[table].add(String(data.id));
     }
@@ -195,13 +218,14 @@ const supabaseService = {
       return this.pushRecord(table, fullRecord);
     }
     const url = `${this.getBaseUrl()}/${table}?id=eq.${encodeURIComponent(id)}`;
-    return this.sendWriteRequest(
+    const result = await this.sendWriteRequest(
       url,
       'PATCH',
       {},
       data,
       `updateRecord in ${table} id=${id}`
     );
+    return Boolean(result && result.ok);
   },
 
   // Delete record by id or extra attributes (e.g. job_code)
@@ -289,34 +313,61 @@ const supabaseService = {
     return false;
   },
 
+  async listStorageObjects(prefix = '') {
+    if (!this.isEnabled()) return null;
+    try {
+      const bucket = encodeURIComponent(this.getBucket());
+      const res = await fetch(`${this.getStorageBaseUrl()}/object/list/${bucket}`, {
+        method: 'POST',
+        headers: this.getHeaders(),
+        body: JSON.stringify({
+          prefix: String(prefix || '').replace(/^\/+|\/+$/g, ''),
+          limit: 500,
+          offset: 0
+        }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return null;
+      return new Set(rows.map(r => r && r.name).filter(Boolean));
+    } catch {
+      return null;
+    }
+  },
+
   async uploadStorageFile(objectPath, buffer, contentType = 'application/octet-stream') {
     if (!this.isEnabled() || !objectPath || !buffer) return false;
     const encoded = encodeStoragePath(objectPath);
     if (!encoded) return false;
 
-    try {
-      await this.ensureBucketExists();
-      const bucket = encodeURIComponent(this.getBucket());
-      const res = await fetch(`${this.getStorageBaseUrl()}/object/${bucket}/${encoded}`, {
-        method: 'POST',
-        headers: {
-          ...this.getAuthHeaders(),
-          'Content-Type': contentType,
-          'x-upsert': 'true'
-        },
-        body: buffer,
-        signal: AbortSignal.timeout(20000)
-      });
-      if (!res.ok) {
+    await this.ensureBucketExists();
+    const bucket = encodeURIComponent(this.getBucket());
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetch(`${this.getStorageBaseUrl()}/object/${bucket}/${encoded}`, {
+          method: 'POST',
+          headers: {
+            ...this.getAuthHeaders(),
+            'Content-Type': contentType,
+            'x-upsert': 'true'
+          },
+          body: buffer,
+          signal: AbortSignal.timeout(25000)
+        });
+        if (res.ok) return true;
+
         const errText = await res.text();
-        console.warn(`[Supabase Storage] Upload ${objectPath} failed (${res.status}):`, errText.slice(0, 200));
-        return false;
+        console.warn(`[Supabase Storage] Upload ${objectPath} attempt ${attempt} failed (${res.status}):`, errText.slice(0, 220));
+        if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+          return false;
+        }
+      } catch (err) {
+        console.warn(`[Supabase Storage] Upload attempt ${attempt} error (${objectPath}):`, err.message);
       }
-      return true;
-    } catch (err) {
-      console.warn(`[Supabase Storage] Upload error (${objectPath}):`, err.message);
-      return false;
     }
+    return false;
   },
 
   async downloadStorageFile(objectPath) {
@@ -428,6 +479,12 @@ const supabaseService = {
     return true;
   },
 
+  onSyncComplete(fn) {
+    if (typeof fn === 'function' && !_onSyncCallbacks.includes(fn)) {
+      _onSyncCallbacks.push(fn);
+    }
+  },
+
   // Full 6-table synchronization (used at startup and live portal refreshes)
   async syncAllTables(store, persistFn, options = {}) {
     if (!this.isEnabled()) {
@@ -482,6 +539,9 @@ const supabaseService = {
       if ((changed.some(Boolean) || settingsSynced) && typeof persistFn === 'function') {
         persistFn();
       }
+      _onSyncCallbacks.forEach(fn => {
+        try { fn(); } catch {}
+      });
 
       if (options.isStartup) {
         console.log(

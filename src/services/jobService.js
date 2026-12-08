@@ -1,8 +1,14 @@
 const Job = require('../models/Job');
+const supabaseService = require('./supabaseService');
 
 let cachedJobs = null;
 let lastCacheTime = 0;
 const CACHE_TTL_MS = 60 * 1000; // 1 minute in-memory cache
+
+supabaseService.onSyncComplete(() => {
+  cachedJobs = null;
+  lastCacheTime = 0;
+});
 
 const jobService = {
   getActiveJobs(forceRefresh = false) {

@@ -14,8 +14,12 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'admin';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- 2. AGENTS TABLE (Registered Partner Agencies)
 CREATE TABLE IF NOT EXISTS agents (
@@ -36,6 +40,8 @@ CREATE TABLE IF NOT EXISTS agents (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- 3. JOBS TABLE (Active Overseas Openings & Quotas)
 CREATE TABLE IF NOT EXISTS jobs (
@@ -60,6 +66,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- Ensure all new job fields exist even if table was created with older schema
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS image VARCHAR(255);
@@ -77,6 +85,8 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS experience VARCHAR(150);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS qualification VARCHAR(150);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS vacancies VARCHAR(100);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS active INT DEFAULT 1;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- 4. LEADS & CANDIDATES TABLE
 CREATE TABLE IF NOT EXISTS leads (
@@ -108,6 +118,8 @@ CREATE TABLE IF NOT EXISTS leads (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- Ensure all candidate fields exist even if table was created with older schema
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS full_name VARCHAR(255);
@@ -143,6 +155,8 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent BOOLEAN DEFAULT FALSE;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS job_title VARCHAR(255);
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS merged_dossier_meta JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
 -- 5. NOTIFICATIONS TABLE
 CREATE TABLE IF NOT EXISTS notifications (
@@ -215,8 +229,16 @@ CREATE POLICY "Allow anon all on settings" ON settings FOR ALL TO anon, authenti
 -- ALTER TABLE notifications DISABLE ROW LEVEL SECURITY;
 -- ALTER TABLE settings DISABLE ROW LEVEL SECURITY;
 
--- 8. SUPABASE STORAGE BUCKET (For Candidate CVs, Scans & Master Dossier PDFs)
+-- 8. SUPABASE STORAGE BUCKET & RLS POLICIES (For Job Posters, Candidate CVs, Scans & Master Dossier PDFs)
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('ng-uploads', 'ng-uploads', false)
 ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Allow ng-uploads object access" ON storage.objects;
+CREATE POLICY "Allow ng-uploads object access"
+  ON storage.objects
+  FOR ALL
+  TO anon, authenticated
+  USING (bucket_id = 'ng-uploads')
+  WITH CHECK (bucket_id = 'ng-uploads');
 

@@ -1,4 +1,18 @@
 const jobService = require('../services/jobService');
+const documentService = require('../services/documentService');
+const db = require('../config/db');
+
+function deleteUnusedJobBanner(bannerUrl, excludeJobId = null) {
+  if (!bannerUrl || !String(bannerUrl).startsWith('/uploads/job-banners/')) return;
+  const cleanUrl = String(bannerUrl).split('?')[0];
+  const stillUsed = jobService.getAllJobs().some(j =>
+    String(j.id) !== String(excludeJobId) &&
+    String(j.image || '').split('?')[0] === cleanUrl
+  );
+  if (!stillUsed) {
+    documentService.deleteJobGraphicFile(cleanUrl);
+  }
+}
 
 const jobController = {
   // Public API: List active jobs
@@ -35,6 +49,7 @@ const jobController = {
       }
 
       const job = jobService.createJob(jobData);
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.status(201).json({ success: true, message: 'Job opening published.', job });
@@ -49,14 +64,20 @@ const jobController = {
   async updateJob(req, res, next) {
     try {
       const { id } = req.params;
+      const existing = jobService.getJobById(id);
       const jobData = { ...req.body };
       if (req.file) {
-        const documentService = require('../services/documentService');
         const graphicUrl = await documentService.processJobGraphic(req.file);
-        if (graphicUrl) jobData.image = graphicUrl;
+        if (graphicUrl) {
+          jobData.image = graphicUrl;
+          if (existing && existing.image && existing.image !== graphicUrl) {
+            deleteUnusedJobBanner(existing.image, id);
+          }
+        }
       }
 
       const updated = jobService.updateJob(id, jobData);
+      await db.flushCloudWrites();
 
       if (!updated) {
         return res.status(404).json({ success: false, message: 'Job not found.' });
@@ -72,10 +93,15 @@ const jobController = {
   },
 
   // Admin: Delete/Archive job
-  deleteJob(req, res, next) {
+  async deleteJob(req, res, next) {
     try {
       const { id } = req.params;
+      const existing = jobService.getJobById(id);
       jobService.deleteJob(id);
+      if (existing && existing.image) {
+        deleteUnusedJobBanner(existing.image, id);
+      }
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Job removed.' });
@@ -87,7 +113,7 @@ const jobController = {
   },
 
   // Admin: Bulk delete multiple jobs
-  deleteBulkJobs(req, res, next) {
+  async deleteBulkJobs(req, res, next) {
     try {
       let ids = req.body.jobIds;
       if (!ids) {
@@ -103,7 +129,14 @@ const jobController = {
         ids = [ids];
       }
 
+      const bannersToCheck = ids
+        .map(id => jobService.getJobById(id))
+        .filter(Boolean)
+        .map(j => ({ id: j.id, image: j.image }));
+
       const deletedCount = jobService.deleteBulkJobs(ids);
+      bannersToCheck.forEach(item => deleteUnusedJobBanner(item.image, item.id));
+      await db.flushCloudWrites();
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: `Successfully deleted ${deletedCount} job opening(s).`, deletedCount });

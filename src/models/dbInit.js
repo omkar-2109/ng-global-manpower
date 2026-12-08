@@ -25,12 +25,12 @@ function initializeDatabase() {
       role: 'admin'
     });
     console.log(`[DB] Initialized strict HR administrator: ${hrEmail}`);
-  } else {
-    // Ensure password hash matches current contact number password
+  } else if (!existingHrAdmin.password_hash || !existingHrAdmin.role) {
+    // Only patch missing auth fields; preserve manual user profile/password updates across deploys
     db.users.update(existingHrAdmin.id, {
-      name: env.defaultAdmin.name,
-      password_hash: hrHash,
-      role: 'admin'
+      name: existingHrAdmin.name || env.defaultAdmin.name,
+      password_hash: existingHrAdmin.password_hash || hrHash,
+      role: existingHrAdmin.role || 'admin'
     });
   }
 

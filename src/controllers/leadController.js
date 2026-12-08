@@ -1,5 +1,6 @@
 const leadService = require('../services/leadService');
 const documentService = require('../services/documentService');
+const db = require('../config/db');
 
 const leadController = {
   // Public API to submit lead from wizard, quick apply, or full job application form
@@ -25,6 +26,7 @@ const leadController = {
       }
 
       const result = leadService.createLead(payload, clientIp);
+      await db.flushCloudWrites();
 
       return res.status(result.duplicate ? 200 : 201).json({
         success: true,
@@ -63,11 +65,12 @@ const leadController = {
   },
 
   // Admin API / Form: Update lead status
-  updateStatus(req, res, next) {
+  async updateStatus(req, res, next) {
     try {
       const { id } = req.params;
       const { status, notes } = req.body;
       const updated = leadService.updateLeadStatus(id, status, notes);
+      await db.flushCloudWrites();
 
       if (!updated) {
         return res.status(404).json({ success: false, message: 'Lead not found.' });
@@ -84,10 +87,11 @@ const leadController = {
   },
 
   // Admin API: Delete lead
-  deleteLead(req, res, next) {
+  async deleteLead(req, res, next) {
     try {
       const { id } = req.params;
       leadService.deleteLead(id);
+      await db.flushCloudWrites();
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Lead removed.' });
       }

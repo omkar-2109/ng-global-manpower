@@ -1,5 +1,6 @@
 const Lead = require('../models/Lead');
 const Setting = require('../models/Setting');
+const documentService = require('./documentService');
 const env = require('../config/env');
 
 const leadService = {
@@ -71,7 +72,19 @@ const leadService = {
   },
 
   deleteLead(id) {
-    return Lead.delete(id);
+    const existing = Lead.findById(id);
+    const deleted = Lead.delete(id);
+    if (deleted && existing) {
+      try {
+        const docs = Array.isArray(existing.documents) ? existing.documents : [];
+        docs.forEach(doc => documentService.deleteCandidateDocFile(doc));
+        if (existing.merged_dossier_pdf || docs.length > 0) {
+          const subdir = documentService.resolveCandidateSubdir(existing);
+          documentService.removeMasterDossierFile(subdir, existing.full_name);
+        }
+      } catch {}
+    }
+    return deleted;
   },
 
   getDashboardMetrics() {

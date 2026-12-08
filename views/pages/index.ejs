@@ -209,7 +209,7 @@
             </div>
 
             <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
-              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" />
+              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
             </a>
 
             <div class="ng-job-card-body">
@@ -285,7 +285,7 @@
               </div>
 
               <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
-                <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" />
+                <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
               </a>
 
               <div class="ng-job-card-body">

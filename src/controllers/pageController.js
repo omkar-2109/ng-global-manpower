@@ -1,4 +1,5 @@
 const jobService = require('../services/jobService');
+const db = require('../config/db');
 const Setting = require('../models/Setting');
 const env = require('../config/env');
 const {
@@ -40,8 +41,9 @@ function parseMonthlyInrFloor(salaryStr) {
 }
 
 const pageController = {
-  getHomePage(req, res, next) {
+  async getHomePage(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 15000 }).catch(() => {});
       const activeJobs = jobService.getActiveJobs();
       const stats = jobService.getLiveMarketStats();
       const distinctCountries = getSortedActiveCountries(activeJobs);
@@ -62,8 +64,9 @@ const pageController = {
     }
   },
 
-  getJobsPage(req, res, next) {
+  async getJobsPage(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 15000 }).catch(() => {});
       const q = (req.query.q || '').trim();
       const category = (req.query.category || '').trim();
       const country = (req.query.country || '').trim();
@@ -150,8 +153,9 @@ const pageController = {
     }
   },
 
-  getJobDetailPage(req, res, next) {
+  async getJobDetailPage(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 15000 }).catch(() => {});
       const { id } = req.params;
       const job = jobService.getJobByCodeOrId(id);
 

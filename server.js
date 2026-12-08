@@ -44,6 +44,9 @@ const bootstrapPromise = (async () => {
   initializeDatabase();
   jobService.invalidateCache();
   _bootstrapped = true;
+
+  // Non-blocking cloud backup check for any committed/local job banners not yet mirrored in Supabase Storage
+  documentService.backupLocalJobBannersToStorage(db.jobs.all()).catch(() => {});
 })();
 
 app.use((req, res, next) => {

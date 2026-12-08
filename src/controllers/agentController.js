@@ -179,10 +179,11 @@ const agentController = {
   },
 
   // Mark Notification Read
-  markNotificationRead(req, res, next) {
+  async markNotificationRead(req, res, next) {
     try {
       const { id } = req.params;
       Notification.markAsRead(id);
+      await db.flushCloudWrites();
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Notification marked as read.' });
       }
@@ -299,6 +300,7 @@ const agentController = {
         return res.redirect(`/agent/candidates/${candidate.id}?docError=${encodeURIComponent('Please select at least one document file to upload.')}`);
       }
       await candidatePortalService.appendCandidateDocuments(candidate, req.files, `agent:${req.agent.username}`, req.body);
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?docsUploaded=true`);
     } catch (err) {
       res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -316,6 +318,7 @@ const agentController = {
         selectedDocIds: req.body.docIds,
         includeCoverSheet: req.body.include_cover_sheet !== '0'
       });
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?merged=true`);
     } catch (err) {
       res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -330,6 +333,7 @@ const agentController = {
         return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
       }
       await candidatePortalService.removeCandidateDocument(candidate, req.body.docKey);
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?docDeleted=true`);
     } catch (err) {
       res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -381,6 +385,7 @@ const agentController = {
         });
       }
 
+      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?statusUpdated=true`);
     } catch (err) {
       next(err);

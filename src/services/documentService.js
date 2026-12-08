@@ -470,7 +470,7 @@ const documentService = {
 
     const mimeType = file.mimetype || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream');
     const relStoragePath = `candidates/${folderName}/${filename}`;
-    supabaseService.trackWrite(supabaseService.uploadStorageFile(relStoragePath, finalBuffer, mimeType));
+    await supabaseService.uploadStorageFile(relStoragePath, finalBuffer, mimeType);
 
     return {
       id: `resume_${timestamp}`,
@@ -506,9 +506,10 @@ const documentService = {
         .toBuffer();
 
       fs.writeFileSync(outputPath, bannerBuf);
-      supabaseService.trackWrite(
-        supabaseService.uploadStorageFile(`job-banners/${filename}`, bannerBuf, 'image/jpeg')
-      );
+      const uploaded = await supabaseService.uploadStorageFile(`job-banners/${filename}`, bannerBuf, 'image/jpeg');
+      if (!uploaded && supabaseService.isEnabled()) {
+        console.warn(`[DocService] Job graphic ${filename} saved locally but Supabase Storage upload did not complete.`);
+      }
 
       return `/uploads/job-banners/${filename}`;
     } catch (err) {
@@ -560,9 +561,7 @@ const documentService = {
           const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.pdf`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, compactedBuffer);
-          supabaseService.trackWrite(
-            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compactedBuffer, 'application/pdf')
-          );
+          await supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compactedBuffer, 'application/pdf');
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -587,9 +586,7 @@ const documentService = {
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, file.buffer);
           const wordMime = mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-          supabaseService.trackWrite(
-            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, file.buffer, wordMime)
-          );
+          await supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, file.buffer, wordMime);
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -617,9 +614,7 @@ const documentService = {
           const filename = `${safeName}_${docLabel}${indexSuffix}_${uniqueSuffix}.jpg`;
           const filePath = path.join(candidateSubdir, filename);
           fs.writeFileSync(filePath, compressedBuffer);
-          supabaseService.trackWrite(
-            supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compressedBuffer, 'image/jpeg')
-          );
+          await supabaseService.uploadStorageFile(`candidates/${actualFolderName}/${filename}`, compressedBuffer, 'image/jpeg');
 
           processedFiles.push({
             id: `${canonicalType}_${uniqueSuffix}`,
@@ -937,9 +932,7 @@ const documentService = {
     fs.writeFileSync(mergedPath, mergedBytes);
 
     const folderRelative = path.basename(candidateSubdir);
-    supabaseService.trackWrite(
-      supabaseService.uploadStorageFile(`candidates/${folderRelative}/${mergedFilename}`, Buffer.from(mergedBytes), 'application/pdf')
-    );
+    await supabaseService.uploadStorageFile(`candidates/${folderRelative}/${mergedFilename}`, Buffer.from(mergedBytes), 'application/pdf');
     const url = `/uploads/candidates/${folderRelative}/${mergedFilename}?v=${Date.now()}`;
 
     return {
@@ -988,6 +981,63 @@ const documentService = {
       const mergedPath = path.join(candidateSubdir, mergedFilename);
       if (fs.existsSync(mergedPath)) fs.unlinkSync(mergedPath);
     } catch {}
+  },
+
+  async backupLocalJobBannersToStorage(jobs = []) {
+    if (!supabaseService.isEnabled()) return 0;
+    try {
+      const existingRemote = await supabaseService.listStorageObjects('job-banners');
+      if (!existingRemote) return 0;
+
+      const candidateFiles = new Set();
+      if (fs.existsSync(JOB_BANNERS_DIR)) {
+        fs.readdirSync(JOB_BANNERS_DIR).forEach(f => {
+          if (/\.(jpg|jpeg|png|webp)$/i.test(f)) candidateFiles.add(f);
+        });
+      }
+      for (const job of jobs || []) {
+        const key = getStorageKeyFromUrl(job && job.image);
+        if (key && key.startsWith('job-banners/')) {
+          const fname = path.basename(key);
+          if (fs.existsSync(path.join(JOB_BANNERS_DIR, fname))) {
+            candidateFiles.add(fname);
+          }
+        }
+      }
+
+      let backedUp = 0;
+      for (const filename of candidateFiles) {
+        if (existingRemote.has(filename)) continue;
+        const absPath = path.join(JOB_BANNERS_DIR, filename);
+        if (!fs.existsSync(absPath)) continue;
+        const ext = path.extname(filename).toLowerCase();
+        const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
+        const ok = await supabaseService.uploadStorageFile(`job-banners/${filename}`, fs.readFileSync(absPath), mime);
+        if (ok) backedUp++;
+      }
+      if (backedUp > 0) {
+        console.log(`[Supabase Storage] Backed up ${backedUp} job poster(s) into ${supabaseService.getBucket()}/job-banners.`);
+      }
+      return backedUp;
+    } catch (err) {
+      console.warn('[DocService] Job banner cloud backup check skipped:', err.message);
+      return 0;
+    }
+  },
+
+  deleteJobGraphicFile(graphicUrl) {
+    try {
+      const storageKey = getStorageKeyFromUrl(graphicUrl);
+      if (!storageKey || !storageKey.startsWith('job-banners/')) return false;
+      supabaseService.trackWrite(supabaseService.deleteStorageFile(storageKey));
+      const absPath = path.resolve(PUBLIC_UPLOADS_ROOT, storageKey);
+      if (absPath.startsWith(path.resolve(JOB_BANNERS_DIR)) && fs.existsSync(absPath)) {
+        fs.unlinkSync(absPath);
+      }
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   ensureLocalUploadFile,

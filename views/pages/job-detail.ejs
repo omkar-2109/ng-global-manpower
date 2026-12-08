@@ -235,7 +235,7 @@
               </button>
             </div>
             <div class="job-flyer-frame" onclick="openJobPosterLightbox()" role="button" tabindex="0" aria-label="Expand official vacancy poster" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobPosterLightbox();}">
-              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" loading="lazy" />
+              <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';this.style.maxHeight='240px';this.style.objectFit='contain';" />
             </div>
           </section>
         <% } %>
@@ -438,7 +438,7 @@
       </div>
     </div>
     <div class="ng-poster-lightbox-stage">
-      <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Official Vacancy Poster" />
+      <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Official Vacancy Poster" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
     </div>
   </div>
 </div>
