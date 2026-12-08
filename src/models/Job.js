@@ -19,12 +19,23 @@ function normalizeTags(rawTags) {
   return out;
 }
 
+function sortJobsNewestFirst(list) {
+  return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+    const tA = Date.parse(a && (a.created_at || a.updated_at) ? (a.created_at || a.updated_at) : '') || 0;
+    const tB = Date.parse(b && (b.created_at || b.updated_at) ? (b.created_at || b.updated_at) : '') || 0;
+    if (tB !== tA) return tB - tA;
+    const idA = Number(a && a.id) || 0;
+    const idB = Number(b && b.id) || 0;
+    return idB - idA;
+  });
+}
+
 const Job = {
   all(activeOnly = false) {
-    if (activeOnly) {
-      return db.jobs.find(j => j.active === 1);
-    }
-    return db.jobs.all();
+    const list = activeOnly
+      ? db.jobs.find(j => j.active === 1)
+      : db.jobs.all();
+    return sortJobsNewestFirst(list);
   },
 
   findById(id) {
@@ -32,11 +43,15 @@ const Job = {
   },
 
   findByCode(jobCode) {
-    return db.jobs.findOne({ job_code: jobCode });
+    if (!jobCode) return null;
+    const clean = String(jobCode).trim().toLowerCase();
+    return db.jobs.findOne(j => j.job_code && String(j.job_code).trim().toLowerCase() === clean);
   },
 
   findByCategory(category) {
-    return db.jobs.find(j => (j.category || '').toLowerCase().includes(category.toLowerCase()));
+    return sortJobsNewestFirst(
+      db.jobs.find(j => (j.category || '').toLowerCase().includes(category.toLowerCase()))
+    );
   },
 
   create(jobData) {

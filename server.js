@@ -27,7 +27,7 @@ const documentService = require('./src/services/documentService');
 const Setting = require('./src/models/Setting');
 const db = require('./src/config/db');
 
-const ASSET_VERSION = '3.2.0';
+const ASSET_VERSION = '3.3.0';
 const app = express();
 
 // Trust reverse proxy (Render / Cloudflare) for accurate client IP, secure cookies, and protocol

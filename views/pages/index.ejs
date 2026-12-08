@@ -27,14 +27,17 @@
   const homePhoneSecondary = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
   const homeEmail = (typeof settings !== 'undefined' && settings.supportEmail) ? settings.supportEmail : 'hr@ngglobalmp.in';
 
-  const activeList = Array.isArray(jobs) ? jobs : [];
+  const activeList = [...(Array.isArray(jobs) ? jobs : [])].sort((a, b) => {
+    const tA = Date.parse(a && (a.created_at || a.updated_at) ? (a.created_at || a.updated_at) : '') || 0;
+    const tB = Date.parse(b && (b.created_at || b.updated_at) ? (b.created_at || b.updated_at) : '') || 0;
+    if (tB !== tA) return tB - tA;
+    return (Number(b && b.id) || 0) - (Number(a && a.id) || 0);
+  });
   const featuredJobs = [
     ...activeList.filter(j => j.employer_funded == 1),
     ...activeList.filter(j => j.employer_funded != 1)
   ].slice(0, 3);
-  const latestJobs = [...activeList]
-    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
-    .slice(0, 6);
+  const latestJobs = activeList.slice(0, 6);
 %>
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
@@ -191,21 +194,22 @@
 
       <div class="ng-jobs-card-grid">
         <% featuredJobs.forEach(job => { %>
+          <% const fInfo = getJobFlagInfo(job); %>
           <article class="ng-job-card">
-            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media">
-              <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy" />
-              <div class="ng-job-card-badges">
-                <% const fInfo = getJobFlagInfo(job); %>
-                <span class="ng-country-pill">
-                  <img src="<%= fInfo.flagUrl %>" alt="<%= fInfo.countryDisplay %> flag" class="ng-flag-icon" />
-                  <span><%= fInfo.countryDisplay %></span>
-                </span>
-                <% if (job.employer_funded) { %>
-                  <span class="ng-funded-pill">100% Employer Funded</span>
-                <% } else { %>
-                  <span class="ng-code-pill"><%= job.job_code %></span>
-                <% } %>
-              </div>
+            <div class="ng-job-card-top">
+              <span class="ng-country-pill">
+                <img src="<%= fInfo.flagUrl %>" alt="<%= fInfo.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
+                <span><%= fInfo.countryDisplay %></span>
+              </span>
+              <% if (job.employer_funded) { %>
+                <span class="ng-funded-pill">100% Employer Funded</span>
+              <% } else { %>
+                <span class="ng-code-pill-light"><%= job.job_code %></span>
+              <% } %>
+            </div>
+
+            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
+              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" />
             </a>
 
             <div class="ng-job-card-body">
@@ -266,23 +270,32 @@
       <% if (latestJobs.length > 0) { %>
         <div class="ng-jobs-card-grid">
           <% latestJobs.forEach(job => { %>
+            <% const fInfoLatest = getJobFlagInfo(job); %>
             <article class="ng-job-card">
-              <div class="ng-job-card-body">
-                <% const fInfoLatest = getJobFlagInfo(job); %>
-                <div class="ng-job-top-row">
-                  <span class="ng-country-pill">
-                    <img src="<%= fInfoLatest.flagUrl %>" alt="<%= fInfoLatest.countryDisplay %> flag" class="ng-flag-icon" />
-                    <span><%= fInfoLatest.countryDisplay %></span>
-                  </span>
+              <div class="ng-job-card-top">
+                <span class="ng-country-pill">
+                  <img src="<%= fInfoLatest.flagUrl %>" alt="<%= fInfoLatest.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
+                  <span><%= fInfoLatest.countryDisplay %></span>
+                </span>
+                <% if (job.employer_funded) { %>
+                  <span class="ng-funded-pill">100% Employer Funded</span>
+                <% } else { %>
                   <span class="ng-code-pill-light"><%= job.job_code %></span>
-                </div>
+                <% } %>
+              </div>
 
+              <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
+                <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" />
+              </a>
+
+              <div class="ng-job-card-body">
+                <div class="ng-job-dept"><%= cleanText(job.category) %></div>
                 <h3 class="ng-job-title">
                   <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
                 </h3>
 
                 <div class="ng-job-meta-pills">
-                  <span><i class="fa-solid fa-layer-group"></i> <%= cleanText(job.category) %></span>
+                  <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country).split('(')[0].trim() %></span>
                   <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'Standard Criteria') %></span>
                   <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
                 </div>

@@ -181,21 +181,22 @@
     <div id="jobsDirectoryGrid" class="ng-jobs-card-grid">
       <% if (jobs.length > 0) { %>
         <% jobs.forEach((job, idx) => { %>
+          <% const dirFlag = getJobFlagInfo(job); %>
           <article class="ng-job-card directory-job-item" style="<%= idx >= 9 ? 'display: none;' : '' %>" data-index="<%= idx %>">
-            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media">
-              <img src="<%= job.image || '/images/corporate_hero_bg.jpg' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" loading="lazy" />
-              <div class="ng-job-card-badges">
-                <% const dirFlag = getJobFlagInfo(job); %>
-                <span class="ng-country-pill">
-                  <img src="<%= dirFlag.flagUrl %>" alt="<%= dirFlag.countryDisplay %> flag" class="ng-flag-icon" />
-                  <span><%= dirFlag.countryDisplay %></span>
-                </span>
-                <% if (job.employer_funded) { %>
-                  <span class="ng-funded-pill">100% Employer Funded</span>
-                <% } else { %>
-                  <span class="ng-code-pill"><%= job.job_code %></span>
-                <% } %>
-              </div>
+            <div class="ng-job-card-top">
+              <span class="ng-country-pill">
+                <img src="<%= dirFlag.flagUrl %>" alt="<%= dirFlag.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
+                <span><%= dirFlag.countryDisplay %></span>
+              </span>
+              <% if (job.employer_funded) { %>
+                <span class="ng-funded-pill">100% Employer Funded</span>
+              <% } else { %>
+                <span class="ng-code-pill-light"><%= job.job_code %></span>
+              <% } %>
+            </div>
+
+            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
+              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" />
             </a>
 
             <div class="ng-job-card-body">

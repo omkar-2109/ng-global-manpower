@@ -44,8 +44,7 @@
   const descLines = descCleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const parsedResponsibilities = descLines
     .filter(l => l.startsWith('- ') || l.startsWith('• '))
-    .map(l => l.replace(/^[-•]\s*/, ''))
-    .slice(0, 8);
+    .map(l => l.replace(/^[-•]\s*/, ''));
   const requirementsList = Array.isArray(job.requirements) && job.requirements.length > 0
     ? job.requirements.map(r => cleanText(r))
     : [
@@ -231,11 +230,11 @@
                 <i class="fa-solid fa-image" style="color: #059669;"></i>
                 <span>Official Vacancy Poster</span>
               </h2>
-              <a href="<%= job.image %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary job-flyer-open-btn">
-                <i class="fa-solid fa-up-right-from-square"></i> Full View
-              </a>
+              <button type="button" onclick="openJobPosterLightbox()" class="btn btn-secondary job-flyer-open-btn">
+                <i class="fa-solid fa-expand"></i> Full View
+              </button>
             </div>
-            <div class="job-flyer-frame">
+            <div class="job-flyer-frame" onclick="openJobPosterLightbox()" role="button" tabindex="0" aria-label="Expand official vacancy poster" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobPosterLightbox();}">
               <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Vacancy Poster" loading="lazy" />
             </div>
           </section>
@@ -423,7 +422,47 @@
   </div>
 </div>
 
-<script src="/js/job-application.js"></script>
+<script src="/js/job-application.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '3.3.0' %>"></script>
+
+<% if (job.image && job.image.startsWith('/uploads/')) { %>
+<!-- In-Page Vacancy Poster Lightbox Modal -->
+<div id="jobPosterLightbox" class="ng-poster-lightbox" role="dialog" aria-modal="true" aria-label="Full Vacancy Poster" aria-hidden="true" onclick="if(event.target===this) closeJobPosterLightbox();">
+  <div class="ng-poster-lightbox-inner">
+    <div class="ng-poster-lightbox-bar">
+      <strong><%= cleanText(job.title) %> &bull; <%= job.job_code %></strong>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <a href="<%= job.image %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; min-height: auto;">
+          <i class="fa-solid fa-up-right-from-square"></i> Open Image
+        </a>
+        <button type="button" class="ng-poster-lightbox-close" onclick="closeJobPosterLightbox()" aria-label="Close Poster">&times;</button>
+      </div>
+    </div>
+    <div class="ng-poster-lightbox-stage">
+      <img src="<%= job.image %>" alt="<%= cleanText(job.title) %> Official Vacancy Poster" />
+    </div>
+  </div>
+</div>
+<% } %>
+
+<script>
+  function openJobPosterLightbox() {
+    const lb = document.getElementById('jobPosterLightbox');
+    if (!lb) return;
+    lb.classList.add('active');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeJobPosterLightbox() {
+    const lb = document.getElementById('jobPosterLightbox');
+    if (!lb) return;
+    lb.classList.remove('active');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeJobPosterLightbox();
+  });
+</script>
 
 <%- include('../partials/footer', { isJobDetailPage: true }) %>
 <%- include('../partials/scripts') %>
