@@ -68,5 +68,6 @@ router.get('/jobs/:id/whatsapp-broadcast', adminController.getJobWhatsAppBroadca
 // Settings
 router.get('/settings', adminController.showSettings);
 router.post('/settings', adminController.updateSettings);
+router.post('/settings/test-alerts', adminController.sendTestAlerts);
 
 module.exports = router;

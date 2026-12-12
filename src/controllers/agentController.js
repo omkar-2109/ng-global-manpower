@@ -2,6 +2,7 @@ const authService = require('../services/authService');
 const db = require('../config/db');
 const documentService = require('../services/documentService');
 const candidatePortalService = require('../services/candidatePortalService');
+const alertService = require('../services/alertService');
 const Lead = require('../models/Lead');
 const Agent = require('../models/Agent');
 const Notification = require('../models/Notification');
@@ -224,6 +225,14 @@ const agentController = {
         { agent: req.agent }
       );
       await db.flushCloudWrites();
+      alertService.dispatchAgentAlert({
+        eventType: 'createCandidate',
+        agent: req.agent,
+        candidate,
+        uploadedFiles: Array.isArray(candidate.documents) ? candidate.documents : [],
+        pdfUrl: candidate.merged_dossier_pdf,
+        baseUrl: alertService.resolveBaseUrl(req)
+      }).catch(() => {});
       res.redirect(`/agent/candidates/${candidate.id}?created=true`);
     } catch (err) {
       const activeJobs = candidatePortalService.getActiveJobsForForm();
@@ -299,8 +308,20 @@ const agentController = {
       if (!req.files || Object.keys(req.files).length === 0) {
         return res.redirect(`/agent/candidates/${candidate.id}?docError=${encodeURIComponent('Please select at least one document file to upload.')}`);
       }
-      await candidatePortalService.appendCandidateDocuments(candidate, req.files, `agent:${req.agent.username}`, req.body);
+      const updatedCandidate = await candidatePortalService.appendCandidateDocuments(candidate, req.files, `agent:${req.agent.username}`, req.body);
       await db.flushCloudWrites();
+      const uploadedCount = Object.values(req.files || {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
+      const uploadedFiles = Array.isArray(updatedCandidate && updatedCandidate.documents)
+        ? updatedCandidate.documents.slice(-Math.max(1, uploadedCount))
+        : [];
+      alertService.dispatchAgentAlert({
+        eventType: 'uploadCandidateDocuments',
+        agent: req.agent,
+        candidate: updatedCandidate || candidate,
+        uploadedFiles,
+        pdfUrl: updatedCandidate ? updatedCandidate.merged_dossier_pdf : candidate.merged_dossier_pdf,
+        baseUrl: alertService.resolveBaseUrl(req)
+      }).catch(() => {});
       res.redirect(`/agent/candidates/${candidate.id}?docsUploaded=true`);
     } catch (err) {
       res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -314,11 +335,19 @@ const agentController = {
       if (!candidate || candidate.agent_id !== req.agent.id) {
         return res.status(404).render('pages/404', { title: 'Candidate Profile Not Found' });
       }
-      await candidatePortalService.mergeCandidateDocuments(candidate, {
+      const mergedCandidate = await candidatePortalService.mergeCandidateDocuments(candidate, {
         selectedDocIds: req.body.docIds,
         includeCoverSheet: req.body.include_cover_sheet !== '0'
       });
       await db.flushCloudWrites();
+      alertService.dispatchAgentAlert({
+        eventType: 'mergeCandidateDocuments',
+        agent: req.agent,
+        candidate: mergedCandidate || candidate,
+        uploadedFiles: Array.isArray(mergedCandidate && mergedCandidate.documents) ? mergedCandidate.documents : [],
+        pdfUrl: mergedCandidate ? mergedCandidate.merged_dossier_pdf : candidate.merged_dossier_pdf,
+        baseUrl: alertService.resolveBaseUrl(req)
+      }).catch(() => {});
       res.redirect(`/agent/candidates/${candidate.id}?merged=true`);
     } catch (err) {
       res.redirect(`/agent/candidates/${req.params.id}?docError=${encodeURIComponent(err.message)}`);
@@ -371,6 +400,15 @@ const agentController = {
             reason: backoutReason
           }
         });
+
+        await db.flushCloudWrites();
+        alertService.dispatchAgentAlert({
+          eventType: 'backout',
+          agent: req.agent,
+          candidate,
+          backoutReason,
+          baseUrl: alertService.resolveBaseUrl(req)
+        }).catch(() => {});
       } else {
         Lead.updateStatus(candidate.id, status, notes ? `[Agent update: ${notes}]` : null);
 
@@ -383,9 +421,10 @@ const agentController = {
           agent_name: req.agent.agency_name,
           priority: 'normal'
         });
+
+        await db.flushCloudWrites();
       }
 
-      await db.flushCloudWrites();
       res.redirect(`/agent/candidates/${candidate.id}?statusUpdated=true`);
     } catch (err) {
       next(err);

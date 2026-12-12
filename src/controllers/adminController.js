@@ -9,6 +9,7 @@ const Notification = require('../models/Notification');
 const documentService = require('../services/documentService');
 const candidatePortalService = require('../services/candidatePortalService');
 const aiJobService = require('../services/aiJobService');
+const alertService = require('../services/alertService');
 const env = require('../config/env');
 
 const adminController = {
@@ -215,9 +216,32 @@ const adminController = {
           support_email: settings.support_email || env.supportEmail,
           anti_fraud_notice: settings.anti_fraud_notice || ''
         },
+        alertChannels: alertService.getChannelStatus(),
+        alertTestSummary: req.query.alertTest || null,
         saved: req.query.saved === 'true',
         path: '/admin/settings'
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Diagnostic: Trigger 1-Click Test Alert Across Active Env Channels
+  async sendTestAlerts(req, res, next) {
+    try {
+      const results = await alertService.sendTestAlert(alertService.resolveBaseUrl(req));
+      if (!results || results.length === 0) {
+        return res.redirect(`/admin/settings?alertTest=${encodeURIComponent('No alert channels are configured in Render environment variables yet.')}`);
+      }
+      const summary = results
+        .map(r => {
+          if (!r) return null;
+          if (r.skipped) return `${r.channel}: skipped`;
+          return r.ok ? `${r.channel}: OK` : `${r.channel}: FAILED (${r.error || r.status || 'error'})`;
+        })
+        .filter(Boolean)
+        .join(' | ');
+      res.redirect(`/admin/settings?alertTest=${encodeURIComponent(summary)}`);
     } catch (err) {
       next(err);
     }

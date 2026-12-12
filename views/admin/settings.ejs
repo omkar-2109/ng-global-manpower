@@ -16,6 +16,13 @@
     </div>
   <% } %>
 
+  <% if (typeof alertTestSummary !== 'undefined' && alertTestSummary) { %>
+    <div class="admin-alert <%= alertTestSummary.includes('FAILED') || alertTestSummary.includes('No alert channels') ? 'admin-alert-purple' : 'admin-alert-success' %>" style="max-width: 750px;">
+      <i class="fa-solid fa-paper-plane"></i>
+      <span><strong>Alert Diagnostic Result:</strong> <%= alertTestSummary %></span>
+    </div>
+  <% } %>
+
   <div style="max-width: 750px;">
     <div class="card-panel">
       
@@ -69,6 +76,77 @@
 
       </form>
 
+    </div>
+
+    <!-- Read-Only Automated Partner Alert Channel Status (Configured via Render Env Vars) -->
+    <% const channels = (typeof alertChannels !== 'undefined' && alertChannels) ? alertChannels : { whatsapp: {}, telegram: {}, gmail: {} }; %>
+    <div class="card-panel" style="margin-top: 22px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.05rem; color: var(--admin-navy);">
+            <i class="fa-solid fa-bell" style="color: var(--admin-blue); margin-right: 6px;"></i> Automated Agent Upload Alerts
+          </h3>
+          <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--admin-text-muted);">
+            Triggered automatically when a partner agent submits a candidate, uploads docs, builds a Master PDF, or reports a backout. Credentials live strictly in Render Environment Variables.
+          </p>
+        </div>
+        <form action="/admin/settings/test-alerts" method="POST" style="margin: 0;">
+          <button type="submit" class="btn-admin btn-admin-secondary" style="white-space: nowrap;">
+            <i class="fa-solid fa-paper-plane" style="color: var(--admin-blue);"></i>
+            <span>Send Test Alert</span>
+          </button>
+        </form>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+        <div style="padding: 12px 14px; border: 1px solid var(--admin-border); border-radius: 10px; background: #F8FAFC;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="font-size: 0.86rem; color: var(--admin-navy);"><i class="fa-brands fa-whatsapp" style="color: #16A34A; margin-right: 4px;"></i> Meta Cloud API</strong>
+            <span class="status-badge <%= channels.whatsapp.enabled ? 'placed' : '' %>" style="<%= channels.whatsapp.enabled ? '' : 'background: #F1F5F9; color: #64748B;' %>">
+              <%= channels.whatsapp.enabled ? 'Configured' : 'Not Set' %>
+            </span>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--admin-text-muted);">
+            <% if (channels.whatsapp.enabled) { %>
+              To: <%= channels.whatsapp.maskedTo %><%= channels.whatsapp.templateName ? ` • Template: ${channels.whatsapp.templateName}` : ' • 24h Text Mode' %>
+            <% } else { %>
+              Set <code>WHATSAPP_PHONE_NUMBER_ID</code>, <code>WHATSAPP_ACCESS_TOKEN</code>, <code>WHATSAPP_ALERT_TO</code>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="padding: 12px 14px; border: 1px solid var(--admin-border); border-radius: 10px; background: #F8FAFC;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="font-size: 0.86rem; color: var(--admin-navy);"><i class="fa-brands fa-telegram" style="color: #0284C7; margin-right: 4px;"></i> Telegram Bot</strong>
+            <span class="status-badge <%= channels.telegram.enabled ? 'placed' : '' %>" style="<%= channels.telegram.enabled ? '' : 'background: #F1F5F9; color: #64748B;' %>">
+              <%= channels.telegram.enabled ? 'Configured' : 'Not Set' %>
+            </span>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--admin-text-muted);">
+            <% if (channels.telegram.enabled) { %>
+              Chat ID: <%= channels.telegram.maskedChat %> &bull; Sends PDF File
+            <% } else { %>
+              Set <code>TELEGRAM_BOT_TOKEN</code> &amp; <code>TELEGRAM_CHAT_ID</code>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="padding: 12px 14px; border: 1px solid var(--admin-border); border-radius: 10px; background: #F8FAFC;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="font-size: 0.86rem; color: var(--admin-navy);"><i class="fa-solid fa-envelope" style="color: #DC2626; margin-right: 4px;"></i> Gmail SMTP</strong>
+            <span class="status-badge <%= channels.gmail.enabled ? 'placed' : '' %>" style="<%= channels.gmail.enabled ? '' : 'background: #F1F5F9; color: #64748B;' %>">
+              <%= channels.gmail.enabled ? 'Configured' : 'Not Set' %>
+            </span>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--admin-text-muted);">
+            <% if (channels.gmail.enabled) { %>
+              To: <%= channels.gmail.to %> &bull; Attaches PDF
+            <% } else { %>
+              Set <code>GMAIL_SMTP_USER</code> &amp; <code>GMAIL_SMTP_APP_PASSWORD</code>
+            <% } %>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

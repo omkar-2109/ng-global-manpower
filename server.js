@@ -226,6 +226,13 @@ if (require.main === module) {
     console.log(`🔗 Local URL:   ${env.appUrl}`);
     console.log(`🛡️ Admin Portal: ${env.appUrl}/admin/login (Strict HR Credentials)`);
     console.log(`🤝 Agent Portal: ${env.appUrl}/agent/login (Subdomain: agents.url)`);
+    const alertStatus = require('./src/services/alertService').getChannelStatus();
+    const activeChannels = [
+      alertStatus.whatsapp.enabled ? 'Meta-WhatsApp' : null,
+      alertStatus.telegram.enabled ? 'Telegram-Bot' : null,
+      alertStatus.gmail.enabled ? 'Gmail-SMTP' : null
+    ].filter(Boolean);
+    console.log(`🔔 Agent Alerts: ${activeChannels.length ? activeChannels.join(', ') : 'Disabled (set WHATSAPP_*/TELEGRAM_*/GMAIL_SMTP_* env vars)'}`);
     console.log(`=======================================================`);
 
     // Start Render 24/7 Keep-Alive Background Service

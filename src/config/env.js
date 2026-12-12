@@ -37,6 +37,24 @@ module.exports = {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     ),
     storageBucket: cleanEnv(process.env.SUPABASE_STORAGE_BUCKET || 'ng-uploads')
+  },
+  alerts: {
+    whatsapp: {
+      phoneNumberId: cleanEnv(process.env.WHATSAPP_PHONE_NUMBER_ID || process.env.WHATSAPP_CLOUD_PHONE_NUMBER_ID),
+      accessToken: cleanEnv(process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_CLOUD_ACCESS_TOKEN),
+      to: cleanEnv(process.env.WHATSAPP_ALERT_TO).replace(/[^0-9]/g, ''),
+      templateName: cleanEnv(process.env.WHATSAPP_TEMPLATE_NAME),
+      templateLang: cleanEnv(process.env.WHATSAPP_TEMPLATE_LANG || 'en')
+    },
+    telegram: {
+      botToken: cleanEnv(process.env.TELEGRAM_BOT_TOKEN),
+      chatId: cleanEnv(process.env.TELEGRAM_CHAT_ID)
+    },
+    gmail: {
+      user: cleanEnv(process.env.GMAIL_SMTP_USER),
+      appPassword: cleanEnv(process.env.GMAIL_SMTP_APP_PASSWORD).replace(/\s+/g, ''),
+      to: cleanEnv(process.env.ALERT_EMAIL_TO || process.env.GMAIL_SMTP_USER)
+    }
   }
 };
 
