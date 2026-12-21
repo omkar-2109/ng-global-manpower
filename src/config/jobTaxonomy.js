@@ -243,6 +243,75 @@ function getSortedActiveCategories(jobs = []) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function getRegionalCorridors(jobs = []) {
+  const europeSet = new Set([
+    'albania', 'austria', 'belgium', 'croatia', 'cyprus', 'czech republic', 'denmark',
+    'europe (multi-country)', 'finland', 'france', 'germany', 'greece', 'hungary',
+    'ireland', 'italy', 'luxembourg', 'malta', 'montenegro', 'netherlands', 'norway',
+    'poland', 'portugal', 'romania', 'russia', 'serbia', 'slovakia', 'spain', 'sweden'
+  ]);
+  const gulfSet = new Set(['bahrain', 'kuwait', 'oman', 'qatar', 'saudi arabia', 'united arab emirates']);
+
+  const buckets = {
+    europe: {
+      id: 'europe',
+      title: 'Europe & Schengen',
+      eyebrow: 'Work Permits & Skilled Mobility',
+      image: '/images/job_germany_welder.jpg',
+      queryCountry: 'Germany',
+      countries: new Map(),
+      totalOpenings: 0
+    },
+    gulf: {
+      id: 'gulf',
+      title: 'Gulf & Middle East',
+      eyebrow: 'Fast-Track e-Visa Demand',
+      image: '/images/job_qatar_construction.jpg',
+      queryCountry: 'Qatar',
+      countries: new Map(),
+      totalOpenings: 0
+    },
+    global: {
+      id: 'global',
+      title: 'UK, USA, Israel & Asia-Pacific',
+      eyebrow: 'Priority Direct Mandates',
+      image: '/images/job_usa_hospitality.jpg',
+      queryCountry: 'United States',
+      countries: new Map(),
+      totalOpenings: 0
+    }
+  };
+
+  for (const job of jobs || []) {
+    const norm = normalizeCountryEntry(job && job.country);
+    const key = norm.country.toLowerCase();
+    const target = europeSet.has(key)
+      ? buckets.europe
+      : (gulfSet.has(key) ? buckets.gulf : buckets.global);
+
+    target.totalOpenings++;
+    if (!target.countries.has(key)) {
+      target.countries.set(key, {
+        country: norm.country,
+        iso2: norm.iso2,
+        flagUrl: norm.flagUrl,
+        count: 0
+      });
+    }
+    target.countries.get(key).count++;
+  }
+
+  return [buckets.europe, buckets.gulf, buckets.global].map(b => ({
+    id: b.id,
+    title: b.title,
+    eyebrow: b.eyebrow,
+    image: b.image,
+    queryCountry: b.queryCountry,
+    totalOpenings: b.totalOpenings,
+    countries: Array.from(b.countries.values()).sort((a, b2) => b2.count - a.count || a.country.localeCompare(b2.country))
+  }));
+}
+
 module.exports = {
   COUNTRY_CATALOG,
   JOB_CATEGORIES,
@@ -253,5 +322,6 @@ module.exports = {
   classifyCategoryFromText,
   getCategoryMeta,
   getSortedActiveCountries,
-  getSortedActiveCategories
+  getSortedActiveCategories,
+  getRegionalCorridors
 };

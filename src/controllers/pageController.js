@@ -7,6 +7,7 @@ const {
   getCategoryMeta,
   getSortedActiveCountries,
   getSortedActiveCategories,
+  getRegionalCorridors,
   LEGACY_CATEGORY_MAP
 } = require('../config/jobTaxonomy');
 
@@ -48,6 +49,7 @@ const pageController = {
       const stats = jobService.getLiveMarketStats();
       const distinctCountries = getSortedActiveCountries(activeJobs);
       const activeCategories = getSortedActiveCategories(activeJobs);
+      const regionalCorridors = getRegionalCorridors(activeJobs);
 
       res.render('pages/index', {
         title: 'NG Global Manpower Services | Find Your Next Career Opportunity',
@@ -56,6 +58,7 @@ const pageController = {
         stats,
         distinctCountries,
         activeCategories,
+        regionalCorridors,
         settings: buildSettingsContext(),
         path: '/'
       });

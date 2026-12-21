@@ -36,8 +36,11 @@
   const featuredJobs = [
     ...activeList.filter(j => j.employer_funded == 1),
     ...activeList.filter(j => j.employer_funded != 1)
-  ].slice(0, 3);
-  const latestJobs = activeList.slice(0, 6);
+  ].slice(0, 2);
+  const featuredIds = new Set(featuredJobs.map(j => j.id));
+  const latestJobs = activeList.filter(j => !featuredIds.has(j.id)).slice(0, 6);
+  const visibleCorridors = typeof regionalCorridors !== 'undefined' ? regionalCorridors : [];
+  const visibleCategories = typeof activeCategories !== 'undefined' ? activeCategories : [];
 %>
 <%- include('../partials/head') %>
 <%- include('../partials/navbar') %>
@@ -46,75 +49,66 @@
 <main>
 
   <!-- ==========================================================================
-       1. RECRUITMENT-FOCUSED HERO SECTION
+       1. EDITORIAL FULL-BLEED PHOTO HERO + INTEGRATED SEARCH CONSOLE
        ========================================================================== -->
-  <section class="ng-hero-section">
-    <div class="container ng-hero-grid">
-      <div class="ng-hero-copy">
-        <div class="hero-job-badge-pill">
-          <span class="pulse-dot-green"></span>
-          <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong> Active Overseas Openings Available</span>
-        </div>
+  <section class="ng-editorial-hero-wrap">
+    <div class="container">
+      <div class="ng-editorial-hero">
+        <img src="/images/corporate_hero_bg.jpg" alt="International recruitment and overseas workforce mobilization" class="ng-editorial-hero-bg" />
+        <div class="ng-editorial-hero-overlay"></div>
+        <div class="ng-editorial-hero-inner">
+          <div class="ng-editorial-hero-copy">
+            <div class="ng-hero-eyebrow">
+              <span class="pulse-dot-green"></span>
+              <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong> Active Overseas Openings Available</span>
+            </div>
 
-        <h1 class="ng-hero-title">Find Your Next Career Opportunity.</h1>
+            <h1 class="ng-editorial-title">Connecting Skilled Talent With Verified Global Employers.</h1>
 
-        <p class="ng-hero-subtitle">
-          NG Global Manpower Services connects skilled trade specialists, hospitality teams, logistics staff, and industrial operators with verified international employers across Europe, the Gulf, the USA, and New Zealand—with transparent recruitment guidance from application to deployment.
-        </p>
+            <p class="ng-editorial-subtitle">
+              NG Global Manpower Services mobilizes skilled trade specialists, hospitality teams, logistics operators, and industrial staff across Europe, the Gulf, Israel, USA &amp; New Zealand — with transparent contract terms from application to visa stamping.
+            </p>
 
-        <div class="ng-hero-ctas">
-          <a href="/jobs" class="btn btn-primary-corporate ng-hero-btn-primary">
-            <span>Explore Jobs</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </a>
-          <a href="/contact" class="btn btn-secondary ng-hero-btn-secondary">
-            <i class="fa-solid fa-headset"></i>
-            <span>Contact Us</span>
-          </a>
-          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am looking for verified overseas career opportunities. Please share details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-hero-btn-wa">
-            <i class="fa-brands fa-whatsapp"></i>
-            <span>WhatsApp HR</span>
-          </a>
-        </div>
+            <div class="ng-editorial-hero-actions">
+              <a href="/jobs" class="ng-hero-pill-primary">
+                <span>Explore Jobs</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <a href="#lead-funnel" class="ng-hero-pill-ghost">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>Check Eligibility</span>
+              </a>
+              <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am looking for verified overseas career opportunities. Please share details.') %>" target="_blank" rel="noopener noreferrer" class="ng-hero-pill-ghost">
+                <i class="fa-brands fa-whatsapp" style="color: #4ADE80;"></i>
+                <span>WhatsApp HR</span>
+              </a>
+            </div>
+          </div>
 
-        <div class="ng-hero-trust-row">
-          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Direct Employer Demand</div>
-          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Official Visa &amp; GAMCA Guidance</div>
-          <div class="ng-hero-trust-pill"><i class="fa-solid fa-circle-check"></i> Anti-Fraud Verified Desks</div>
-        </div>
-      </div>
-
-      <div class="ng-hero-visual">
-        <div class="ng-hero-media-card">
-          <img src="/images/corporate_hero_bg.jpg" alt="International recruitment and overseas workforce mobilization" class="ng-hero-photo" />
-          <div class="ng-hero-media-overlay">
-            <div class="ng-hero-stats-grid">
-              <div class="ng-hero-stat">
-                <strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong>
-                <span>Active Vacancies</span>
-              </div>
-              <div class="ng-hero-stat">
-                <strong><%= (typeof stats !== 'undefined' && stats.countriesCount) ? stats.countriesCount : 1 %></strong>
-                <span>Destination Markets</span>
-              </div>
-              <div class="ng-hero-stat">
-                <strong>2 Desks</strong>
-                <span>Official HR Support</span>
-              </div>
+          <div class="ng-hero-stats-stack">
+            <div class="ng-hero-stat-item">
+              <strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong>
+              <span>Active Vacancies</span>
+            </div>
+            <div class="ng-hero-stat-item">
+              <strong><%= (typeof stats !== 'undefined' && stats.countriesCount) ? stats.countriesCount : 1 %></strong>
+              <span>Destination Markets</span>
+            </div>
+            <div class="ng-hero-stat-item">
+              <strong>2 Desks</strong>
+              <span>Official HR Support</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ========================================================================
-         2. PROMINENT JOB SEARCH BAR
-         ======================================================================== -->
-    <div class="container ng-search-container">
+    <!-- Floating Search Console -->
+    <div class="container ng-search-container" style="margin-top: 18px;">
       <form class="hero-search-bar" action="/jobs" method="GET" role="search" aria-label="Search International Jobs">
         <div class="search-input-group">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" name="q" id="heroSearchInput" placeholder="Search job title, skill, or code (e.g. Packing Operator, Event Staff, Plumber)..." />
+          <input type="text" name="q" id="heroSearchInput" placeholder="Search job title, skill, or code (e.g. Warehouse, Plumber, Welder)..." />
         </div>
 
         <div class="search-divider"></div>
@@ -135,7 +129,7 @@
           <i class="fa-solid fa-layer-group"></i>
           <select name="category" id="heroCategorySelect" aria-label="Filter by Department">
             <option value="">All Departments</option>
-            <% (typeof activeCategories !== 'undefined' ? activeCategories : []).forEach(cat => { %>
+            <% visibleCategories.forEach(cat => { %>
               <option value="<%= cat.name %>"><%= cat.name %> (<%= cat.count %>)</option>
             <% }); %>
           </select>
@@ -147,101 +141,116 @@
         </button>
       </form>
 
-      <!-- Quick Destination Chips -->
-      <div class="hero-country-chips" style="margin-top: 16px;">
+      <!-- Quick Destination Chips (Canonical SVG Flags) -->
+      <div class="hero-country-chips" style="margin-top: 14px;">
         <span class="chips-label">Popular Markets:</span>
         <a href="/jobs?country=Germany" class="hero-country-chip">
           <img src="/images/flags/de.svg" alt="Germany" class="flag-img" width="22" height="15" />
           <span>Germany</span>
         </a>
         <a href="/jobs?country=Netherlands" class="hero-country-chip">
-          <img src="/images/flags/eu.svg" alt="Netherlands" class="flag-img" width="22" height="15" />
+          <img src="/images/flags/nl.svg" alt="Netherlands" class="flag-img" width="22" height="15" />
           <span>Netherlands</span>
         </a>
         <a href="/jobs?country=Qatar" class="hero-country-chip">
           <img src="/images/flags/qa.svg" alt="Qatar" class="flag-img" width="22" height="15" />
           <span>Qatar</span>
         </a>
-        <a href="/jobs?country=UAE" class="hero-country-chip">
+        <a href="/jobs?country=United%20Arab%20Emirates" class="hero-country-chip">
           <img src="/images/flags/ae.svg" alt="UAE" class="flag-img" width="22" height="15" />
           <span>UAE</span>
         </a>
-        <a href="/jobs?country=Saudi" class="hero-country-chip">
-          <img src="/images/flags/sa.svg" alt="Saudi Arabia" class="flag-img" width="22" height="15" />
-          <span>Saudi Arabia</span>
+        <a href="/jobs?country=Israel" class="hero-country-chip">
+          <img src="/images/flags/il.svg" alt="Israel" class="flag-img" width="22" height="15" />
+          <span>Israel</span>
         </a>
       </div>
     </div>
   </section>
 
+  <!-- 4-Column Verification Bar -->
+  <section class="ng-trust-strip-wrap" aria-label="Recruitment Verification Standards">
+    <div class="container">
+      <div class="ng-trust-bar-4">
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-building-circle-check"></i></div>
+          <div>
+            <strong>Verified Employer Mandates</strong>
+            <span>Traceable job codes (`NG-XXX-XXXX`)</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-passport"></i></div>
+          <div>
+            <strong>Work Permit &amp; GAMCA Guidance</strong>
+            <span>Structured embassy documentation</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div>
+            <strong>Anti-Fraud Safeguards</strong>
+            <span>Transparent fee &amp; contract clarity</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-brands fa-whatsapp" style="color: #16A34A;"></i></div>
+          <div>
+            <strong>2 Official HR Support Desks</strong>
+            <span><%= homePhonePrimary %> &bull; <%= homePhoneSecondary %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ========================================================================
-       3. FEATURED JOB OPENINGS
+       2. GLOBAL DESTINATION CORRIDORS (3 REGIONAL PHOTO CARDS + FLAG LISTS)
        ======================================================================== -->
-  <% if (featuredJobs.length > 0) { %>
-  <section id="featured-openings" class="section-spacing ng-section-white">
+  <% if (visibleCorridors.some(c => c.totalOpenings > 0)) { %>
+  <section id="destination-corridors" class="section-spacing ng-section-white">
     <div class="container">
       <div class="ng-section-head-split">
         <div>
-          <span class="section-badge"><i class="fa-solid fa-star"></i> Priority Recruitment Mandates</span>
-          <h2 class="section-title">Featured <span class="royal-gradient-text">Job Openings</span></h2>
-          <p class="section-subtitle">Immediate employer allocations with clear contract terms and fast recruiter coordination.</p>
+          <span class="section-badge"><i class="fa-solid fa-earth-americas"></i> Global Destinations</span>
+          <h2 class="section-title">Explore Corridors <span class="royal-gradient-text">Around the Globe</span></h2>
+          <p class="section-subtitle">Browse active employer quotas organized across our key international placement regions.</p>
         </div>
         <a href="/jobs" class="btn btn-secondary">
-          <span>View All <%= activeList.length %> Vacancies</span>
+          <span>All <%= (typeof distinctCountries !== 'undefined' ? distinctCountries.length : 0) %> Countries</span>
           <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
 
-      <div class="ng-jobs-card-grid">
-        <% featuredJobs.forEach(job => { %>
-          <% const fInfo = getJobFlagInfo(job); %>
-          <article class="ng-job-card">
-            <div class="ng-job-card-top">
-              <span class="ng-country-pill">
-                <img src="<%= fInfo.flagUrl %>" alt="<%= fInfo.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
-                <span><%= fInfo.countryDisplay %></span>
-              </span>
-              <% if (job.employer_funded) { %>
-                <span class="ng-funded-pill">100% Employer Funded</span>
-              <% } else { %>
-                <span class="ng-code-pill-light"><%= job.job_code %></span>
-              <% } %>
+      <div class="ng-corridors-grid">
+        <% visibleCorridors.forEach(corridor => { %>
+          <article class="ng-corridor-card">
+            <div class="ng-corridor-media">
+              <img src="<%= corridor.image %>" alt="<%= corridor.title %> overseas employment" loading="lazy" />
+              <div class="ng-corridor-media-overlay">
+                <div class="ng-corridor-eyebrow"><%= corridor.eyebrow %></div>
+                <div class="ng-corridor-title-row">
+                  <h3><%= corridor.title %></h3>
+                  <span class="ng-corridor-count"><%= corridor.totalOpenings %> Open</span>
+                </div>
+              </div>
             </div>
-
-            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
-              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
-            </a>
-
-            <div class="ng-job-card-body">
-              <div class="ng-job-dept"><%= cleanText(job.category) %></div>
-              <h3 class="ng-job-title">
-                <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
-              </h3>
-
-              <div class="ng-job-meta-pills">
-                <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country).split('(')[0].trim() %></span>
-                <span><i class="fa-solid fa-briefcase"></i> <%= cleanText(job.employment_type || 'Full-Time') %></span>
-                <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
-              </div>
-
-              <% if (job.salary_inr || job.salary_foreign) { %>
-              <div class="ng-job-salary-strip">
-                <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
-                <% if (job.salary_foreign && job.salary_inr) { %>
-                  <span><%= cleanText(job.salary_inr) %></span>
-                <% } %>
-              </div>
+            <div class="ng-corridor-flag-grid">
+              <% if (corridor.countries.length > 0) { %>
+                <% corridor.countries.slice(0, 6).forEach(cItem => { %>
+                  <a href="/jobs?country=<%= encodeURIComponent(cItem.country) %>" class="ng-corridor-country-link">
+                    <span class="ng-corridor-country-left">
+                      <img src="<%= cItem.flagUrl %>" alt="<%= cItem.country %>" class="ng-flag-icon" width="18" height="13" />
+                      <span><%= cItem.country %></span>
+                    </span>
+                    <span class="ng-corridor-country-num"><%= cItem.count %></span>
+                  </a>
+                <% }); %>
+              <% } else { %>
+                <a href="/jobs" class="ng-corridor-country-link" style="grid-column: 1 / -1;">
+                  <span>Explore active vacancies &rarr;</span>
+                </a>
               <% } %>
-
-              <div class="ng-job-card-actions">
-                <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
-                  <span>View Details</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </a>
-                <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="Enquire on WhatsApp about <%= cleanText(job.title) %>">
-                  <i class="fa-brands fa-whatsapp"></i>
-                </a>
-              </div>
             </div>
           </article>
         <% }); %>
@@ -251,98 +260,21 @@
   <% } %>
 
   <!-- ========================================================================
-       4. LATEST VACANCIES
+       3. ACTIVE INDUSTRIES & TRADES GRID
        ======================================================================== -->
-  <section id="live-openings" class="section-spacing ng-section-canvas">
+  <% if (visibleCategories.length > 0) { %>
+  <section id="job-categories" class="section-spacing ng-section-canvas">
     <div class="container">
       <div class="ng-section-head-split">
         <div>
-          <span class="section-badge"><i class="fa-solid fa-clock"></i> Recently Updated</span>
-          <h2 class="section-title">Latest <span class="royal-gradient-text">Vacancies</span></h2>
-          <p class="section-subtitle">Explore verified international positions currently open for candidate applications.</p>
+          <span class="section-badge"><i class="fa-solid fa-layer-group"></i> Industries &amp; Trades</span>
+          <h2 class="section-title">Explore by <span class="royal-gradient-text">Job Sector</span></h2>
+          <p class="section-subtitle">Active international placements across verified employer industries.</p>
         </div>
-        <a href="/jobs" class="btn btn-primary-corporate">
-          <span>Browse Directory</span>
+        <a href="/jobs" class="btn btn-secondary">
+          <span>View All Openings</span>
           <i class="fa-solid fa-arrow-right"></i>
         </a>
-      </div>
-
-      <% if (latestJobs.length > 0) { %>
-        <div class="ng-jobs-card-grid">
-          <% latestJobs.forEach(job => { %>
-            <% const fInfoLatest = getJobFlagInfo(job); %>
-            <article class="ng-job-card">
-              <div class="ng-job-card-top">
-                <span class="ng-country-pill">
-                  <img src="<%= fInfoLatest.flagUrl %>" alt="<%= fInfoLatest.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
-                  <span><%= fInfoLatest.countryDisplay %></span>
-                </span>
-                <% if (job.employer_funded) { %>
-                  <span class="ng-funded-pill">100% Employer Funded</span>
-                <% } else { %>
-                  <span class="ng-code-pill-light"><%= job.job_code %></span>
-                <% } %>
-              </div>
-
-              <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
-                <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
-              </a>
-
-              <div class="ng-job-card-body">
-                <div class="ng-job-dept"><%= cleanText(job.category) %></div>
-                <h3 class="ng-job-title">
-                  <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
-                </h3>
-
-                <div class="ng-job-meta-pills">
-                  <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country).split('(')[0].trim() %></span>
-                  <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'Standard Criteria') %></span>
-                  <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
-                </div>
-
-                <% if (job.salary_inr || job.salary_foreign) { %>
-                <div class="ng-job-salary-strip">
-                  <strong><%= cleanText(job.salary_foreign || job.salary_inr) %></strong>
-                  <% if (job.salary_foreign && job.salary_inr) { %>
-                    <span><%= cleanText(job.salary_inr) %></span>
-                  <% } %>
-                </div>
-                <% } %>
-
-                <div class="ng-job-card-actions">
-                  <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
-                    <span>View Details &amp; Apply</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                  </a>
-                  <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="WhatsApp Enquiry">
-                    <i class="fa-brands fa-whatsapp"></i>
-                  </a>
-                </div>
-              </div>
-            </article>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="corporate-card" style="text-align: center; padding: 48px 24px;">
-          <h3 style="color: var(--navy-primary); margin-bottom: 8px;">New Openings Publishing Soon</h3>
-          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 20px;">Submit your eligibility profile below or contact our HR team on WhatsApp to get notified when matching vacancies open.</p>
-          <a href="#lead-funnel" class="btn btn-primary-corporate">Submit Candidate Profile</a>
-        </div>
-      <% } %>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       5. JOB CATEGORIES & INDUSTRIES SERVED (DYNAMIC ACTIVE CATEGORIES ONLY)
-       ======================================================================== -->
-  <% const visibleCategories = typeof activeCategories !== 'undefined' ? activeCategories : []; %>
-  <% if (visibleCategories.length > 0) { %>
-  <section id="job-categories" class="section-spacing ng-section-white">
-    <div class="container">
-      <div class="section-header" style="text-align: center;">
-        <span class="section-badge"><i class="fa-solid fa-layer-group"></i> Industries &amp; Trades</span>
-        <h2 class="section-title">Explore by <span class="royal-gradient-text">Job Category</span></h2>
-        <p class="section-subtitle">Direct international placements across active overseas sectors.</p>
       </div>
 
       <div class="popular-categories-grid">
@@ -359,9 +291,76 @@
   <% } %>
 
   <!-- ========================================================================
-       6. ABOUT NG GLOBAL (COMPANY OVERVIEW, MISSION, VISION, EXPERTISE)
+       4. FEATURED & LATEST VACANCIES SHOWCASE (2-COL SPLIT POSTER CARDS)
        ======================================================================== -->
-  <section id="about-ng-global" class="section-spacing ng-section-canvas">
+  <section id="live-openings" class="section-spacing ng-featured-showcase-band">
+    <div class="container">
+      <% if (featuredJobs.length > 0) { %>
+        <div class="ng-section-head-split" style="margin-bottom: 22px;">
+          <div>
+            <span class="section-badge"><i class="fa-solid fa-star"></i> Priority Recruitment Mandates</span>
+            <h2 class="section-title">Featured <span class="royal-gradient-text">Job Openings</span></h2>
+            <p class="section-subtitle">Immediate employer allocations with clear contract terms and fast recruiter coordination.</p>
+          </div>
+          <a href="/jobs" class="btn btn-primary-corporate">
+            <span>Browse All <%= activeList.length %> Mandates</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="ng-jobs-split-grid" style="margin-bottom: 44px;">
+          <% featuredJobs.forEach(job => { %>
+            <%- include('../partials/job-split-card', {
+              job,
+              fInfo: getJobFlagInfo(job),
+              cleanText,
+              formatPostedDate,
+              waNumber: homeWaPrimary,
+              isDirectoryItem: false
+            }) %>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <div class="ng-section-head-split" style="margin-bottom: 22px;">
+        <div>
+          <span class="section-badge"><i class="fa-solid fa-clock"></i> Recently Posted</span>
+          <h2 class="section-title">Latest <span class="royal-gradient-text">Vacancies</span></h2>
+          <p class="section-subtitle">Explore verified international positions sorted newest first.</p>
+        </div>
+        <a href="/jobs" class="btn btn-secondary">
+          <span>View Full Directory</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <% if (latestJobs.length > 0) { %>
+        <div class="ng-jobs-split-grid">
+          <% latestJobs.forEach(job => { %>
+            <%- include('../partials/job-split-card', {
+              job,
+              fInfo: getJobFlagInfo(job),
+              cleanText,
+              formatPostedDate,
+              waNumber: homeWaPrimary,
+              isDirectoryItem: false
+            }) %>
+          <% }); %>
+        </div>
+      <% } else if (featuredJobs.length === 0) { %>
+        <div class="corporate-card" style="text-align: center; padding: 48px 24px;">
+          <h3 style="color: var(--navy-primary); margin-bottom: 8px;">New Openings Publishing Soon</h3>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 20px;">Submit your eligibility profile below or contact our HR team on WhatsApp to get notified when matching vacancies open.</p>
+          <a href="#lead-funnel" class="btn btn-primary-corporate">Submit Candidate Profile</a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. ABOUT NG GLOBAL (EDITORIAL SPLIT SHOWCASE)
+       ======================================================================== -->
+  <section id="about-ng-global" class="section-spacing ng-section-white">
     <div class="container">
       <div class="ng-about-grid">
         <div>
@@ -430,49 +429,13 @@
   </section>
 
   <!-- ========================================================================
-       7. WHY CHOOSE NG GLOBAL
+       6. DARK NAVY MOBILIZATION PROCESS TIMELINE (HIGH-CONTRAST BAND)
        ======================================================================== -->
-  <section id="why-us" class="section-spacing ng-section-white">
-    <div class="container">
-      <div class="section-header" style="text-align: center;">
-        <span class="section-badge"><i class="fa-solid fa-shield-halved"></i> Candidate Protection</span>
-        <h2 class="section-title">Why Candidates Choose <span class="royal-gradient-text">NG Global</span></h2>
-        <p class="section-subtitle">Built on documented consent, direct official verification, and transparent recruitment workflows.</p>
-      </div>
-
-      <div class="value-grid">
-        <div class="value-card">
-          <div class="value-step-num">01</div>
-          <div class="value-icon-box"><i class="fa-solid fa-building-circle-check"></i></div>
-          <h3>Verified Job Quotas</h3>
-          <p>Every vacancy published on our portal carries a unique reference ID (`NG-XXX-XXXX`) so candidates can verify role details, location, and salary terms directly with our HR desk.</p>
-        </div>
-
-        <div class="value-card">
-          <div class="value-step-num">02</div>
-          <div class="value-icon-box"><i class="fa-solid fa-file-signature"></i></div>
-          <h3>Transparent Fee &amp; Contract Terms</h3>
-          <p>Official embassy, visa, and GAMCA medical charges are explained upfront and paid through authorized channels—alongside select 100% employer-funded project quotas.</p>
-        </div>
-
-        <div class="value-card">
-          <div class="value-step-num">03</div>
-          <div class="value-icon-box"><i class="fa-solid fa-headset"></i></div>
-          <h3>End-to-End Coordinator Support</h3>
-          <p>Candidates connect directly with verified NG Global coordinators via WhatsApp or phone for interview scheduling, document checklists, and pre-departure orientation.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       8. RECRUITMENT PROCESS (DUAL-TRACK TIMELINES)
-       ======================================================================== -->
-  <section id="timelines" class="section-spacing ng-section-canvas">
+  <section id="timelines" class="section-spacing ng-dark-process-band">
     <div class="container">
       <div class="section-header" style="text-align: center;">
         <span class="section-badge"><i class="fa-solid fa-route"></i> Step-by-Step Process</span>
-        <h2 class="section-title">How Our <span class="royal-gradient-text">Recruitment Process</span> Works</h2>
+        <h2 class="section-title">How Our Mobilization <span style="color: #7DD3FC;">Process Works</span></h2>
         <p class="section-subtitle">Compare typical processing stages for Gulf e-Visas versus European and Western work permits.</p>
       </div>
 
@@ -570,7 +533,43 @@
   </section>
 
   <!-- ========================================================================
-       9. STAY SAFE ONLINE INSPIRED ANTI-FRAUD & VERIFICATION PROTOCOL
+       7. WHY CHOOSE NG GLOBAL
+       ======================================================================== -->
+  <section id="why-us" class="section-spacing ng-section-white">
+    <div class="container">
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-shield-halved"></i> Candidate Protection</span>
+        <h2 class="section-title">Why Candidates Choose <span class="royal-gradient-text">NG Global</span></h2>
+        <p class="section-subtitle">Built on documented consent, direct official verification, and transparent recruitment workflows.</p>
+      </div>
+
+      <div class="value-grid">
+        <div class="value-card">
+          <div class="value-step-num">01</div>
+          <div class="value-icon-box"><i class="fa-solid fa-building-circle-check"></i></div>
+          <h3>Verified Job Quotas</h3>
+          <p>Every vacancy published on our portal carries a unique reference ID (<code>NG-XXX-XXXX</code>) so candidates can verify role details, location, and salary terms directly with our HR desk.</p>
+        </div>
+
+        <div class="value-card">
+          <div class="value-step-num">02</div>
+          <div class="value-icon-box"><i class="fa-solid fa-file-signature"></i></div>
+          <h3>Transparent Fee &amp; Contract Terms</h3>
+          <p>Official embassy, visa, and GAMCA medical charges are explained upfront and paid through authorized channels—alongside select 100% employer-funded project quotas.</p>
+        </div>
+
+        <div class="value-card">
+          <div class="value-step-num">03</div>
+          <div class="value-icon-box"><i class="fa-solid fa-headset"></i></div>
+          <h3>End-to-End Coordinator Support</h3>
+          <p>Candidates connect directly with verified NG Global coordinators via WhatsApp or phone for interview scheduling, document checklists, and pre-departure orientation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       8. ANTI-FRAUD & VERIFICATION PROTOCOL
        ======================================================================== -->
   <section id="fraud-advisory" class="fraud-banner-section">
     <div class="container">
@@ -614,7 +613,7 @@
   </section>
 
   <!-- ========================================================================
-       10. GENERAL ELIGIBILITY ASSESSMENT & CONTACT CTA
+       9. GENERAL ELIGIBILITY ASSESSMENT + BOTTOM GRADIENT CTA
        ======================================================================== -->
   <section id="lead-funnel" class="section-spacing ng-section-white">
     <div class="container">
@@ -757,32 +756,20 @@
           </form>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ========================================================================
-       11. CONTACT & WHATSAPP CTA BAND
-       ======================================================================== -->
-  <section id="contact" class="section-spacing ng-section-canvas">
-    <div class="container">
-      <div class="ng-contact-band">
-        <div>
-          <span class="section-badge"><i class="fa-solid fa-phone-volume"></i> Direct HR Desks</span>
-          <h2 class="section-title" style="margin-bottom: 10px;">Ready to Discuss Your Overseas Career?</h2>
-          <p class="section-subtitle" style="margin: 0;">
-            Connect directly with NG Global Manpower Services on our verified WhatsApp numbers or email <strong><%= homeEmail %></strong>.
-          </p>
+      <!-- Rounded Bottom Gradient CTA Banner -->
+      <div class="ng-bottom-gradient-cta" style="margin-top: 52px;">
+        <div class="ng-bottom-cta-copy">
+          <div class="ng-bottom-cta-eyebrow">DIRECT HR COORDINATION DESKS</div>
+          <h2 class="ng-bottom-cta-title">Ready to Discuss Your Overseas Career?</h2>
+          <p class="ng-bottom-cta-desc">Connect with NG Global Manpower Services on WhatsApp (<strong><%= homePhonePrimary %></strong> / <strong><%= homePhoneSecondary %></strong>) or email <strong><%= homeEmail %></strong>.</p>
         </div>
-        <div class="ng-contact-band-actions">
-          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss overseas job opportunities.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-            <i class="fa-brands fa-whatsapp"></i>
-            <span>WhatsApp: <%= homePhonePrimary %></span>
+        <div class="ng-bottom-cta-actions">
+          <a href="https://wa.me/<%= homeWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss overseas job opportunities.') %>" target="_blank" rel="noopener noreferrer" class="ng-hero-pill-primary">
+            <i class="fa-brands fa-whatsapp" style="color: #16A34A;"></i>
+            <span>Chat on WhatsApp</span>
           </a>
-          <a href="https://wa.me/<%= homeWaSecondary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss overseas job opportunities.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            <i class="fa-brands fa-whatsapp" style="color: #16a34a;"></i>
-            <span>Desk 2: <%= homePhoneSecondary %></span>
-          </a>
-          <a href="/contact" class="btn btn-primary-corporate">
+          <a href="/contact" class="ng-hero-pill-ghost">
             <span>Full Contact Details</span>
             <i class="fa-solid fa-arrow-right"></i>
           </a>

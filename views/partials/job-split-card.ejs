@@ -1,0 +1,85 @@
+<%
+  const isDir = typeof isDirectoryItem !== 'undefined' && isDirectoryItem;
+  const cardIdx = typeof idx !== 'undefined' ? idx : 0;
+  const rawDesc = cleanText(job.description || '').replace(/\s+/g, ' ').trim();
+  const excerpt = rawDesc.length > 125 ? rawDesc.slice(0, 122).trim() + '...' : rawDesc;
+  const salRaw = cleanText(job.salary_foreign || job.salary_inr || '');
+  const salCurrCode = (salRaw && typeof currencyService !== 'undefined')
+    ? currencyService.detectCurrencyFromText(salRaw, job.country)
+    : 'EUR';
+  const salConvertedInr = (salRaw && typeof currencyService !== 'undefined')
+    ? currencyService.formatConvertedSalaryRange(salRaw, job.country, 'INR')
+    : '';
+  const posterSrc = job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';
+%>
+<article class="ng-split-job-card <%= isDir ? 'directory-job-item' : '' %>" style="<%= (isDir && cardIdx >= 10) ? 'display: none;' : '' %>" <%= isDir ? `data-index="${cardIdx}"` : '' %>>
+  <div class="ng-split-card-top">
+    <div class="ng-split-badges-left">
+      <span class="ng-split-dept-pill"><%= cleanText(job.category) %></span>
+      <% if (job.employer_funded) { %>
+        <span class="ng-funded-pill">100% Employer Funded</span>
+      <% } else { %>
+        <span class="ng-split-type-pill"><%= cleanText(job.employment_type || 'Full-Time') %></span>
+      <% } %>
+    </div>
+    <div class="ng-split-badges-right">
+      <span class="ng-country-pill">
+        <img src="<%= fInfo.flagUrl %>" alt="<%= fInfo.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
+        <span><%= fInfo.countryDisplay %></span>
+      </span>
+      <span class="ng-code-pill-light"><%= job.job_code %></span>
+    </div>
+  </div>
+
+  <div class="ng-split-card-main">
+    <a href="/jobs/<%= job.job_code || job.id %>" class="ng-split-card-poster" aria-label="View poster and vacancy details for <%= cleanText(job.title) %>">
+      <img src="<%= posterSrc %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-split-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
+    </a>
+
+    <div class="ng-split-card-info">
+      <h3 class="ng-split-card-title">
+        <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
+      </h3>
+
+      <div class="ng-split-card-meta">
+        <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country).split('(')[0].trim() %></span>
+        <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'Standard Criteria') %></span>
+        <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
+      </div>
+
+      <% if (excerpt) { %>
+        <p class="ng-split-card-excerpt"><%= excerpt %></p>
+      <% } %>
+
+      <% if (Array.isArray(job.tags) && job.tags.length > 0) { %>
+        <div class="ng-tag-pills-row">
+          <% job.tags.slice(0, 3).forEach(tag => { %>
+            <span class="ng-tag-pill">#<%= cleanText(tag) %></span>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <% if (job.salary_inr || job.salary_foreign) { %>
+        <div class="ng-job-salary-strip">
+          <strong class="js-salary-display" data-orig-primary="<%= salRaw %>" data-salary-raw="<%= salRaw %>" data-salary-currency="<%= salCurrCode %>"><%= salRaw %></strong>
+          <% if (job.salary_foreign && job.salary_inr) { %>
+            <span><%= cleanText(job.salary_inr) %></span>
+          <% } else if (salConvertedInr && salCurrCode !== 'INR') { %>
+            <span>≈ <%= salConvertedInr %></span>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="ng-split-card-footer">
+    <a href="https://wa.me/<%= waNumber %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-split-wa-btn">
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>Apply on WhatsApp</span>
+    </a>
+    <a href="/jobs/<%= job.job_code || job.id %>" class="ng-split-detail-link">
+      <span>View details</span>
+      <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78rem;"></i>
+    </a>
+  </div>
+</article>

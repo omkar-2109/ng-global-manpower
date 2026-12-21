@@ -22,6 +22,7 @@
   }
 
   const jobsWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const jobsPhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
   const activeFilterCount = [
     selectedQ, selectedCountry, selectedCategory,
     selectedExperience, selectedEmploymentType, selectedSalary
@@ -34,17 +35,27 @@
 <main class="jobs-directory-main">
   <div class="container">
 
-    <!-- Page Header Banner -->
-    <div class="section-header" style="text-align: center; margin-bottom: 32px;">
-      <span class="section-badge">
-        <i class="fa-solid fa-briefcase"></i>
-        <span>Verified International Vacancies</span>
-      </span>
-      <h1 class="section-title">International <span class="royal-gradient-text">Job Openings</span></h1>
-      <p class="section-subtitle" style="max-width: 720px; margin: 0 auto;">
-        Filter live overseas roles across Europe, the Gulf, USA, and New Zealand by title, location, department, experience, and salary package.
-      </p>
-    </div>
+    <!-- Editorial Photo Hero Banner -->
+    <section class="ng-editorial-hero ng-editorial-hero--compact">
+      <img src="/images/corporate_construction_bg.jpg" alt="Verified overseas employment opportunities" class="ng-editorial-hero-bg" />
+      <div class="ng-editorial-hero-overlay"></div>
+      <div class="ng-editorial-hero-inner">
+        <div class="ng-editorial-hero-copy">
+          <div class="ng-hero-eyebrow">
+            <span class="pulse-dot-green"></span>
+            <span>Live Requirements &bull; <%= typeof totalActiveCount !== 'undefined' ? totalActiveCount : jobs.length %> Active Roles</span>
+          </div>
+          <h1 class="ng-editorial-title" style="font-size: clamp(1.85rem, 3.6vw, 2.85rem);">Employer mandates we're filling now.</h1>
+          <p class="ng-editorial-subtitle" style="margin-bottom: 0;">
+            Active overseas roles across Europe, the Gulf, USA, Israel &amp; New Zealand — verified directly with hiring partners.
+          </p>
+        </div>
+        <div class="ng-hero-corner-tag">
+          <i class="fa-solid fa-briefcase"></i>
+          <span>Live Requirements &bull; Multi-Sector</span>
+        </div>
+      </div>
+    </section>
 
     <!-- Mobile Filter Trigger Bar (Visible <= 960px) -->
     <div class="mobile-filter-trigger-bar">
@@ -60,9 +71,9 @@
       <% } %>
     </div>
 
-    <!-- Filter Form (Desktop Bar + Mobile Bottom Sheet) -->
+    <!-- Elevated 2-Tier Search & Filter Console (Desktop Card + Mobile Bottom Sheet) -->
     <div id="jobsFilterSheetBackdrop" class="jobs-filter-backdrop" onclick="toggleMobileFilterSheet(false)"></div>
-    <section id="jobsFilterSheet" class="jobs-filter-panel" aria-label="Job Filters">
+    <section id="jobsFilterSheet" class="jobs-filter-panel ng-jobs-console-card" aria-label="Job Filters">
       <div class="jobs-filter-sheet-header">
         <div>
           <strong>Filter Job Openings</strong>
@@ -71,73 +82,74 @@
         <button type="button" class="jobs-filter-sheet-close" onclick="toggleMobileFilterSheet(false)" aria-label="Close Filters">&times;</button>
       </div>
 
-      <form id="jobsFilterForm" action="/jobs" method="GET" class="jobs-filter-grid" onsubmit="showJobsSkeleton()">
-        <div class="filter-field">
-          <label for="filterQ">Job Title / Keyword</label>
-          <input type="text" id="filterQ" name="q" class="form-control" placeholder="e.g. Packing, Event, Plumber" value="<%= selectedQ || '' %>" />
+      <form id="jobsFilterForm" action="/jobs" method="GET" onsubmit="showJobsSkeleton()">
+        <div class="ng-jobs-console-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="filterQ" name="q" placeholder="Search job title, skill, keyword, or NG reference code (e.g. Welder, Plumber, NG-QAT)..." value="<%= selectedQ || '' %>" />
         </div>
 
-        <div class="filter-field">
-          <label for="filterCountry">Location</label>
-          <select id="filterCountry" name="country" class="form-control">
-            <option value="">All Locations</option>
-            <% (distinctCountries || []).forEach(c => { %>
-              <option value="<%= c %>" <%= (selectedCountry || '').toLowerCase() === c.toLowerCase() ? 'selected' : '' %>><%= c %></option>
-            <% }); %>
-          </select>
-        </div>
+        <div class="ng-jobs-console-filters">
+          <div class="filter-field">
+            <label for="filterCountry">Location</label>
+            <select id="filterCountry" name="country" class="form-control">
+              <option value="">All Locations</option>
+              <% (distinctCountries || []).forEach(c => { %>
+                <option value="<%= c %>" <%= (selectedCountry || '').toLowerCase() === c.toLowerCase() ? 'selected' : '' %>><%= c %></option>
+              <% }); %>
+            </select>
+          </div>
 
-        <div class="filter-field">
-          <label for="filterCategory">Department</label>
-          <select id="filterCategory" name="category" class="form-control">
-            <option value="">All Departments</option>
-            <% (distinctCategories || []).forEach(cat => { %>
-              <option value="<%= cat %>" <%= (selectedCategory || '').toLowerCase() === cat.toLowerCase() ? 'selected' : '' %>><%= cat %></option>
-            <% }); %>
-          </select>
-        </div>
+          <div class="filter-field">
+            <label for="filterCategory">Department</label>
+            <select id="filterCategory" name="category" class="form-control">
+              <option value="">All Departments</option>
+              <% (distinctCategories || []).forEach(cat => { %>
+                <option value="<%= cat %>" <%= (selectedCategory || '').toLowerCase() === cat.toLowerCase() ? 'selected' : '' %>><%= cat %></option>
+              <% }); %>
+            </select>
+          </div>
 
-        <div class="filter-field">
-          <label for="filterExperience">Experience</label>
-          <select id="filterExperience" name="experience" class="form-control">
-            <option value="">Any Experience</option>
-            <option value="fresher" <%= selectedExperience === 'fresher' ? 'selected' : '' %>>Fresher / No Prior Exp</option>
-            <option value="experienced" <%= selectedExperience === 'experienced' ? 'selected' : '' %>>Experienced Required</option>
-          </select>
-        </div>
+          <div class="filter-field">
+            <label for="filterExperience">Experience</label>
+            <select id="filterExperience" name="experience" class="form-control">
+              <option value="">Any Experience</option>
+              <option value="fresher" <%= selectedExperience === 'fresher' ? 'selected' : '' %>>Fresher / No Prior Exp</option>
+              <option value="experienced" <%= selectedExperience === 'experienced' ? 'selected' : '' %>>Experienced Required</option>
+            </select>
+          </div>
 
-        <div class="filter-field">
-          <label for="filterType">Employment Type</label>
-          <select id="filterType" name="employment_type" class="form-control">
-            <option value="">All Types</option>
-            <option value="Work Permit" <%= selectedEmploymentType === 'Work Permit' ? 'selected' : '' %>>Work Permit (Full-Time)</option>
-            <option value="E-Pass" <%= selectedEmploymentType === 'E-Pass' ? 'selected' : '' %>>E-Pass / S-Pass</option>
-            <option value="Full-Time" <%= selectedEmploymentType === 'Full-Time' ? 'selected' : '' %>>Full-Time Contract</option>
-          </select>
-        </div>
+          <div class="filter-field">
+            <label for="filterType">Employment Type</label>
+            <select id="filterType" name="employment_type" class="form-control">
+              <option value="">All Types</option>
+              <option value="Work Permit" <%= selectedEmploymentType === 'Work Permit' ? 'selected' : '' %>>Work Permit</option>
+              <option value="E-Pass" <%= selectedEmploymentType === 'E-Pass' ? 'selected' : '' %>>E-Pass / S-Pass</option>
+              <option value="Full-Time" <%= selectedEmploymentType === 'Full-Time' ? 'selected' : '' %>>Full-Time</option>
+            </select>
+          </div>
 
-        <div class="filter-field">
-          <label for="filterSalary">Salary Package</label>
-          <select id="filterSalary" name="salary" class="form-control">
-            <option value="">Any Salary</option>
-            <option value="100000" <%= selectedSalary === '100000' ? 'selected' : '' %>>₹1,00,000+ / mo</option>
-            <option value="200000" <%= selectedSalary === '200000' ? 'selected' : '' %>>₹2,00,000+ / mo</option>
-            <option value="300000" <%= selectedSalary === '300000' ? 'selected' : '' %>>₹3,00,000+ / mo</option>
-            <option value="funded" <%= selectedSalary === 'funded' ? 'selected' : '' %>>100% Employer Funded</option>
-          </select>
-        </div>
+          <div class="filter-field">
+            <label for="filterSalary">Salary Package</label>
+            <select id="filterSalary" name="salary" class="form-control">
+              <option value="">Any Salary</option>
+              <option value="100000" <%= selectedSalary === '100000' ? 'selected' : '' %>>₹1,00,000+ / mo</option>
+              <option value="200000" <%= selectedSalary === '200000' ? 'selected' : '' %>>₹2,00,000+ / mo</option>
+              <option value="300000" <%= selectedSalary === '300000' ? 'selected' : '' %>>₹3,00,000+ / mo</option>
+              <option value="funded" <%= selectedSalary === 'funded' ? 'selected' : '' %>>100% Funded</option>
+            </select>
+          </div>
 
-        <div class="filter-actions-row">
-          <button type="submit" class="btn btn-primary-corporate" style="flex: 1;">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <span>Apply Filters</span>
-          </button>
-          <% if (activeFilterCount > 0) { %>
-            <a href="/jobs" class="btn btn-secondary">
-              <i class="fa-solid fa-rotate-left"></i>
-              <span>Clear</span>
-            </a>
-          <% } %>
+          <div class="filter-actions-row" style="display: flex; gap: 8px; align-items: center;">
+            <button type="submit" class="btn btn-primary-corporate" style="min-height: 44px; white-space: nowrap;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Search</span>
+            </button>
+            <% if (activeFilterCount > 0) { %>
+              <a href="/jobs" class="btn btn-secondary" style="min-height: 44px;">
+                <i class="fa-solid fa-rotate-left"></i>
+              </a>
+            <% } %>
+          </div>
         </div>
       </form>
     </section>
@@ -163,90 +175,31 @@
       </div>
     </div>
 
-    <!-- Loading Skeletons (shown briefly when filtering) -->
-    <div id="jobsSkeletonGrid" class="ng-jobs-card-grid" style="display: none;" aria-hidden="true">
-      <% for (let s = 0; s < 3; s++) { %>
-        <div class="ng-job-card ng-skeleton-card">
-          <div class="skeleton-block" style="height: 170px;"></div>
-          <div style="padding: 20px;">
-            <div class="skeleton-block" style="height: 16px; width: 45%; margin-bottom: 10px;"></div>
-            <div class="skeleton-block" style="height: 24px; width: 85%; margin-bottom: 14px;"></div>
-            <div class="skeleton-block" style="height: 44px; width: 100%;"></div>
-          </div>
+    <!-- Loading Skeletons -->
+    <div id="jobsSkeletonGrid" class="ng-jobs-split-grid" style="display: none;" aria-hidden="true">
+      <% for (let s = 0; s < 4; s++) { %>
+        <div class="ng-split-job-card ng-skeleton-card">
+          <div class="skeleton-block" style="height: 22px; width: 45%;"></div>
+          <div class="skeleton-block" style="height: 140px; width: 100%;"></div>
+          <div class="skeleton-block" style="height: 38px; width: 100%;"></div>
         </div>
       <% } %>
     </div>
 
-    <!-- Jobs Grid -->
-    <div id="jobsDirectoryGrid" class="ng-jobs-card-grid">
+    <!-- 2-Column Editorial + Uncropped Poster Jobs Grid -->
+    <div id="jobsDirectoryGrid" class="ng-jobs-split-grid">
       <% if (jobs.length > 0) { %>
         <% jobs.forEach((job, idx) => { %>
           <% const dirFlag = getJobFlagInfo(job); %>
-          <article class="ng-job-card directory-job-item" style="<%= idx >= 9 ? 'display: none;' : '' %>" data-index="<%= idx %>">
-            <div class="ng-job-card-top">
-              <span class="ng-country-pill">
-                <img src="<%= dirFlag.flagUrl %>" alt="<%= dirFlag.countryDisplay %> flag" class="ng-flag-icon" width="18" height="13" />
-                <span><%= dirFlag.countryDisplay %></span>
-              </span>
-              <% if (job.employer_funded) { %>
-                <span class="ng-funded-pill">100% Employer Funded</span>
-              <% } else { %>
-                <span class="ng-code-pill-light"><%= job.job_code %></span>
-              <% } %>
-            </div>
-
-            <a href="/jobs/<%= job.job_code || job.id %>" class="ng-job-card-media" aria-label="View complete vacancy details for <%= cleanText(job.title) %>">
-              <img src="<%= job.image || '/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png' %>" alt="<%= cleanText(job.title) %> in <%= cleanText(job.country) %>" class="ng-job-poster-img" loading="lazy" onerror="this.onerror=null;this.src='/brand/1_Complete_Color_Logo/ng-logo-complete-color-1024px.png';" />
-            </a>
-
-            <div class="ng-job-card-body">
-              <div class="ng-job-dept"><%= cleanText(job.category) %></div>
-              <h2 class="ng-job-title">
-                <a href="/jobs/<%= job.job_code || job.id %>"><%= cleanText(job.title) %></a>
-              </h2>
-
-              <div class="ng-job-meta-pills">
-                <span><i class="fa-solid fa-location-dot"></i> <%= cleanText(job.country) %></span>
-                <span><i class="fa-solid fa-briefcase"></i> <%= cleanText(job.employment_type || 'Full-Time') %></span>
-                <span><i class="fa-solid fa-user-clock"></i> <%= cleanText(job.experience || job.age_limit || 'See Details') %></span>
-                <span><i class="fa-regular fa-calendar"></i> <%= formatPostedDate(job.created_at) %></span>
-              </div>
-
-              <% if (Array.isArray(job.tags) && job.tags.length > 0) { %>
-                <div class="ng-tag-pills-row">
-                  <% job.tags.slice(0, 3).forEach(tag => { %>
-                    <span class="ng-tag-pill">#<%= cleanText(tag) %></span>
-                  <% }); %>
-                </div>
-              <% } %>
-
-              <% if (job.salary_inr || job.salary_foreign) { %>
-              <%
-                const salRaw = cleanText(job.salary_foreign || job.salary_inr);
-                const salCurrCode = (typeof currencyService !== 'undefined') ? currencyService.detectCurrencyFromText(salRaw, job.country) : 'EUR';
-                const salConvertedInr = (typeof currencyService !== 'undefined') ? currencyService.formatConvertedSalaryRange(salRaw, job.country, 'INR') : '';
-              %>
-              <div class="ng-job-salary-strip">
-                <strong class="js-salary-display" data-orig-primary="<%= salRaw %>" data-salary-raw="<%= salRaw %>" data-salary-currency="<%= salCurrCode %>"><%= salRaw %></strong>
-                <% if (job.salary_foreign && job.salary_inr) { %>
-                  <span><%= cleanText(job.salary_inr) %></span>
-                <% } else if (salConvertedInr && salCurrCode !== 'INR') { %>
-                  <span>≈ <%= salConvertedInr %></span>
-                <% } %>
-              </div>
-              <% } %>
-
-              <div class="ng-job-card-actions">
-                <a href="/jobs/<%= job.job_code || job.id %>" class="btn btn-primary-corporate ng-card-view-btn">
-                  <span>View Details</span>
-                  <i class="fa-solid fa-arrow-right"></i>
-                </a>
-                <a href="https://wa.me/<%= jobsWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I am interested in the ' + cleanText(job.title) + ' (' + job.job_code + ') position. Please share more details.') %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp ng-card-wa-btn" aria-label="WhatsApp Enquiry for <%= cleanText(job.title) %>">
-                  <i class="fa-brands fa-whatsapp"></i>
-                </a>
-              </div>
-            </div>
-          </article>
+          <%- include('../partials/job-split-card', {
+            job,
+            fInfo: dirFlag,
+            cleanText,
+            formatPostedDate,
+            waNumber: jobsWaPrimary,
+            isDirectoryItem: true,
+            idx
+          }) %>
         <% }); %>
       <% } else { %>
         <div class="corporate-card" style="grid-column: 1 / -1; text-align: center; padding: 56px 24px;">
@@ -263,24 +216,43 @@
       <% } %>
     </div>
 
-    <!-- Load More Pagination -->
-    <% if (jobs.length > 9) { %>
+    <!-- Load More Pagination (10 cards per batch = 5 even rows on desktop) -->
+    <% if (jobs.length > 10) { %>
       <div id="loadMoreWrap" style="text-align: center; margin-top: 32px;">
-        <button type="button" id="loadMoreJobsBtn" class="btn btn-secondary" onclick="loadMoreDirectoryJobs()" style="min-height: 48px; padding: 12px 28px;">
+        <button type="button" id="loadMoreJobsBtn" class="btn btn-secondary" onclick="loadMoreDirectoryJobs()" style="min-height: 48px; padding: 12px 28px; border-radius: 9999px;">
           <i class="fa-solid fa-plus"></i>
-          <span>Load More Vacancies (<span id="remainingJobsCount"><%= jobs.length - 9 %></span> remaining)</span>
+          <span>Load More Vacancies (<span id="remainingJobsCount"><%= jobs.length - 10 %></span> remaining)</span>
         </button>
       </div>
     <% } %>
+
+    <!-- Rounded Bottom Gradient CTA Banner -->
+    <section class="ng-bottom-gradient-cta" aria-label="Direct Recruitment Consultation">
+      <div class="ng-bottom-cta-copy">
+        <div class="ng-bottom-cta-eyebrow">LET'S BUILD YOUR GLOBAL CAREER</div>
+        <h2 class="ng-bottom-cta-title">Start Your Overseas Journey With NG Global</h2>
+        <p class="ng-bottom-cta-desc">Speak directly with our recruitment coordinators on WhatsApp for verified contract details and document guidance.</p>
+      </div>
+      <div class="ng-bottom-cta-actions">
+        <a href="https://wa.me/<%= jobsWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global, I would like to discuss active overseas job openings.') %>" target="_blank" rel="noopener noreferrer" class="ng-hero-pill-primary">
+          <i class="fa-brands fa-whatsapp" style="color: #16A34A;"></i>
+          <span>Chat on WhatsApp</span>
+        </a>
+        <a href="tel:<%= jobsPhonePrimary.replace(/\s+/g, '') %>" class="ng-hero-pill-ghost">
+          <i class="fa-solid fa-phone"></i>
+          <span>Call <%= jobsPhonePrimary %></span>
+        </a>
+      </div>
+    </section>
 
   </div>
 </main>
 
 <script>
-  let currentShownJobs = 9;
+  let currentShownJobs = 10;
   function loadMoreDirectoryJobs() {
     const items = document.querySelectorAll('.directory-job-item');
-    const nextLimit = currentShownJobs + 9;
+    const nextLimit = currentShownJobs + 10;
     items.forEach((el, i) => {
       if (i < nextLimit) el.style.display = '';
     });
