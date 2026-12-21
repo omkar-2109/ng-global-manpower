@@ -4,6 +4,13 @@ function cleanEnv(val) {
   return String(val || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
 }
 
+function parseEmailList(val) {
+  return String(val || '')
+    .split(/[\s,;]+/)
+    .map(s => cleanEnv(s))
+    .filter(s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s));
+}
+
 module.exports = {
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -39,21 +46,14 @@ module.exports = {
     storageBucket: cleanEnv(process.env.SUPABASE_STORAGE_BUCKET || 'ng-uploads')
   },
   alerts: {
-    whatsapp: {
-      phoneNumberId: cleanEnv(process.env.WHATSAPP_PHONE_NUMBER_ID || process.env.WHATSAPP_CLOUD_PHONE_NUMBER_ID),
-      accessToken: cleanEnv(process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_CLOUD_ACCESS_TOKEN),
-      to: cleanEnv(process.env.WHATSAPP_ALERT_TO).replace(/[^0-9]/g, ''),
-      templateName: cleanEnv(process.env.WHATSAPP_TEMPLATE_NAME),
-      templateLang: cleanEnv(process.env.WHATSAPP_TEMPLATE_LANG || 'en')
-    },
-    telegram: {
-      botToken: cleanEnv(process.env.TELEGRAM_BOT_TOKEN),
-      chatId: cleanEnv(process.env.TELEGRAM_CHAT_ID)
-    },
-    gmail: {
-      user: cleanEnv(process.env.GMAIL_SMTP_USER),
-      appPassword: cleanEnv(process.env.GMAIL_SMTP_APP_PASSWORD).replace(/\s+/g, ''),
-      to: cleanEnv(process.env.ALERT_EMAIL_TO || process.env.GMAIL_SMTP_USER)
+    zoho: {
+      dc: cleanEnv(process.env.ZOHO_DC || 'in').toLowerCase(),
+      clientId: cleanEnv(process.env.ZOHO_CLIENT_ID),
+      clientSecret: cleanEnv(process.env.ZOHO_CLIENT_SECRET),
+      refreshToken: cleanEnv(process.env.ZOHO_REFRESH_TOKEN),
+      accountId: cleanEnv(process.env.ZOHO_ACCOUNT_ID),
+      fromEmail: cleanEnv(process.env.ZOHO_FROM_EMAIL || 'omkars@ngglobalmp.in'),
+      adminEmails: parseEmailList(process.env.ALERT_EMAIL_TO || 'alerts@ngglobalmp.in,omkars@ngglobalmp.in')
     }
   }
 };

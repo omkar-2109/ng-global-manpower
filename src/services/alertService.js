@@ -1,30 +1,50 @@
 const fs = require('fs');
 const path = require('path');
-const nodemailer = require('nodemailer');
 const env = require('../config/env');
 const documentService = require('./documentService');
 
 const REQUEST_TIMEOUT_MS = 15000;
-const MAX_GMAIL_ATTACHMENT_BYTES = 18 * 1024 * 1024;
-const MAX_TELEGRAM_FILE_BYTES = 45 * 1024 * 1024;
-const GRAPH_API_VERSION = 'v22.0';
+const MAX_EMAIL_ATTACHMENT_BYTES = 18 * 1024 * 1024;
+const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;
 
-let _mailTransporter = null;
-let _mailAuthSig = '';
+const DC_ENDPOINTS = {
+  in: { accounts: 'https://accounts.zoho.in', mail: 'https://mail.zoho.in' },
+  com: { accounts: 'https://accounts.zoho.com', mail: 'https://mail.zoho.com' },
+  eu: { accounts: 'https://accounts.zoho.eu', mail: 'https://mail.zoho.eu' },
+  au: { accounts: 'https://accounts.zoho.com.au', mail: 'https://mail.zoho.com.au' },
+  'com.au': { accounts: 'https://accounts.zoho.com.au', mail: 'https://mail.zoho.com.au' },
+  jp: { accounts: 'https://accounts.zoho.jp', mail: 'https://mail.zoho.jp' }
+};
 
-function maskValue(val, visibleEnd = 4) {
-  const s = String(val || '').trim();
-  if (!s) return '';
-  if (s.length <= visibleEnd) return '*'.repeat(s.length);
-  return `${'*'.repeat(Math.max(4, s.length - visibleEnd))}${s.slice(-visibleEnd)}`;
+let _cachedToken = null;
+let _tokenExpiresAt = 0;
+let _tokenAuthSig = '';
+let _cachedAccount = null;
+
+function isValidEmail(val) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || '').trim());
 }
 
-function cleanTemplateParam(val, fallback = '-') {
-  const cleaned = String(val || '')
-    .replace(/[\r\n\t]+/g, ' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-  return (cleaned || fallback).slice(0, 900);
+function dedupeEmails(list = []) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of list) {
+    const email = String(raw || '').trim();
+    if (!isValidEmail(email)) continue;
+    const key = email.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(email);
+  }
+  return out;
+}
+
+function getZohoCfg() {
+  return (env.alerts && env.alerts.zoho) ? env.alerts.zoho : {};
+}
+
+function getDcEndpoints(dc = 'in') {
+  return DC_ENDPOINTS[String(dc || 'in').toLowerCase()] || DC_ENDPOINTS.in;
 }
 
 function escapeHtml(str) {
@@ -33,6 +53,14 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function cleanText(val, fallback = '-') {
+  const cleaned = String(val || '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned || fallback;
 }
 
 function resolveBaseUrl(req = null) {
@@ -59,30 +87,22 @@ function toAbsoluteUrl(relOrAbs, baseUrl) {
 }
 
 function getChannelStatus() {
-  const wa = env.alerts && env.alerts.whatsapp ? env.alerts.whatsapp : {};
-  const tg = env.alerts && env.alerts.telegram ? env.alerts.telegram : {};
-  const gm = env.alerts && env.alerts.gmail ? env.alerts.gmail : {};
-
+  const zoho = getZohoCfg();
+  const adminEmails = dedupeEmails(zoho.adminEmails || []);
+  const enabled = Boolean(zoho.clientId && zoho.clientSecret && zoho.refreshToken && adminEmails.length > 0);
   return {
-    whatsapp: {
-      enabled: Boolean(wa.phoneNumberId && wa.accessToken && wa.to),
-      phoneNumberId: wa.phoneNumberId || '',
-      maskedTo: wa.to ? `+${maskValue(wa.to, 4)}` : '',
-      templateName: wa.templateName || ''
-    },
-    telegram: {
-      enabled: Boolean(tg.botToken && tg.chatId),
-      maskedChat: tg.chatId ? maskValue(tg.chatId, 4) : ''
-    },
-    gmail: {
-      enabled: Boolean(gm.user && gm.appPassword && gm.to),
-      from: gm.user || '',
-      to: gm.to || ''
+    zoho: {
+      enabled,
+      dc: zoho.dc || 'in',
+      accountId: zoho.accountId || '',
+      fromEmail: zoho.fromEmail || '',
+      adminEmails,
+      notifyAgents: true
     }
   };
 }
 
-function buildAlertContent({
+function buildEmailAlertContent({
   eventType = 'upload',
   agent = {},
   candidate = {},
@@ -91,89 +111,94 @@ function buildAlertContent({
   baseUrl = 'https://ngglobalmp.in',
   backoutReason = ''
 }) {
-  const agencyName = cleanTemplateParam(agent.agency_name || agent.name || 'Partner Agency');
+  const agencyName = cleanText(agent.agency_name || agent.name || 'Partner Agency');
   const candId = candidate.id ? `#NG-${candidate.id}` : '#NG-NEW';
-  const candName = cleanTemplateParam(candidate.full_name || 'Candidate');
-  const candPhone = cleanTemplateParam(candidate.phone || 'N/A');
-  const jobLabel = cleanTemplateParam(
-    [candidate.job_code, candidate.job_title || candidate.trade].filter(Boolean).join(' ')
-  );
-  const destination = cleanTemplateParam(candidate.destination || 'Overseas');
+  const candName = cleanText(candidate.full_name || 'Candidate');
+  const candPhone = cleanText(candidate.phone || 'N/A');
+  const jobLabel = cleanText([candidate.job_code, candidate.job_title || candidate.trade].filter(Boolean).join(' '));
+  const destination = cleanText(candidate.destination || 'Overseas');
   const totalDocs = Array.isArray(candidate.documents) ? candidate.documents.length : (uploadedFiles ? uploadedFiles.length : 0);
   const newCount = Array.isArray(uploadedFiles) ? uploadedFiles.length : 0;
 
   const fallbackFilePath = (!pdfUrl && Array.isArray(uploadedFiles) && uploadedFiles[0] && uploadedFiles[0].path)
     ? uploadedFiles[0].path
     : null;
-  const directLink = toAbsoluteUrl(pdfUrl || candidate.merged_dossier_pdf || fallbackFilePath, baseUrl);
+  const directPdfLink = toAbsoluteUrl(pdfUrl || candidate.merged_dossier_pdf || fallbackFilePath, baseUrl);
+  const crmLink = candidate.id ? toAbsoluteUrl(`/admin/leads/${candidate.id}`, baseUrl) : toAbsoluteUrl('/admin/leads', baseUrl);
+  const agentDetailLink = candidate.id ? toAbsoluteUrl(`/agent/candidates/${candidate.id}`, baseUrl) : toAbsoluteUrl('/agent/dashboard', baseUrl);
 
   let eventLabel = 'Portal Update';
-  let headerLine = `📄 *AGENT UPLOAD:* ${agencyName}`;
   if (eventType === 'createCandidate') {
-    eventLabel = newCount > 0 ? `New Candidate + ${newCount} file(s)` : 'New Candidate Intake';
-    headerLine = `📄 *AGENT UPLOAD:* ${agencyName} (${eventLabel})`;
+    eventLabel = newCount > 0 ? `New Candidate + ${newCount} File(s)` : 'New Candidate Intake';
   } else if (eventType === 'uploadCandidateDocuments') {
-    eventLabel = `Docs Uploaded (${newCount} new)`;
-    headerLine = `📄 *AGENT UPLOAD:* ${agencyName} (${eventLabel})`;
+    eventLabel = `Documents Uploaded (${newCount} new)`;
   } else if (eventType === 'mergeCandidateDocuments') {
-    eventLabel = 'Master PDF Compiled';
-    headerLine = `📑 *AGENT DOSSIER:* ${agencyName} (${eventLabel})`;
+    eventLabel = 'Master Dossier PDF Compiled';
   } else if (eventType === 'backout') {
-    eventLabel = 'URGENT BACKOUT';
-    headerLine = `🚨 *URGENT BACKOUT:* ${agencyName}`;
+    eventLabel = 'URGENT CANDIDATE BACKOUT';
   } else if (eventType === 'test') {
-    eventLabel = 'System Diagnostic Test';
-    headerLine = `✅ *NG GLOBAL ALERT TEST:* Multi-Channel Integration Active`;
+    eventLabel = 'Zoho Mail API Diagnostic Test';
   }
 
-  const candidateLine = `👤 *Candidate:* ${candId} ${candName} (${candPhone})`;
-  const jobLine = eventType === 'backout'
-    ? `💼 *Job:* ${jobLabel} → ${destination}`
-    : `💼 *Job:* ${jobLabel} → ${destination} | *Docs:* ${totalDocs} file(s)`;
-  const fourthLine = eventType === 'backout'
-    ? `⚠️ *Reason:* ${cleanTemplateParam(backoutReason || candidate.backout_reason || 'Candidate backed out')}`
-    : (directLink ? `📑 *Master PDF:* ${directLink}` : '📑 *Master PDF:* Not compiled yet');
+  const uploadedNames = Array.isArray(uploadedFiles) && uploadedFiles.length > 0
+    ? uploadedFiles.map(f => cleanText(f.label || f.originalName || f.filename)).filter(Boolean).join(', ')
+    : '';
 
-  const text = [headerLine, candidateLine, jobLine, fourthLine].join('\n');
-  const plainText = text.replace(/\*/g, '');
-
-  const subject = eventType === 'backout'
-    ? `[URGENT BACKOUT] ${candId} ${candName} (${agencyName})`
+  const adminSubject = eventType === 'backout'
+    ? `[URGENT BACKOUT] ${candId} ${candName} — ${agencyName}`
     : eventType === 'test'
-      ? '[NG Global] Automated Agent Alert System Test'
-      : `[Agent Upload] ${candId} ${candName} — ${jobLabel} (${agencyName})`;
+      ? '[NG Global] Zoho Mail Automated Alert System Test'
+      : `[Agent Update] ${candId} ${candName} (${eventLabel}) — ${agencyName}`;
 
-  const html = `
-    <div style="font-family: Arial, sans-serif; color: #0F172A; max-width: 600px; line-height: 1.55;">
-      <div style="background: #0F172A; color: #FFFFFF; padding: 14px 18px; border-radius: 10px 10px 0 0;">
-        <strong style="font-size: 15px;">NG Global Manpower — Automated Partner Alert</strong>
+  const agentSubject = eventType === 'backout'
+    ? `[Confirmation] Backout Recorded: ${candId} ${candName} — NG Global`
+    : `[Receipt] Candidate Update Submitted: ${candId} ${candName} — NG Global`;
+
+  const buildBodyHtml = ({ forAgent = false }) => {
+    const headerBg = eventType === 'backout' ? '#991B1B' : '#0F172A';
+    const headerTitle = forAgent
+      ? 'NG Global Manpower Services — Partner Submission Confirmation'
+      : 'NG Global Manpower Services — Partner Agent Alert';
+    const actionLink = forAgent ? agentDetailLink : crmLink;
+    const actionLabel = forAgent ? 'Open in Agent Portal' : 'Open Candidate in HR Portal';
+
+    return `
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #0F172A; max-width: 620px; margin: 0 auto; line-height: 1.55;">
+        <div style="background: ${headerBg}; color: #FFFFFF; padding: 16px 20px; border-radius: 10px 10px 0 0;">
+          <strong style="font-size: 15px; display: block;">${escapeHtml(headerTitle)}</strong>
+          <span style="font-size: 12px; color: #CBD5E1;">${escapeHtml(eventLabel)} &bull; ${escapeHtml(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))} IST</span>
+        </div>
+        <div style="border: 1px solid #E2E8F0; border-top: none; padding: 20px; border-radius: 0 0 10px 10px; background: #F8FAFC;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px;">
+            <tr><td style="padding: 6px 0; color: #475569; width: 145px;"><strong>Partner Agency</strong></td><td style="padding: 6px 0;">${escapeHtml(agencyName)}${agent.email ? ` (${escapeHtml(agent.email)})` : ''}</td></tr>
+            <tr><td style="padding: 6px 0; color: #475569;"><strong>Candidate</strong></td><td style="padding: 6px 0;"><strong>${escapeHtml(candId)}</strong> ${escapeHtml(candName)} (${escapeHtml(candPhone)})</td></tr>
+            <tr><td style="padding: 6px 0; color: #475569;"><strong>Job / Corridor</strong></td><td style="padding: 6px 0;">${escapeHtml(jobLabel)} &rarr; ${escapeHtml(destination)}</td></tr>
+            <tr><td style="padding: 6px 0; color: #475569;"><strong>Document Vault</strong></td><td style="padding: 6px 0;">${totalDocs} total file(s)${uploadedNames ? ` &bull; Latest: ${escapeHtml(uploadedNames)}` : ''}</td></tr>
+            ${eventType === 'backout'
+              ? `<tr><td style="padding: 6px 0; color: #B91C1C;"><strong>Backout Reason</strong></td><td style="padding: 6px 0; color: #B91C1C; font-weight: 700;">${escapeHtml(backoutReason || candidate.backout_reason || 'Candidate backed out')}</td></tr>`
+              : ''}
+          </table>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="${escapeHtml(actionLink)}" style="display: inline-block; background: #1D4ED8; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; margin-right: 8px;">${escapeHtml(actionLabel)}</a>
+            ${eventType !== 'backout' && directPdfLink
+              ? `<a href="${escapeHtml(directPdfLink)}" style="display: inline-block; background: #059669; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px;">Download Master PDF</a>`
+              : ''}
+          </div>
+          ${forAgent
+            ? `<p style="margin: 14px 0 0; font-size: 12px; color: #64748B;">This is an automated confirmation copy sent to your registered partner agency email. NG Global HR has been notified.</p>`
+            : `<p style="margin: 14px 0 0; font-size: 12px; color: #64748B;">Automated Zoho Mail notification from NG Global Portal (delivered via HTTPS API).</p>`}
+        </div>
       </div>
-      <div style="border: 1px solid #E2E8F0; border-top: none; padding: 18px; border-radius: 0 0 10px 10px; background: #F8FAFC;">
-        <p style="margin: 0 0 8px;"><strong>Event:</strong> ${escapeHtml(agencyName)} (${escapeHtml(eventLabel)})</p>
-        <p style="margin: 0 0 8px;"><strong>Candidate:</strong> ${escapeHtml(candId)} ${escapeHtml(candName)} (${escapeHtml(candPhone)})</p>
-        <p style="margin: 0 0 12px;"><strong>Job &amp; Vault:</strong> ${escapeHtml(jobLabel)} &rarr; ${escapeHtml(destination)} &bull; ${totalDocs} file(s)</p>
-        ${eventType === 'backout'
-          ? `<p style="margin: 0; color: #B91C1C;"><strong>Reason:</strong> ${escapeHtml(backoutReason || candidate.backout_reason || 'Candidate backed out')}</p>`
-          : (directLink
-            ? `<p style="margin: 0;"><a href="${escapeHtml(directLink)}" style="display: inline-block; background: #1D4ED8; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Master PDF Dossier</a></p>`
-            : `<p style="margin: 0; color: #64748B;">No Master Dossier PDF compiled yet.</p>`)
-        }
-      </div>
-    </div>
-  `.trim();
+    `.trim();
+  };
 
-  const templateParams = [
-    cleanTemplateParam(`${agencyName} (${eventLabel})`),
-    cleanTemplateParam(`${candId} ${candName} (${candPhone})`),
-    cleanTemplateParam(`${jobLabel} -> ${destination} | Docs: ${totalDocs}`),
-    cleanTemplateParam(
-      eventType === 'backout'
-        ? (backoutReason || candidate.backout_reason || 'Candidate backed out')
-        : (directLink || 'No PDF compiled yet')
-    )
-  ];
-
-  return { text, plainText, subject, html, templateParams, directLink };
+  return {
+    adminSubject,
+    agentSubject,
+    adminHtml: buildBodyHtml({ forAgent: false }),
+    agentHtml: buildBodyHtml({ forAgent: true }),
+    directPdfLink
+  };
 }
 
 async function resolveAttachment({ pdfUrl = null, uploadedFiles = [] }) {
@@ -203,7 +228,7 @@ async function resolveAttachment({ pdfUrl = null, uploadedFiles = [] }) {
       }
       if (absPath && fs.existsSync(absPath)) {
         const buffer = fs.readFileSync(absPath);
-        if (buffer.length > 0) {
+        if (buffer.length > 0 && buffer.length <= MAX_EMAIL_ATTACHMENT_BYTES) {
           return {
             filename: item.filename || path.basename(absPath),
             mime: item.mime || 'application/pdf',
@@ -212,204 +237,261 @@ async function resolveAttachment({ pdfUrl = null, uploadedFiles = [] }) {
         }
       }
     } catch {
-      // Fall back cleanly to text/link-only alert
+      // Fall back cleanly to email without attachment
     }
   }
   return null;
 }
 
-async function sendWhatsAppCloud(content) {
-  const wa = env.alerts && env.alerts.whatsapp ? env.alerts.whatsapp : {};
-  if (!wa.phoneNumberId || !wa.accessToken || !wa.to) {
-    return { channel: 'whatsapp', ok: false, skipped: true, reason: 'Not configured' };
+async function getAccessToken(forceRefresh = false) {
+  const zoho = getZohoCfg();
+  if (!zoho.clientId || !zoho.clientSecret || !zoho.refreshToken) {
+    return null;
   }
 
-  const endpoint = `https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(wa.phoneNumberId)}/messages`;
-  let payload;
-
-  if (wa.templateName) {
-    const templateObj = {
-      name: wa.templateName,
-      language: { code: wa.templateLang || 'en' }
-    };
-    if (wa.templateName !== 'hello_world') {
-      templateObj.components = [
-        {
-          type: 'body',
-          parameters: content.templateParams.map(text => ({ type: 'text', text }))
-        }
-      ];
-    }
-    payload = {
-      messaging_product: 'whatsapp',
-      to: wa.to,
-      type: 'template',
-      template: templateObj
-    };
-  } else {
-    payload = {
-      messaging_product: 'whatsapp',
-      recipient_type: 'individual',
-      to: wa.to,
-      type: 'text',
-      text: {
-        preview_url: false,
-        body: content.text
-      }
-    };
+  const sig = `${zoho.dc}:${zoho.clientId}:${zoho.refreshToken.slice(-8)}`;
+  if (!forceRefresh && _cachedToken && _tokenAuthSig === sig && Date.now() < _tokenExpiresAt - TOKEN_REFRESH_BUFFER_MS) {
+    return _cachedToken;
   }
+
+  const { accounts } = getDcEndpoints(zoho.dc);
+  const params = new URLSearchParams({
+    refresh_token: zoho.refreshToken,
+    client_id: zoho.clientId,
+    client_secret: zoho.clientSecret,
+    grant_type: 'refresh_token'
+  });
+
+  const res = await fetch(`${accounts}/oauth/v2/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString(),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  });
+
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json || !json.access_token) {
+    const errMsg = (json && (json.error_description || json.error)) || `HTTP ${res.status}`;
+    throw new Error(`Zoho OAuth token refresh failed: ${errMsg}`);
+  }
+
+  _cachedToken = json.access_token;
+  _tokenExpiresAt = Date.now() + ((Number(json.expires_in) || 3600) * 1000);
+  _tokenAuthSig = sig;
+  return _cachedToken;
+}
+
+async function resolveAccountInfo(accessToken) {
+  const zoho = getZohoCfg();
+  if (_cachedAccount && _cachedAccount.accountId && (!zoho.accountId || _cachedAccount.accountId === zoho.accountId)) {
+    return _cachedAccount;
+  }
+
+  const { mail } = getDcEndpoints(zoho.dc);
+  let accountId = zoho.accountId || '';
+  let primaryEmail = isValidEmail(zoho.fromEmail) ? zoho.fromEmail : '';
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(`${mail}/api/accounts`, {
+      method: 'GET',
+      headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const accounts = Array.isArray(json && json.data) ? json.data : [];
+      const chosen = accounts.find(a => accountId && String(a.accountId) === String(accountId))
+        || accounts.find(a => a && a.isDefaultAccount)
+        || accounts[0];
+      if (chosen) {
+        accountId = String(chosen.accountId || accountId);
+        if (isValidEmail(chosen.primaryEmailAddress)) {
+          primaryEmail = chosen.primaryEmailAddress;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[Alerts:Zoho] Account lookup note:', err.message);
+  }
+
+  if (!accountId) {
+    throw new Error('Could not resolve Zoho Mail accountId. Set ZOHO_ACCOUNT_ID in environment variables.');
+  }
+
+  _cachedAccount = { accountId, primaryEmail };
+  return _cachedAccount;
+}
+
+async function uploadZohoAttachment(accessToken, accountId, mailOrigin, attachment) {
+  if (!attachment || !attachment.buffer) return null;
+  try {
+    const form = new FormData();
+    form.append(
+      'attach',
+      new Blob([attachment.buffer], { type: attachment.mime || 'application/pdf' }),
+      attachment.filename || 'Master_Dossier.pdf'
+    );
+
+    const res = await fetch(`${mailOrigin}/api/accounts/${encodeURIComponent(accountId)}/messages/attachments?uploadType=multipart`, {
+      method: 'POST',
+      headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
+      body: form,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    const json = await res.json().catch(() => null);
+    const uploaded = Array.isArray(json && json.data) ? json.data[0] : (json && json.data);
+    if (!res.ok || !uploaded || !uploaded.storeName) {
+      console.warn(`[Alerts:Zoho] Attachment upload skipped (${res.status}):`, JSON.stringify(json || {}).slice(0, 220));
+      return null;
+    }
+
+    return {
+      storeName: uploaded.storeName,
+      name: uploaded.attachmentName || attachment.filename || 'Master_Dossier.pdf',
+      path: uploaded.attachmentPath
+    };
+  } catch (err) {
+    console.warn('[Alerts:Zoho] Attachment upload error:', err.message);
+    return null;
+  }
+}
+
+async function sendSingleZohoMessage({
+  accessToken,
+  accountId,
+  mailOrigin,
+  fromAddress,
+  fallbackFromAddress,
+  toAddress,
+  subject,
+  html,
+  attachments = null
+}) {
+  const sendWith = async (sender, token) => {
+    const payload = {
+      fromAddress: sender,
+      toAddress,
+      subject,
+      content: html,
+      mailFormat: 'html'
+    };
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      payload.attachments = attachments;
+    }
+
+    const res = await fetch(`${mailOrigin}/api/accounts/${encodeURIComponent(accountId)}/messages`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${wa.accessToken}`,
+        Authorization: `Zoho-oauthtoken ${token}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
-    const bodyText = await res.text();
-    if (!res.ok) {
-      console.warn(`[Alerts:WhatsApp] Delivery failed (${res.status}):`, bodyText.slice(0, 300));
-      return { channel: 'whatsapp', ok: false, status: res.status, error: bodyText.slice(0, 220) };
-    }
-    return { channel: 'whatsapp', ok: true, status: res.status };
-  } catch (err) {
-    console.warn('[Alerts:WhatsApp] Error:', err.message);
-    return { channel: 'whatsapp', ok: false, error: err.message };
-  }
-}
+    const text = await res.text();
+    return { ok: res.ok, status: res.status, text };
+  };
 
-async function sendTelegram(content, attachment = null) {
-  const tg = env.alerts && env.alerts.telegram ? env.alerts.telegram : {};
-  if (!tg.botToken || !tg.chatId) {
-    return { channel: 'telegram', ok: false, skipped: true, reason: 'Not configured' };
+  let activeToken = accessToken;
+  let result = await sendWith(fromAddress, activeToken);
+
+  if (!result.ok && result.status === 401) {
+    activeToken = await getAccessToken(true);
+    result = await sendWith(fromAddress, activeToken);
   }
 
-  const baseApi = `https://api.telegram.org/bot${tg.botToken}`;
-  try {
-    let res;
-    if (attachment && attachment.buffer && attachment.buffer.length <= MAX_TELEGRAM_FILE_BYTES) {
-      const form = new FormData();
-      form.append('chat_id', tg.chatId);
-      form.append('caption', content.plainText.slice(0, 1024));
-      form.append(
-        'document',
-        new Blob([attachment.buffer], { type: attachment.mime || 'application/pdf' }),
-        attachment.filename || 'Master_Dossier.pdf'
-      );
-      res = await fetch(`${baseApi}/sendDocument`, {
-        method: 'POST',
-        body: form,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      });
-    } else {
-      res = await fetch(`${baseApi}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: tg.chatId,
-          text: content.plainText,
-          disable_web_page_preview: true
-        }),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      });
-    }
-
-    const bodyText = await res.text();
-    if (!res.ok) {
-      console.warn(`[Alerts:Telegram] Delivery failed (${res.status}):`, bodyText.slice(0, 300));
-      return { channel: 'telegram', ok: false, status: res.status, error: bodyText.slice(0, 220) };
-    }
-    return { channel: 'telegram', ok: true, status: res.status };
-  } catch (err) {
-    console.warn('[Alerts:Telegram] Error:', err.message);
-    return { channel: 'telegram', ok: false, error: err.message };
-  }
-}
-
-function getGmailTransporter() {
-  const gm = env.alerts && env.alerts.gmail ? env.alerts.gmail : {};
-  if (!gm.user || !gm.appPassword) return null;
-  const sig = `${gm.user}:${gm.appPassword.slice(0, 4)}:${gm.appPassword.length}`;
-  if (_mailTransporter && _mailAuthSig === sig) {
-    return _mailTransporter;
-  }
-  _mailTransporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
-    auth: {
-      user: gm.user,
-      pass: gm.appPassword
-    }
-  });
-  _mailAuthSig = sig;
-  return _mailTransporter;
-}
-
-async function sendGmail(content, attachment = null) {
-  const gm = env.alerts && env.alerts.gmail ? env.alerts.gmail : {};
-  if (!gm.user || !gm.appPassword || !gm.to) {
-    return { channel: 'gmail', ok: false, skipped: true, reason: 'Not configured' };
+  // If custom ZOHO_FROM_EMAIL is not yet a verified alias, fall back to primary mailbox address
+  if (!result.ok && fallbackFromAddress && fromAddress.toLowerCase() !== fallbackFromAddress.toLowerCase()) {
+    console.warn(`[Alerts:Zoho] Sender "${fromAddress}" rejected (${result.status}); retrying with verified "${fallbackFromAddress}".`);
+    result = await sendWith(fallbackFromAddress, activeToken);
   }
 
-  const transporter = getGmailTransporter();
-  if (!transporter) {
-    return { channel: 'gmail', ok: false, skipped: true, reason: 'Transporter unavailable' };
+  if (!result.ok) {
+    throw new Error(`Zoho send failed (${result.status}): ${result.text.slice(0, 220)}`);
   }
-
-  try {
-    const mailOptions = {
-      from: `"NG Global Manpower Alerts" <${gm.user}>`,
-      to: gm.to,
-      subject: content.subject,
-      text: content.plainText,
-      html: content.html
-    };
-
-    if (attachment && attachment.buffer && attachment.buffer.length <= MAX_GMAIL_ATTACHMENT_BYTES) {
-      mailOptions.attachments = [
-        {
-          filename: attachment.filename || 'Master_Dossier.pdf',
-          content: attachment.buffer,
-          contentType: attachment.mime || 'application/pdf'
-        }
-      ];
-    }
-
-    await transporter.sendMail(mailOptions);
-    return { channel: 'gmail', ok: true };
-  } catch (err) {
-    console.warn('[Alerts:Gmail] Error:', err.message);
-    return { channel: 'gmail', ok: false, error: err.message };
-  }
+  return result;
 }
 
 async function dispatchAgentAlert(payload = {}) {
   const status = getChannelStatus();
-  if (!status.whatsapp.enabled && !status.telegram.enabled && !status.gmail.enabled) {
+  if (!status.zoho.enabled) {
     return [];
   }
 
+  const zoho = getZohoCfg();
+  const { mail: mailOrigin } = getDcEndpoints(zoho.dc);
+
   try {
-    const content = buildAlertContent(payload);
-    const needFileAttachment = Boolean(status.telegram.enabled || status.gmail.enabled);
-    const attachment = (needFileAttachment && payload.eventType !== 'backout' && payload.eventType !== 'test')
-      ? await resolveAttachment({ pdfUrl: payload.pdfUrl || (payload.candidate && payload.candidate.merged_dossier_pdf), uploadedFiles: payload.uploadedFiles })
+    const accessToken = await getAccessToken();
+    if (!accessToken) return [];
+
+    const accountInfo = await resolveAccountInfo(accessToken);
+    const primaryFrom = accountInfo.primaryEmail || zoho.fromEmail || 'omkars@ngglobalmp.in';
+    const preferredFrom = isValidEmail(zoho.fromEmail) ? zoho.fromEmail : primaryFrom;
+
+    const content = buildEmailAlertContent(payload);
+    const attachment = (payload.eventType !== 'backout' && payload.eventType !== 'test')
+      ? await resolveAttachment({
+          pdfUrl: payload.pdfUrl || (payload.candidate && payload.candidate.merged_dossier_pdf),
+          uploadedFiles: payload.uploadedFiles
+        })
       : null;
 
-    const settled = await Promise.allSettled([
-      sendWhatsAppCloud(content),
-      sendTelegram(content, attachment),
-      sendGmail(content, attachment)
-    ]);
+    const zohoAttachment = attachment
+      ? await uploadZohoAttachment(accessToken, accountInfo.accountId, mailOrigin, attachment)
+      : null;
+    const attachmentList = zohoAttachment ? [zohoAttachment] : null;
 
-    return settled.map(item => (item.status === 'fulfilled' ? item.value : { ok: false, error: item.reason && item.reason.message }));
+    const adminRecipients = dedupeEmails(zoho.adminEmails || []);
+    const agentEmailRaw = payload.agent && isValidEmail(payload.agent.email) ? payload.agent.email.trim() : null;
+    const adminLower = new Set(adminRecipients.map(e => e.toLowerCase()));
+    const partnerRecipient = (agentEmailRaw && !adminLower.has(agentEmailRaw.toLowerCase())) ? agentEmailRaw : null;
+
+    const jobs = [];
+    if (adminRecipients.length > 0) {
+      jobs.push(
+        sendSingleZohoMessage({
+          accessToken,
+          accountId: accountInfo.accountId,
+          mailOrigin,
+          fromAddress: preferredFrom,
+          fallbackFromAddress: primaryFrom,
+          toAddress: adminRecipients.join(','),
+          subject: content.adminSubject,
+          html: content.adminHtml,
+          attachments: attachmentList
+        }).then(() => ({ target: 'admin', ok: true, recipients: adminRecipients }))
+          .catch(err => ({ target: 'admin', ok: false, recipients: adminRecipients, error: err.message }))
+      );
+    }
+
+    if (partnerRecipient) {
+      jobs.push(
+        sendSingleZohoMessage({
+          accessToken,
+          accountId: accountInfo.accountId,
+          mailOrigin,
+          fromAddress: preferredFrom,
+          fallbackFromAddress: primaryFrom,
+          toAddress: partnerRecipient,
+          subject: content.agentSubject,
+          html: content.agentHtml,
+          attachments: attachmentList
+        }).then(() => ({ target: 'agent', ok: true, recipients: [partnerRecipient] }))
+          .catch(err => ({ target: 'agent', ok: false, recipients: [partnerRecipient], error: err.message }))
+      );
+    }
+
+    const results = await Promise.all(jobs);
+    results.forEach(r => {
+      if (!r.ok) {
+        console.warn(`[Alerts:Zoho] Delivery to ${r.target} (${r.recipients.join(',')}) failed:`, r.error);
+      }
+    });
+    return results;
   } catch (err) {
-    console.warn('[Alerts] Dispatch notice:', err.message);
-    return [];
+    console.warn('[Alerts:Zoho] Dispatch error:', err.message);
+    return [{ target: 'zoho_mail', ok: false, error: err.message }];
   }
 }
 
@@ -422,7 +504,7 @@ async function sendTestAlert(baseUrl = 'https://ngglobalmp.in') {
       full_name: 'Test Candidate Check',
       phone: '+91 89289 39343',
       job_code: 'NG-TEST-001',
-      job_title: 'System Verification',
+      job_title: 'Zoho Mail API Verification',
       destination: 'All Corridors',
       documents: []
     },
@@ -432,17 +514,16 @@ async function sendTestAlert(baseUrl = 'https://ngglobalmp.in') {
 }
 
 function resetAlertServiceForTests() {
-  _mailTransporter = null;
-  _mailAuthSig = '';
+  _cachedToken = null;
+  _tokenExpiresAt = 0;
+  _tokenAuthSig = '';
+  _cachedAccount = null;
 }
 
 module.exports = {
   getChannelStatus,
   resolveBaseUrl,
-  buildAlertContent,
-  sendWhatsAppCloud,
-  sendTelegram,
-  sendGmail,
+  buildEmailAlertContent,
   dispatchAgentAlert,
   sendTestAlert,
   resetAlertServiceForTests

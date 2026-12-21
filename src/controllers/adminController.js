@@ -226,18 +226,20 @@ const adminController = {
     }
   },
 
-  // Diagnostic: Trigger 1-Click Test Alert Across Active Env Channels
+  // Diagnostic: Trigger 1-Click Test Email via Zoho Mail API
   async sendTestAlerts(req, res, next) {
     try {
       const results = await alertService.sendTestAlert(alertService.resolveBaseUrl(req));
       if (!results || results.length === 0) {
-        return res.redirect(`/admin/settings?alertTest=${encodeURIComponent('No alert channels are configured in Render environment variables yet.')}`);
+        return res.redirect(`/admin/settings?alertTest=${encodeURIComponent('Zoho Mail API is not configured in Render environment variables yet.')}`);
       }
       const summary = results
         .map(r => {
           if (!r) return null;
-          if (r.skipped) return `${r.channel}: skipped`;
-          return r.ok ? `${r.channel}: OK` : `${r.channel}: FAILED (${r.error || r.status || 'error'})`;
+          const dest = Array.isArray(r.recipients) ? r.recipients.join(', ') : '';
+          return r.ok
+            ? `Zoho Email (${dest || r.target}): OK`
+            : `Zoho Email (${dest || r.target}): FAILED (${r.error || 'error'})`;
         })
         .filter(Boolean)
         .join(' | ');
