@@ -288,8 +288,9 @@ async function resolveAccountInfo(accessToken) {
   }
 
   const { mail } = getDcEndpoints(zoho.dc);
-  let accountId = zoho.accountId || '';
-  let primaryEmail = isValidEmail(zoho.fromEmail) ? zoho.fromEmail : '';
+  let accountId = '';
+  let primaryEmail = '';
+  const desiredFromLower = isValidEmail(zoho.fromEmail) ? zoho.fromEmail.toLowerCase() : '';
 
   try {
     const res = await fetch(`${mail}/api/accounts`, {
@@ -300,11 +301,16 @@ async function resolveAccountInfo(accessToken) {
     if (res.ok) {
       const json = await res.json();
       const accounts = Array.isArray(json && json.data) ? json.data : [];
-      const chosen = accounts.find(a => accountId && String(a.accountId) === String(accountId))
+      const chosen = accounts.find(a => desiredFromLower && (
+          String(a.primaryEmailAddress || '').toLowerCase() === desiredFromLower ||
+          (Array.isArray(a.emailAddress) && a.emailAddress.some(e => String(e && e.mailId || '').toLowerCase() === desiredFromLower)) ||
+          (Array.isArray(a.sendMailDetails) && a.sendMailDetails.some(s => String(s && s.fromAddress || '').toLowerCase() === desiredFromLower))
+        ))
+        || accounts.find(a => zoho.accountId && String(a.accountId) === String(zoho.accountId))
         || accounts.find(a => a && a.isDefaultAccount)
         || accounts[0];
       if (chosen) {
-        accountId = String(chosen.accountId || accountId);
+        accountId = String(chosen.accountId || '');
         if (isValidEmail(chosen.primaryEmailAddress)) {
           primaryEmail = chosen.primaryEmailAddress;
         }
@@ -314,6 +320,9 @@ async function resolveAccountInfo(accessToken) {
     console.warn('[Alerts:Zoho] Account lookup note:', err.message);
   }
 
+  if (!accountId && zoho.accountId) {
+    accountId = zoho.accountId;
+  }
   if (!accountId) {
     throw new Error('Could not resolve Zoho Mail accountId. Set ZOHO_ACCOUNT_ID in environment variables.');
   }
@@ -426,7 +435,7 @@ async function dispatchAgentAlert(payload = {}) {
     if (!accessToken) return [];
 
     const accountInfo = await resolveAccountInfo(accessToken);
-    const primaryFrom = accountInfo.primaryEmail || zoho.fromEmail || 'omkars@ngglobalmp.in';
+    const primaryFrom = accountInfo.primaryEmail || zoho.fromEmail || 'alerts@ngglobalmp.in';
     const preferredFrom = isValidEmail(zoho.fromEmail) ? zoho.fromEmail : primaryFrom;
 
     const content = buildEmailAlertContent(payload);

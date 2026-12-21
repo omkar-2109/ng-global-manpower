@@ -45,8 +45,9 @@ const bootstrapPromise = (async () => {
   jobService.invalidateCache();
   _bootstrapped = true;
 
-  // Non-blocking cloud backup check for any committed/local job banners not yet mirrored in Supabase Storage
+  // Non-blocking cloud backup check for any committed/local job banners or candidate documents not yet mirrored in Supabase Storage
   documentService.backupLocalJobBannersToStorage(db.jobs.all()).catch(() => {});
+  documentService.backupLocalCandidateFilesToStorage(db.leads.all()).catch(() => {});
 })();
 
 app.use((req, res, next) => {
@@ -179,6 +180,9 @@ app.use((req, res, next) => {
   } catch (err) {
     res.locals.tickerJobs = [];
   }
+  if (req.originalUrl && req.originalUrl.startsWith('/admin')) {
+    res.locals.syncDiagnostics = db.getSyncDiagnostics();
+  }
   next();
 });
 
@@ -192,7 +196,8 @@ app.get(['/health', '/ping', '/api/v1/health', '/api/v1/ping'], (req, res) => {
     timestamp: new Date().toISOString(),
     service: env.appName,
     environment: env.nodeEnv,
-    keepAlive: keepAliveService.getStatus()
+    keepAlive: keepAliveService.getStatus(),
+    supabase: db.getSyncDiagnostics()
   });
 });
 

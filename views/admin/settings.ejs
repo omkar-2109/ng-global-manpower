@@ -17,9 +17,16 @@
   <% } %>
 
   <% if (typeof alertTestSummary !== 'undefined' && alertTestSummary) { %>
-    <div class="admin-alert <%= alertTestSummary.includes('FAILED') || alertTestSummary.includes('No alert channels') ? 'admin-alert-purple' : 'admin-alert-success' %>" style="max-width: 750px;">
+    <div class="admin-alert <%= alertTestSummary.includes('FAILED') || alertTestSummary.includes('No alert channels') || alertTestSummary.includes('not configured') ? 'admin-alert-purple' : 'admin-alert-success' %>" style="max-width: 750px;">
       <i class="fa-solid fa-paper-plane"></i>
       <span><strong>Alert Diagnostic Result:</strong> <%= alertTestSummary %></span>
+    </div>
+  <% } %>
+
+  <% if (typeof syncResult !== 'undefined' && syncResult) { %>
+    <div class="admin-alert <%= syncResult.includes('partial') || syncResult.includes('failed') ? 'admin-alert-purple' : 'admin-alert-success' %>" style="max-width: 750px;">
+      <i class="fa-solid fa-database"></i>
+      <span><%= syncResult %></span>
     </div>
   <% } %>
 
@@ -114,6 +121,53 @@
             Set <code>ZOHO_CLIENT_ID</code>, <code>ZOHO_CLIENT_SECRET</code>, <code>ZOHO_REFRESH_TOKEN</code>, and <code>ALERT_EMAIL_TO</code> in Render Environment Variables.
           <% } %>
         </div>
+      </div>
+    </div>
+
+    <!-- Supabase Cloud Sync & Storage Health Diagnostics -->
+    <% const sDiag = (typeof syncDiagnostics !== 'undefined' && syncDiagnostics) ? syncDiagnostics : { enabled: false, keyMode: 'missing', tables: {}, storage: {} }; %>
+    <div id="supabase-diagnostics" class="card-panel" style="margin-top: 22px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.05rem; color: var(--admin-navy);">
+            <i class="fa-solid fa-database" style="color: var(--admin-blue); margin-right: 6px;"></i> Supabase Cloud Sync &amp; Storage Diagnostics
+          </h3>
+          <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--admin-text-muted);">
+            Key mode: <strong><%= sDiag.keyMode %></strong> &bull; Storage bucket: <code><%= (sDiag.storage && sDiag.storage.bucket) || 'ng-uploads' %></code> (<%= sDiag.storage && sDiag.storage.ok ? 'Accessible' : 'Error / Unverified' %>)
+          </p>
+        </div>
+        <form action="/admin/settings/sync-supabase" method="POST" style="margin: 0;">
+          <button type="submit" class="btn-admin btn-admin-secondary" style="white-space: nowrap;">
+            <i class="fa-solid fa-arrows-rotate" style="color: var(--admin-blue);"></i>
+            <span>Sync All to Supabase Now</span>
+          </button>
+        </form>
+      </div>
+
+      <% if (sDiag.lastWriteError) { %>
+        <div style="margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 0.8rem;">
+          <strong>Last Write Error (<code><%= sDiag.lastWriteError.table %></code>, HTTP <%= sDiag.lastWriteError.status %>):</strong> <%= sDiag.lastWriteError.error %>
+        </div>
+      <% } %>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+        <% ['users', 'agents', 'jobs', 'leads', 'notifications', 'settings'].forEach(tbl => { %>
+          <% const tInfo = (sDiag.tables && sDiag.tables[tbl]) || { ok: null, remoteCount: null, localCount: 0, error: null }; %>
+          <div style="padding: 10px 12px; border: 1px solid var(--admin-border); border-radius: 8px; background: #F8FAFC;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <strong style="font-size: 0.84rem; color: var(--admin-navy);"><%= tbl %></strong>
+              <span class="status-badge <%= tInfo.ok === true ? 'placed' : '' %>" style="<%= tInfo.ok === true ? '' : 'background: #FEF2F2; color: #991B1B;' %>">
+                <%= tInfo.ok === true ? 'Synced' : (tInfo.ok === false ? 'Error' : 'Pending') %>
+              </span>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--admin-text-muted);">
+              Local: <strong><%= tInfo.localCount ?? '-' %></strong> &bull; Cloud: <strong><%= tInfo.remoteCount ?? '-' %></strong>
+              <% if (tInfo.error) { %>
+                <div style="color: #B91C1C; margin-top: 4px;"><%= tInfo.error %></div>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
       </div>
     </div>
   </div>

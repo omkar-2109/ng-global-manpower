@@ -1025,6 +1025,40 @@ const documentService = {
     }
   },
 
+  async backupLocalCandidateFilesToStorage(leads = []) {
+    if (!supabaseService.isEnabled()) return 0;
+    try {
+      const folderSet = new Set();
+      for (const lead of leads || []) {
+        const docs = Array.isArray(lead && lead.documents) ? lead.documents : [];
+        for (const doc of docs) {
+          const rel = getStorageKeyFromUrl(doc && doc.path);
+          if (rel && rel.startsWith('candidates/')) folderSet.add(rel);
+        }
+        const pdfRel = getStorageKeyFromUrl(lead && lead.merged_dossier_pdf);
+        if (pdfRel && pdfRel.startsWith('candidates/')) folderSet.add(pdfRel);
+      }
+
+      let backedUp = 0;
+      for (const rel of folderSet) {
+        const absPath = path.resolve(PUBLIC_UPLOADS_ROOT, rel);
+        if (!absPath.startsWith(PUBLIC_UPLOADS_ROOT) || !fs.existsSync(absPath)) continue;
+        const remote = await supabaseService.downloadStorageFile(rel);
+        if (remote && remote.buffer) continue;
+        const ext = path.extname(absPath).toLowerCase();
+        const mime = ext === '.pdf' ? 'application/pdf' : (ext === '.png' ? 'image/png' : 'image/jpeg');
+        const ok = await supabaseService.uploadStorageFile(rel, fs.readFileSync(absPath), mime);
+        if (ok) backedUp++;
+      }
+      if (backedUp > 0) {
+        console.log(`[Supabase Storage] Backed up ${backedUp} candidate document(s) into ${supabaseService.getBucket()}/candidates.`);
+      }
+      return backedUp;
+    } catch {
+      return 0;
+    }
+  },
+
   deleteJobGraphicFile(graphicUrl) {
     try {
       const storageKey = getStorageKeyFromUrl(graphicUrl);

@@ -6,7 +6,8 @@ const leadController = {
   // Public API to submit lead from wizard, quick apply, or full job application form
   async submitLead(req, res, next) {
     try {
-      const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+      const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+      const clientIp = String(Array.isArray(rawIp) ? rawIp[0] : rawIp).split(',')[0].trim().slice(0, 80);
       const payload = { ...req.body };
 
       // Normalize consent checkbox values from JSON or multipart/form-data

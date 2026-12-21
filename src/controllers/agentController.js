@@ -458,19 +458,25 @@ const agentController = {
   // Public candidate submission via Agent Landing Page
   async handlePublicCandidateApplication(req, res, next) {
     try {
+      await db.ensureFresh({ minIntervalMs: 10000 }).catch(() => {});
       const { username } = req.params;
       const agent = Agent.findByUsername(username);
       if (!agent || agent.status !== 'active') {
         return res.status(404).json({ success: false, message: 'Agent partner not active.' });
       }
 
-      const { full_name, phone, trade, city, experience } = req.body;
+      const full_name = String(req.body.full_name || '').trim();
+      const phone = String(req.body.phone || '').trim();
+      if (!full_name || !phone) {
+        return res.status(400).json({ success: false, message: 'Full Name and Phone number are required.' });
+      }
+      const { trade, city, experience } = req.body;
       const candidate = Lead.create({
         full_name,
         phone,
-        trade: trade || 'General Trade',
-        city: city || 'Not Specified',
-        experience: experience || '1 to 2 Years',
+        trade: (trade || 'General Trade').trim(),
+        city: (city || 'Not Specified').trim(),
+        experience: (experience || '1 to 2 Years').trim(),
         source: 'agent_public_profile',
         agent_id: agent.id,
         agent_username: agent.username,
@@ -479,7 +485,23 @@ const agentController = {
       });
 
       Agent.incrementCandidateCount(agent.id);
+      Notification.create({
+        type: 'new_confirmed_candidate',
+        title: `New Partner Page Application: ${candidate.full_name}`,
+        message: `Candidate ${candidate.full_name} (${candidate.trade}) applied via partner page ${agent.agency_name}.`,
+        lead_id: candidate.id,
+        agent_id: agent.id,
+        agent_name: agent.agency_name,
+        priority: 'high'
+      });
       await db.flushCloudWrites();
+      alertService.dispatchAgentAlert({
+        eventType: 'createCandidate',
+        agent,
+        candidate,
+        uploadedFiles: [],
+        baseUrl: alertService.resolveBaseUrl(req)
+      }).catch(() => {});
 
       if (req.xhr || req.headers.accept?.includes('json')) {
         return res.json({ success: true, message: 'Application submitted directly to partner agent.' });

@@ -162,3 +162,26 @@
   </script>
 
   <%- include('./currency-converter-modal') %>
+
+  <% if (typeof syncDiagnostics !== 'undefined' && syncDiagnostics && syncDiagnostics.hasWarnings) { %>
+    <div style="max-width: 1360px; margin: 12px auto 0; padding: 0 24px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem;">
+        <div>
+          <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i>
+          <strong>Supabase Persistence Alert:</strong>
+          <% if (!syncDiagnostics.enabled) { %>
+            <code>SUPABASE_URL</code> / key is not configured — data is stored locally only and will reset on Render redeploy.
+          <% } else if (syncDiagnostics.keyMode === 'anon') { %>
+            Using <code>anon</code> key instead of <code>SUPABASE_SERVICE_ROLE_KEY</code> — some tables or <code>ng-uploads</code> storage may be blocked by RLS.
+          <% } else if (syncDiagnostics.lastWriteError) { %>
+            Last write to <code><%= syncDiagnostics.lastWriteError.table %></code> failed (<%= syncDiagnostics.lastWriteError.status %>): <%= syncDiagnostics.lastWriteError.error %>
+          <% } else { %>
+            One or more Supabase tables/storage checks reported an error. Run <code>supabase_setup.sql</code> in Supabase SQL Editor.
+          <% } %>
+        </div>
+        <a href="/admin/settings#supabase-diagnostics" class="btn-admin btn-admin-secondary" style="padding: 5px 12px; font-size: 0.78rem; border-color: #FCA5A5; color: #991B1B; background: #FFFFFF;">
+          Inspect Cloud Sync
+        </a>
+      </div>
+    </div>
+  <% } %>

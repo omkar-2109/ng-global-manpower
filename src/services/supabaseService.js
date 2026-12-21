@@ -1,7 +1,8 @@
 const env = require('../config/env');
 
-const REQUEST_TIMEOUT_MS = 10000;
+const REQUEST_TIMEOUT_MS = 20000;
 const MAX_COLUMN_RETRIES = 25;
+const TRANSIENT_MAX_RETRIES = 3;
 const NULLABLE_TIMESTAMPS = ['consent_at', 'backed_out_at', 'read_at', 'created_at', 'updated_at'];
 const UNIQUE_CONFLICT_BY_TABLE = {
   users: 'email',
@@ -59,6 +60,13 @@ let _lastSyncAt = 0;
 let _inFlightSync = null;
 let _bucketReady = false;
 let _onSyncCallbacks = [];
+const _diagnostics = {
+  lastSyncAt: null,
+  lastSyncOk: null,
+  tables: {},
+  storage: { ok: null, error: null, bucket: 'ng-uploads' },
+  lastWriteError: null
+};
 
 const supabaseService = {
   getKey() {
@@ -124,11 +132,14 @@ const supabaseService = {
     return payload;
   },
 
-  // Execute POST/PATCH write with automatic stripping of schema-mismatched columns
+  // Execute POST/PATCH write with transient retries + stripping of schema-mismatched columns
   async sendWriteRequest(url, method, extraHeaders, data, contextLabel) {
     const payload = this.sanitizePayload(data);
-    try {
-      for (let attempt = 0; attempt <= MAX_COLUMN_RETRIES; attempt++) {
+    let colRetries = 0;
+    let transientRetries = 0;
+
+    while (colRetries <= MAX_COLUMN_RETRIES && transientRetries < TRANSIENT_MAX_RETRIES) {
+      try {
         const res = await fetch(url, {
           method,
           headers: {
@@ -138,43 +149,102 @@ const supabaseService = {
           body: JSON.stringify(payload),
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
         });
-        if (res.ok) return { ok: true, status: res.status };
+        if (res.ok) {
+          if (_diagnostics.lastWriteError && contextLabel.includes(_diagnostics.lastWriteError.table)) {
+            _diagnostics.lastWriteError = null;
+          }
+          return { ok: true, status: res.status };
+        }
 
         const errText = await res.text();
         const colMatch = errText.match(/Could not find the '([^']+)' column/i);
         if (colMatch && colMatch[1] && payload[colMatch[1]] !== undefined) {
           delete payload[colMatch[1]];
+          colRetries++;
           continue;
         }
+
+        if ((res.status === 408 || res.status === 429 || res.status >= 500) && transientRetries + 1 < TRANSIENT_MAX_RETRIES) {
+          transientRetries++;
+          await new Promise(r => setTimeout(r, 400 * transientRetries));
+          continue;
+        }
+
         console.warn(`[Supabase] ${contextLabel} failed (${res.status}):`, errText.slice(0, 300));
+        _diagnostics.lastWriteError = {
+          table: (contextLabel.match(/\b(users|agents|jobs|leads|notifications|settings)\b/i) || ['unknown'])[0],
+          status: res.status,
+          error: errText.slice(0, 220),
+          at: new Date().toISOString()
+        };
         return { ok: false, status: res.status, error: errText };
+      } catch (err) {
+        transientRetries++;
+        if (transientRetries < TRANSIENT_MAX_RETRIES) {
+          await new Promise(r => setTimeout(r, 400 * transientRetries));
+          continue;
+        }
+        console.warn(`[Supabase] ${contextLabel} error:`, err.message);
+        _diagnostics.lastWriteError = {
+          table: (contextLabel.match(/\b(users|agents|jobs|leads|notifications|settings)\b/i) || ['unknown'])[0],
+          status: 0,
+          error: err.message,
+          at: new Date().toISOString()
+        };
+        return { ok: false, status: 0, error: err.message };
       }
-      console.warn(`[Supabase] ${contextLabel} failed after ${MAX_COLUMN_RETRIES} column fallback retries.`);
-      return { ok: false, status: 400, error: 'Too many unknown columns' };
-    } catch (err) {
-      console.warn(`[Supabase] ${contextLabel} error:`, err.message);
-      return { ok: false, status: 0, error: err.message };
     }
+
+    console.warn(`[Supabase] ${contextLabel} exceeded retries.`);
+    return { ok: false, status: 400, error: 'Exceeded retries' };
   },
 
-  // Fetch all rows from a Supabase table ordered stably by id
+  // Fetch all rows from a Supabase table cleanly with 1000-row pagination + retry
   async fetchTable(table) {
     if (!this.isEnabled()) return null;
-    try {
-      const orderCol = table === 'settings' ? 'key.asc' : 'id.asc';
-      const url = `${this.getBaseUrl()}/${table}?select=*&order=${orderCol}`;
-      const res = await fetch(url, { headers: this.getHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-      if (!res.ok) {
-        const errorText = await res.text();
-        console.warn(`[Supabase] Table ${table} fetch returned status ${res.status}:`, errorText.slice(0, 300));
+    const orderCol = table === 'settings' ? 'key.asc' : 'id.asc';
+    const pageSize = 1000;
+    const allRows = [];
+    let offset = 0;
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        allRows.length = 0;
+        offset = 0;
+        while (true) {
+          const url = `${this.getBaseUrl()}/${table}?select=*&order=${orderCol}&limit=${pageSize}&offset=${offset}`;
+          const res = await fetch(url, { headers: this.getHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+          if (!res.ok) {
+            const errorText = await res.text();
+            if ((res.status === 408 || res.status === 429 || res.status >= 500) && attempt < 2) {
+              throw new Error(`HTTP ${res.status}: ${errorText.slice(0, 150)}`);
+            }
+            console.warn(`[Supabase] Table ${table} fetch returned status ${res.status}:`, errorText.slice(0, 300));
+            _diagnostics.tables[table] = { ok: false, remoteCount: null, error: `HTTP ${res.status}: ${errorText.slice(0, 160)}` };
+            return null;
+          }
+          const page = await res.json();
+          if (!Array.isArray(page)) {
+            _diagnostics.tables[table] = { ok: false, remoteCount: null, error: 'Non-array response' };
+            return null;
+          }
+          allRows.push(...page);
+          if (page.length < pageSize) break;
+          offset += pageSize;
+        }
+        _diagnostics.tables[table] = { ok: true, remoteCount: allRows.length, error: null };
+        return allRows;
+      } catch (err) {
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 500));
+          continue;
+        }
+        console.warn(`[Supabase] Table ${table} fetch error:`, err.message);
+        _diagnostics.tables[table] = { ok: false, remoteCount: null, error: err.message };
         return null;
       }
-      const data = await res.json();
-      return Array.isArray(data) ? data : null;
-    } catch (err) {
-      console.warn(`[Supabase] Table ${table} fetch error:`, err.message);
-      return null;
     }
+    return null;
   },
 
   // Push / Upsert full record cleanly (falls back to unique column on 409 ID drift)
@@ -548,13 +618,81 @@ const supabaseService = {
           `[Supabase] Startup sync complete: ${store.users.length} users, ${store.agents.length} agents, ` +
           `${store.jobs.length} jobs, ${store.leads.length} leads, ${store.notifications.length} notifications.`
         );
+        const bucketOk = await this.ensureBucketExists().catch(() => false);
+        const storageProbe = await this.listStorageObjects('job-banners');
+        _diagnostics.storage = {
+          ok: Boolean(storageProbe !== null || bucketOk),
+          error: storageProbe === null ? 'Storage list unavailable (check SUPABASE_SERVICE_ROLE_KEY or storage.objects RLS)' : null,
+          bucket: this.getBucket()
+        };
       }
-      _lastSyncAt = Date.now();
-      return true;
+
+      const allTablesOk = changed.every(Boolean) && settingsSynced;
+      _diagnostics.lastSyncAt = new Date().toISOString();
+      _diagnostics.lastSyncOk = allTablesOk;
+      if (allTablesOk) {
+        _lastSyncAt = Date.now();
+      }
+      return allTablesOk;
     } catch (err) {
       console.warn('[Supabase] Synchronization notice:', err.message);
+      _diagnostics.lastSyncAt = new Date().toISOString();
+      _diagnostics.lastSyncOk = false;
       return false;
     }
+  },
+
+  async pushAllLocalToCloud(store, persistFn) {
+    if (!this.isEnabled()) {
+      return { ok: false, error: 'Supabase credentials not configured' };
+    }
+    const tables = ['users', 'agents', 'jobs', 'leads', 'notifications'];
+    let pushed = 0;
+    let failed = 0;
+    for (const table of tables) {
+      const rows = Array.isArray(store[table]) ? store[table] : [];
+      for (const row of rows) {
+        const ok = await this.pushRecord(table, row);
+        if (ok) pushed++;
+        else failed++;
+      }
+    }
+    if (store.settings && typeof store.settings === 'object') {
+      for (const [k, v] of Object.entries(store.settings)) {
+        const ok = await this.pushRecord('settings', { key: k, value: v });
+        if (ok) pushed++;
+        else failed++;
+      }
+    }
+    await this.syncAllTables(store, persistFn, { isStartup: true, force: true });
+    return { ok: failed === 0, pushed, failed, diagnostics: this.getDiagnostics(store) };
+  },
+
+  getDiagnostics(store = null) {
+    const key = this.getKey();
+    const keyMode = !this.isEnabled()
+      ? 'missing'
+      : (isPublishableOrAnonKey(key) ? 'anon' : 'service_role');
+    const tables = {};
+    for (const t of ['users', 'agents', 'jobs', 'leads', 'notifications', 'settings']) {
+      const prev = _diagnostics.tables[t] || { ok: null, remoteCount: null, error: null };
+      const localCount = store
+        ? (t === 'settings' ? Object.keys(store.settings || {}).length : (Array.isArray(store[t]) ? store[t].length : 0))
+        : null;
+      tables[t] = { ...prev, localCount };
+    }
+    const tableErrors = Object.entries(tables).filter(([, v]) => v.ok === false);
+    const hasWarnings = keyMode !== 'service_role' || tableErrors.length > 0 || Boolean(_diagnostics.lastWriteError) || _diagnostics.storage.ok === false;
+    return {
+      enabled: this.isEnabled(),
+      keyMode,
+      lastSyncAt: _diagnostics.lastSyncAt,
+      lastSyncOk: _diagnostics.lastSyncOk,
+      tables,
+      storage: { ..._diagnostics.storage, bucket: this.getBucket() },
+      lastWriteError: _diagnostics.lastWriteError,
+      hasWarnings
+    };
   },
 
   async syncOnStartup(store, persistFn) {
@@ -584,6 +722,11 @@ const supabaseService = {
     _lastSyncAt = 0;
     _inFlightSync = null;
     _bucketReady = false;
+    _diagnostics.lastSyncAt = null;
+    _diagnostics.lastSyncOk = null;
+    _diagnostics.tables = {};
+    _diagnostics.storage = { ok: null, error: null, bucket: 'ng-uploads' };
+    _diagnostics.lastWriteError = null;
     Object.values(_knownRemoteIds).forEach(s => s.clear());
   }
 };

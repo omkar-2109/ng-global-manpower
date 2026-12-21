@@ -52,7 +52,7 @@ module.exports = {
       clientSecret: cleanEnv(process.env.ZOHO_CLIENT_SECRET),
       refreshToken: cleanEnv(process.env.ZOHO_REFRESH_TOKEN),
       accountId: cleanEnv(process.env.ZOHO_ACCOUNT_ID),
-      fromEmail: cleanEnv(process.env.ZOHO_FROM_EMAIL || 'omkars@ngglobalmp.in'),
+      fromEmail: cleanEnv(process.env.ZOHO_FROM_EMAIL || 'alerts@ngglobalmp.in'),
       adminEmails: parseEmailList(process.env.ALERT_EMAIL_TO || 'alerts@ngglobalmp.in,omkars@ngglobalmp.in')
     }
   }

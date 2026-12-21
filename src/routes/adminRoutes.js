@@ -69,5 +69,6 @@ router.get('/jobs/:id/whatsapp-broadcast', adminController.getJobWhatsAppBroadca
 router.get('/settings', adminController.showSettings);
 router.post('/settings', adminController.updateSettings);
 router.post('/settings/test-alerts', adminController.sendTestAlerts);
+router.post('/settings/sync-supabase', adminController.forceSyncSupabase);
 
 module.exports = router;

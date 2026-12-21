@@ -218,6 +218,7 @@ const adminController = {
         },
         alertChannels: alertService.getChannelStatus(),
         alertTestSummary: req.query.alertTest || null,
+        syncResult: req.query.syncResult || null,
         saved: req.query.saved === 'true',
         path: '/admin/settings'
       });
@@ -244,6 +245,21 @@ const adminController = {
         .filter(Boolean)
         .join(' | ');
       res.redirect(`/admin/settings?alertTest=${encodeURIComponent(summary)}`);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Diagnostic: Force Push & Reconcile All Local Records + Uploads to Supabase
+  async forceSyncSupabase(req, res, next) {
+    try {
+      const syncRes = await db.pushAllToSupabase();
+      const banners = await documentService.backupLocalJobBannersToStorage(db.jobs.all());
+      const docs = await documentService.backupLocalCandidateFilesToStorage(db.leads.all());
+      const summary = syncRes.ok
+        ? `Cloud sync OK: ${syncRes.pushed} records synced, ${banners} job posters & ${docs} candidate docs verified.`
+        : `Cloud sync partial: ${syncRes.pushed} synced, ${syncRes.failed} failed. ${syncRes.error || (syncRes.diagnostics && syncRes.diagnostics.lastWriteError && syncRes.diagnostics.lastWriteError.error) || ''}`.trim();
+      res.redirect(`/admin/settings?syncResult=${encodeURIComponent(summary)}#supabase-diagnostics`);
     } catch (err) {
       next(err);
     }

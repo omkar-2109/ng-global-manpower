@@ -186,7 +186,9 @@ const db = {
   persist,
   syncWithSupabase: (opts = {}) => supabaseService.syncOnStartup(store, persist, opts),
   ensureFresh: (opts = {}) => supabaseService.ensureFresh(store, persist, opts),
-  flushCloudWrites: () => supabaseService.flushWrites()
+  flushCloudWrites: () => supabaseService.flushWrites(),
+  pushAllToSupabase: () => supabaseService.pushAllLocalToCloud(store, persist),
+  getSyncDiagnostics: () => supabaseService.getDiagnostics(store)
 };
 
 module.exports = db;

@@ -177,6 +177,52 @@ ALTER TABLE notifications ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE
 ALTER TABLE notifications ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ;
 ALTER TABLE notifications ADD COLUMN IF NOT EXISTS priority VARCHAR(50) DEFAULT 'normal';
 ALTER TABLE notifications ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+-- Prevent VARCHAR length overflows (SQLSTATE 22001) on long candidate IPs, file paths, or multi-field strings
+ALTER TABLE leads
+  ALTER COLUMN phone TYPE TEXT,
+  ALTER COLUMN whatsapp TYPE TEXT,
+  ALTER COLUMN email TYPE TEXT,
+  ALTER COLUMN trade TYPE TEXT,
+  ALTER COLUMN destination TYPE TEXT,
+  ALTER COLUMN experience TYPE TEXT,
+  ALTER COLUMN city TYPE TEXT,
+  ALTER COLUMN state TYPE TEXT,
+  ALTER COLUMN nationality TYPE TEXT,
+  ALTER COLUMN passport_no TYPE TEXT,
+  ALTER COLUMN passport_expiry TYPE TEXT,
+  ALTER COLUMN dob TYPE TEXT,
+  ALTER COLUMN gamca_status TYPE TEXT,
+  ALTER COLUMN source TYPE TEXT,
+  ALTER COLUMN lead_type TYPE TEXT,
+  ALTER COLUMN agent_username TYPE TEXT,
+  ALTER COLUMN merged_dossier_pdf TYPE TEXT,
+  ALTER COLUMN job_code TYPE TEXT,
+  ALTER COLUMN job_title TYPE TEXT,
+  ALTER COLUMN status TYPE TEXT,
+  ALTER COLUMN ip_address TYPE TEXT,
+  ALTER COLUMN backed_out_by TYPE TEXT,
+  ALTER COLUMN current_designation TYPE TEXT,
+  ALTER COLUMN expected_salary TYPE TEXT,
+  ALTER COLUMN linkedin_url TYPE TEXT;
+
+ALTER TABLE jobs
+  ALTER COLUMN image TYPE TEXT,
+  ALTER COLUMN salary_inr TYPE TEXT,
+  ALTER COLUMN salary_foreign TYPE TEXT,
+  ALTER COLUMN working_hours TYPE TEXT,
+  ALTER COLUMN employment_type TYPE TEXT,
+  ALTER COLUMN experience TYPE TEXT,
+  ALTER COLUMN qualification TYPE TEXT,
+  ALTER COLUMN vacancies TYPE TEXT;
+
+ALTER TABLE agents
+  ALTER COLUMN phone TYPE TEXT,
+  ALTER COLUMN city TYPE TEXT,
+  ALTER COLUMN state TYPE TEXT,
+  ALTER COLUMN country TYPE TEXT,
+  ALTER COLUMN license_no TYPE TEXT;
 
 -- 6. SETTINGS TABLE (Key-Value)
 CREATE TABLE IF NOT EXISTS settings (
