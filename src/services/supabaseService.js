@@ -164,20 +164,57 @@ const supabaseService = {
           continue;
         }
 
+        // Handle legacy NOT NULL columns (SQLSTATE 23502) by mapping or filling safe fallback values
+        const notNullMatch = errText.match(/null value in column \\?"([^"\\]+)\\?"/i)
+          || errText.match(/23502/);
+        if (notNullMatch && colRetries < MAX_COLUMN_RETRIES) {
+          const missingCol = notNullMatch[1] ? notNullMatch[1].trim() : null;
+          const legacyMap = payload.password_hash !== undefined
+            ? { password: payload.password_hash }
+            : {
+                name: payload.full_name || payload.agency_name || payload.title || 'Record',
+                country: payload.destination || 'International',
+                location: payload.city || payload.destination || '',
+                role: payload.trade || payload.role || 'General',
+                position: payload.trade || payload.job_title || 'General',
+                skill: payload.trade || 'General',
+                message: payload.notes || payload.message || '',
+                comments: payload.notes || ''
+              };
+          if (missingCol && payload[missingCol] === undefined) {
+            payload[missingCol] = legacyMap[missingCol] !== undefined ? legacyMap[missingCol] : '';
+            colRetries++;
+            continue;
+          }
+          // When PostgREST hides column name inside details only, seed all missing known legacy aliases
+          let patchedAny = false;
+          for (const [k, v] of Object.entries(legacyMap)) {
+            if (payload[k] === undefined && v !== undefined) {
+              payload[k] = v;
+              patchedAny = true;
+            }
+          }
+          if (patchedAny) {
+            colRetries++;
+            continue;
+          }
+        }
+
         if ((res.status === 408 || res.status === 429 || res.status >= 500) && transientRetries + 1 < TRANSIENT_MAX_RETRIES) {
           transientRetries++;
           await new Promise(r => setTimeout(r, 400 * transientRetries));
           continue;
         }
 
-        console.warn(`[Supabase] ${contextLabel} failed (${res.status}):`, errText.slice(0, 300));
+        const safeErr = errText.replace(/\$2[aby]\$[^\s",)]+/g, '[REDACTED_HASH]').slice(0, 220);
+        console.warn(`[Supabase] ${contextLabel} failed (${res.status}):`, safeErr);
         _diagnostics.lastWriteError = {
           table: (contextLabel.match(/\b(users|agents|jobs|leads|notifications|settings)\b/i) || ['unknown'])[0],
           status: res.status,
-          error: errText.slice(0, 220),
+          error: safeErr,
           at: new Date().toISOString()
         };
-        return { ok: false, status: res.status, error: errText };
+        return { ok: false, status: res.status, error: safeErr };
       } catch (err) {
         transientRetries++;
         if (transientRetries < TRANSIENT_MAX_RETRIES) {
@@ -679,9 +716,10 @@ const supabaseService = {
       const localCount = store
         ? (t === 'settings' ? Object.keys(store.settings || {}).length : (Array.isArray(store[t]) ? store[t].length : 0))
         : null;
-      tables[t] = { ...prev, localCount };
+      const outOfSync = Boolean(localCount !== null && prev.remoteCount !== null && localCount > prev.remoteCount);
+      tables[t] = { ...prev, localCount, outOfSync };
     }
-    const tableErrors = Object.entries(tables).filter(([, v]) => v.ok === false);
+    const tableErrors = Object.entries(tables).filter(([, v]) => v.ok === false || v.outOfSync);
     const hasWarnings = keyMode !== 'service_role' || tableErrors.length > 0 || Boolean(_diagnostics.lastWriteError) || _diagnostics.storage.ok === false;
     return {
       enabled: this.isEnabled(),

@@ -152,12 +152,16 @@
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
         <% ['users', 'agents', 'jobs', 'leads', 'notifications', 'settings'].forEach(tbl => { %>
-          <% const tInfo = (sDiag.tables && sDiag.tables[tbl]) || { ok: null, remoteCount: null, localCount: 0, error: null }; %>
+          <%
+            const tInfo = (sDiag.tables && sDiag.tables[tbl]) || { ok: null, remoteCount: null, localCount: 0, error: null, outOfSync: false };
+            const hasWriteErr = Boolean(sDiag.lastWriteError && sDiag.lastWriteError.table === tbl);
+            const isHealthy = tInfo.ok === true && !tInfo.outOfSync && !hasWriteErr;
+          %>
           <div style="padding: 10px 12px; border: 1px solid var(--admin-border); border-radius: 8px; background: #F8FAFC;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <strong style="font-size: 0.84rem; color: var(--admin-navy);"><%= tbl %></strong>
-              <span class="status-badge <%= tInfo.ok === true ? 'placed' : '' %>" style="<%= tInfo.ok === true ? '' : 'background: #FEF2F2; color: #991B1B;' %>">
-                <%= tInfo.ok === true ? 'Synced' : (tInfo.ok === false ? 'Error' : 'Pending') %>
+              <span class="status-badge <%= isHealthy ? 'placed' : '' %>" style="<%= isHealthy ? '' : 'background: #FEF2F2; color: #991B1B;' %>">
+                <%= isHealthy ? 'Synced' : (hasWriteErr || tInfo.outOfSync ? 'Out of Sync' : (tInfo.ok === false ? 'Error' : 'Pending')) %>
               </span>
             </div>
             <div style="font-size: 0.76rem; color: var(--admin-text-muted);">

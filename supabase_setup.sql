@@ -288,3 +288,20 @@ CREATE POLICY "Allow ng-uploads object access"
   USING (bucket_id = 'ng-uploads')
   WITH CHECK (bucket_id = 'ng-uploads');
 
+-- 9. DROP LEGACY NOT NULL CONSTRAINTS FROM OLDER SCHEMAS (Zero data loss; keeps primary key id intact)
+DO $$
+DECLARE
+  rec RECORD;
+BEGIN
+  FOR rec IN
+    SELECT table_name, column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name IN ('users', 'agents', 'jobs', 'leads', 'notifications')
+      AND is_nullable = 'NO'
+      AND column_name <> 'id'
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ALTER COLUMN %I DROP NOT NULL', rec.table_name, rec.column_name);
+  END LOOP;
+END $$;
+
