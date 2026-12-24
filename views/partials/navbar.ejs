@@ -101,3 +101,22 @@
       </button>
     </div>
   </nav>
+
+  <!-- Subtle International Christmas & Winter Seasonal Ribbon (Activated client-side by visitor's local date) -->
+  <div id="ngSeasonalBanner" class="ng-seasonal-bar" role="region" aria-label="Seasonal Greeting">
+    <div class="container ng-seasonal-bar-inner">
+      <div class="ng-seasonal-msg-wrap">
+        <span id="ngSeasonalPill" class="ng-seasonal-pill">🎄 Merry Christmas</span>
+        <span id="ngSeasonalText" class="ng-seasonal-text">Wishing you warmth and global career opportunities.</span>
+      </div>
+      <div class="ng-seasonal-controls">
+        <button type="button" id="ngSnowToggleBtn" class="ng-snow-toggle-btn" aria-pressed="true" title="Toggle Winter Snow Effect">
+          <i class="fa-regular fa-snowflake"></i><span>Snow: On</span>
+        </button>
+        <button type="button" id="ngSeasonalCloseBtn" class="ng-seasonal-close-btn" aria-label="Dismiss seasonal banner" title="Hide banner">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking International Winter Snowfall Overlay -->
+  <canvas id="ngWinterSnowCanvas" class="ng-winter-snow-canvas" aria-hidden="true"></canvas>

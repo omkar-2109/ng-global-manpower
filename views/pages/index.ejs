@@ -58,9 +58,12 @@
         <div class="ng-editorial-hero-overlay"></div>
         <div class="ng-editorial-hero-inner">
           <div class="ng-editorial-hero-copy">
-            <div class="ng-hero-eyebrow">
-              <span class="pulse-dot-green"></span>
-              <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong> Active Overseas Openings Available</span>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              <div class="ng-hero-eyebrow" style="margin-bottom: 0;">
+                <span class="pulse-dot-green"></span>
+                <span><strong><%= (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : activeList.length %></strong> Active Overseas Openings Available</span>
+              </div>
+              <span class="ng-seasonal-hero-badge" data-seasonal-hero-pill></span>
             </div>
 
             <h1 class="ng-editorial-title">Connecting Skilled Talent With Verified Global Employers.</h1>
