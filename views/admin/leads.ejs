@@ -36,6 +36,11 @@
       <span>Queries (<%= metrics.inquiries || 0 %>)</span>
     </a>
 
+    <a href="/admin/leads?lead_type=b2b_employer" class="btn-admin <%= filter && filter.lead_type === 'b2b_employer' ? 'btn-admin-primary' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem;">
+      <i class="fa-solid fa-building-user" style="color: <%= filter && filter.lead_type === 'b2b_employer' ? '#fff' : '#7C3AED' %>;"></i>
+      <span>B2B Employers (<%= metrics.b2bEmployers || 0 %>)</span>
+    </a>
+
     <a href="/admin/leads?status=Backed+Out" class="btn-admin <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'btn-admin-danger' : 'btn-admin-secondary' %>" style="padding: 8px 14px; font-size: 0.84rem; <%= filter && filter.status && filter.status.toLowerCase() === 'backed out' ? 'background: #DC2626; color: #FFFFFF; border-color: #DC2626;' : 'color: #DC2626; border-color: #FECACA;' %>">
       <i class="fa-solid fa-user-xmark"></i>
       <span>Backed Out (<%= metrics.backedOut || 0 %>)</span>
@@ -187,7 +192,11 @@
                   </a>
                 </td>
                 <td data-label="Channel">
-                  <% if (lead.lead_type === 'confirmed_candidate') { %>
+                  <% if (lead.lead_type === 'b2b_employer') { %>
+                    <span style="background: #F3E8FF; color: #6D28D9; border: 1px solid #DDD6FE; font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap;">
+                      <i class="fa-solid fa-building-user"></i> B2B Employer
+                    </span>
+                  <% } else if (lead.lead_type === 'confirmed_candidate') { %>
                     <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap;">
                       <i class="fa-solid fa-check-double"></i> Confirmed
                     </span>

@@ -254,6 +254,24 @@ const resumeUpload = multer({
   }
 });
 
+const employerMandateUpload = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10 MB max for employer demand letter / job description
+  },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = (file.mimetype || '').toLowerCase();
+    const isPdfOrWord = ALLOWED_RESUME_EXTS.has(ext) && (ALLOWED_RESUME_MIMES.has(mime) || mime === 'application/octet-stream' || !mime);
+    const isImage = IMAGE_MIMES.has(mime) || IMAGE_EXTS.has(ext);
+    if (isPdfOrWord || isImage) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file format. Upload PDF, DOC, DOCX, JPG, PNG, or WEBP (max 10 MB).'));
+    }
+  }
+});
+
 const dossierMulterFields = [
   ...DOC_SLOT_CONFIG.map(slot => ({ name: slot.key, maxCount: slot.maxCount })),
   { name: 'cv', maxCount: 2 },
@@ -446,6 +464,26 @@ const documentService = {
         : (err.message || 'Invalid resume upload.');
       return res.status(400).json({ success: false, message });
     });
+  },
+
+  // Conditional Multer middleware for B2B employer demand letter / job description uploads
+  handleEmployerMandateUpload(req, res, next) {
+    if (!req.is('multipart/form-data')) {
+      return next();
+    }
+    employerMandateUpload.single('demand_letter')(req, res, (err) => {
+      if (!err) return next();
+      const message = err.code === 'LIMIT_FILE_SIZE'
+        ? 'Demand letter file is too large. Maximum allowed size is 10 MB.'
+        : (err.message || 'Invalid demand letter upload.');
+      return res.status(400).json({ success: false, message });
+    });
+  },
+
+  async processEmployerDocument(companyName, file) {
+    if (!file || !file.buffer) return null;
+    const result = await this.processCandidateFiles(`B2B_${companyName || 'Employer'}`, { additional_docs: [file] }, null, 'employer_b2b');
+    return (result && Array.isArray(result.files) && result.files[0]) ? result.files[0] : null;
   },
 
   // Persist public applicant resume (PDF / DOC / DOCX) with PDF compaction when applicable

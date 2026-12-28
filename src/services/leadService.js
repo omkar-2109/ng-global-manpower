@@ -1,4 +1,5 @@
 const Lead = require('../models/Lead');
+const Notification = require('../models/Notification');
 const Setting = require('../models/Setting');
 const documentService = require('./documentService');
 const env = require('../config/env');
@@ -117,6 +118,95 @@ const leadService = {
 
   getLeadsCsv() {
     return this.exportToCsv();
+  },
+
+  createEmployerMandate(data, uploadedDoc = null, clientIp = null) {
+    const cleanDigits = String(data.phone || '').replace(/\D/g, '');
+    const cleanEmail = String(data.email || '').trim().toLowerCase();
+    const nowMs = Date.now();
+
+    const recentDup = Lead.all({ lead_type: 'b2b_employer' }).find(existing => {
+      const existingDigits = String(existing.phone || '').replace(/\D/g, '');
+      const existingEmail = String(existing.email || '').trim().toLowerCase();
+      const sameContact = (cleanDigits && existingDigits === cleanDigits) || (cleanEmail && existingEmail === cleanEmail);
+      const ageMs = nowMs - new Date(existing.created_at || 0).getTime();
+      return sameContact && ageMs >= 0 && ageMs < 20000;
+    });
+
+    const partnerType = String(data.partner_type || 'Direct International Employer').trim();
+    const companyName = String(data.company_name || '').trim();
+    const contactName = String(data.contact_name || '').trim();
+    const country = String(data.country || 'International').trim();
+    const city = String(data.city || country).trim();
+    const headcount = String(data.headcount || 'Multiple Roles').trim();
+    const timeline = String(data.timeline || '1 to 3 Months').trim();
+    const tradesRequired = String(data.trades_required || 'Skilled Workforce').trim();
+    const notesParts = [
+      `Collaboration Track: ${partnerType}`,
+      `Company / Agency: ${companyName}`,
+      `Contact Person: ${contactName}`,
+      `Headcount: ${headcount}`,
+      `Target Timeline: ${timeline}`,
+      `Required Trades: ${tradesRequired}`,
+      data.requirements_notes ? `Details: ${String(data.requirements_notes).trim()}` : ''
+    ].filter(Boolean);
+
+    const lead = recentDup || Lead.create({
+      full_name: companyName,
+      current_designation: `${contactName} (${partnerType})`,
+      phone: String(data.phone || '').trim(),
+      whatsapp: String(data.phone || '').trim(),
+      email: String(data.email || '').trim(),
+      trade: `${partnerType} — ${tradesRequired}`.slice(0, 240),
+      destination: country,
+      experience: `${headcount} • ${timeline}`,
+      expected_salary: headcount,
+      city: city || country,
+      nationality: country,
+      linkedin_url: String(data.website_url || '').trim(),
+      consent: Boolean(data.consent !== false),
+      source: 'employer_b2b_page',
+      lead_type: 'b2b_employer',
+      status: 'New',
+      documents: uploadedDoc ? [uploadedDoc] : [],
+      merged_dossier_pdf: uploadedDoc ? uploadedDoc.path : null,
+      notes: notesParts.join('\n'),
+      ip_address: clientIp
+    });
+
+    if (!recentDup) {
+      Notification.create({
+        type: 'b2b_employer',
+        title: `New B2B Employer Mandate: ${companyName}`,
+        message: `${partnerType} in ${country} requesting ${headcount} (${tradesRequired}). Contact: ${contactName} (${lead.phone}).`,
+        lead_id: lead.id,
+        priority: 'high',
+        metadata: {
+          partner_type: partnerType,
+          country,
+          headcount,
+          email: lead.email
+        }
+      });
+    }
+
+    const primaryWhatsApp = String(Setting.get('whatsapp_number_secondary', env.whatsappNumberSecondary || '918928939343')).replace(/[^0-9]/g, '') || '918928939343';
+    const waMessage = `Hello NG Global B2B Desk, we have submitted our employer collaboration request.\n\n` +
+      `*B2B MANDATE SUMMARY*\n` +
+      `Ref: #NG-B2B-${lead.id}\n` +
+      `Track: ${partnerType}\n` +
+      `Company: ${companyName}\n` +
+      `Contact: ${contactName}\n` +
+      `Market: ${country}\n` +
+      `Headcount: ${headcount}\n` +
+      `Trades: ${tradesRequired}`;
+
+    return {
+      lead,
+      duplicate: Boolean(recentDup),
+      applicationRef: `NG-B2B-${lead.id}`,
+      whatsappUrl: `https://wa.me/${primaryWhatsApp}?text=${encodeURIComponent(waMessage)}`
+    };
   }
 };
 

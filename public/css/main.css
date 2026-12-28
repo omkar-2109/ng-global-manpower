@@ -8843,3 +8843,325 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 0.78rem;
   }
 }
+
+/* ==========================================================================
+   B2B GLOBAL EMPLOYERS & PARTNER COLLABORATIONS (/employers)
+   ========================================================================== */
+.ng-b2b-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ng-b2b-track-card {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ng-b2b-track-card.featured {
+  border-color: rgba(29, 78, 216, 0.35);
+  box-shadow: 0 18px 40px -22px rgba(16, 42, 67, 0.32);
+}
+
+.ng-b2b-track-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.ng-b2b-track-badge.direct {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.ng-b2b-track-badge.agency {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.ng-b2b-track-header h3 {
+  font-size: 1.3rem;
+  color: var(--navy-primary);
+  margin-bottom: 8px;
+}
+
+.ng-b2b-track-header p {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.ng-b2b-track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ng-b2b-track-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--navy-primary);
+  line-height: 1.5;
+}
+
+.ng-b2b-track-list li i {
+  color: #16A34A;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.ng-b2b-track-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+}
+
+.ng-b2b-sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ng-b2b-sector-card {
+  padding: 24px;
+}
+
+.ng-b2b-sector-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #EFF6FF, #E0F2FE);
+  color: var(--royal-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 14px;
+}
+
+.ng-b2b-sector-card h3 {
+  font-size: 1.08rem;
+  color: var(--navy-primary);
+  margin-bottom: 8px;
+}
+
+.ng-b2b-sector-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.ng-b2b-corridors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ng-b2b-sla-card {
+  padding: 24px;
+  text-align: left;
+}
+
+.ng-b2b-sla-card p {
+  color: #CBD5E1;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+
+.ng-b2b-sla-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ng-b2b-sla-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ng-b2b-sla-top strong {
+  color: #FACC15;
+  font-size: 0.92rem;
+}
+
+.ng-b2b-form-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.ng-b2b-aside-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ng-b2b-aside-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ng-b2b-aside-steps li i {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #EFF6FF;
+  color: var(--royal-blue);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ng-b2b-form-card {
+  padding: 28px;
+}
+
+.ng-b2b-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ng-b2b-span-2 {
+  grid-column: span 2;
+}
+
+.ng-b2b-file-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1.5px dashed #93C5FD;
+  border-radius: 12px;
+  background: #F8FAFC;
+  color: #1E3A8A;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.ng-b2b-file-drop:hover {
+  background: #EFF6FF;
+  border-color: var(--royal-blue);
+}
+
+.ng-home-b2b-banner {
+  background: linear-gradient(135deg, #0F2942 0%, #1E3A8A 60%, #1D4ED8 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 34px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 22px 45px -24px rgba(15, 41, 66, 0.55);
+}
+
+.ng-home-b2b-copy {
+  max-width: 680px;
+}
+
+.ng-home-b2b-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(250, 204, 21, 0.18);
+  color: #FDE047;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.ng-home-b2b-copy h2 {
+  font-size: 1.7rem;
+  line-height: 1.25;
+  margin-bottom: 10px;
+  color: #FFFFFF;
+}
+
+.ng-home-b2b-copy p {
+  color: #CBD5E1;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.ng-home-b2b-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .ng-b2b-tracks-grid,
+  .ng-b2b-sectors-grid,
+  .ng-b2b-corridors-grid,
+  .ng-b2b-form-shell {
+    grid-template-columns: 1fr;
+  }
+  .ng-home-b2b-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px 22px;
+  }
+  .ng-home-b2b-actions {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .ng-b2b-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .ng-b2b-span-2 {
+    grid-column: span 1;
+  }
+  .ng-b2b-form-card,
+  .ng-b2b-track-card {
+    padding: 20px;
+  }
+}

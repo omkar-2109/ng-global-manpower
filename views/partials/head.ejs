@@ -7,11 +7,14 @@
   <!-- Primary SEO Metadata -->
   <title><%= typeof title !== 'undefined' ? title : 'NG Global Manpower Services | Find Your Next Career Opportunity' %></title>
   <meta name="description" content="<%= typeof description !== 'undefined' ? description : 'Connect with verified international employers across Europe, the Gulf, USA, and New Zealand. Transparent recruitment processes and verified job vacancies.' %>" />
-  <meta name="keywords" content="overseas recruitment, international jobs, europe work permit jobs, gulf jobs, netherlands warehouse jobs, germany jobs, qatar jobs, manpower consultancy, ng global manpower" />
+  <meta name="keywords" content="<%= typeof keywords !== 'undefined' && keywords ? keywords : 'overseas recruitment, international jobs, europe work permit jobs, gulf jobs, netherlands warehouse jobs, germany jobs, qatar jobs, manpower consultancy, ng global manpower, hire skilled workers from india, b2b manpower agency' %>" />
   <meta name="author" content="NG Global Manpower Services" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="distribution" content="global" />
   <% const canonicalBase = (typeof appUrl !== 'undefined' && appUrl && !appUrl.includes('localhost')) ? appUrl.replace(/\/+$/, '') : 'https://ngglobalmp.in'; %>
   <link rel="canonical" href="<%= canonicalBase %><%= typeof path !== 'undefined' ? path : '' %>" />
+  <link rel="alternate" hreflang="en" href="<%= canonicalBase %><%= typeof path !== 'undefined' ? path : '' %>" />
+  <link rel="alternate" hreflang="x-default" href="<%= canonicalBase %><%= typeof path !== 'undefined' ? path : '' %>" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
@@ -71,8 +74,110 @@
           "@type": "PostalAddress",
           "addressCountry": "IN"
         },
-        "areaServed": ["IN", "DE", "NL", "LU", "NO", "PL", "SA", "AE", "QA", "US", "NZ"]
+        "areaServed": ["IN", "DE", "NL", "LU", "NO", "PL", "HR", "GB", "SA", "AE", "QA", "KW", "OM", "IL", "US", "SG", "NZ", "AU"]
       }
+      <% if (typeof pageType !== 'undefined' && pageType === 'employers') { %>,
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "<%= canonicalBase %>/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Global Employers & B2B Collaborations",
+            "item": "<%= canonicalBase %>/employers"
+          }
+        ]
+      },
+      {
+        "@type": "Service",
+        "@id": "<%= canonicalBase %>/employers#service",
+        "name": "International Manpower Supply & B2B Recruitment Collaboration",
+        "serviceType": "International Workforce Mobilization & Employer Demand Fulfillment",
+        "provider": { "@id": "<%= canonicalBase %>/#agency" },
+        "areaServed": ["Europe", "GCC & Middle East", "Israel", "United Kingdom", "United States", "New Zealand", "Singapore"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "B2B Recruitment & Mobilization Solutions",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Direct International Employer Bulk Recruitment",
+                "description": "End-to-end sourcing, practical trade testing, interview coordination, and visa documentation support for skilled and semi-skilled teams from India."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Overseas Recruitment Agency B2B Supply Partnerships",
+                "description": "Co-brokered talent mobilization, standardized A4 verification dossiers, and structured deployment SLAs for licensed international manpower partners."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Trade Skill Testing, GAMCA Medical & Embassy Visa Support",
+                "description": "Pre-screened candidate shortlisting with passport verification, skill assessments, GAMCA medical tracking, and work permit mobilization."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can international employers hire skilled workers from India through NG Global?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Employers share their required trade categories, headcount, salary package, and mobilization timeline via our B2B demand form or official email (hr@ngglobalmp.in). NG Global shortlists pre-verified candidates, arranges Zoom or practical trade tests, and coordinates medical and visa documentation through departure."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you collaborate with overseas licensed recruitment agencies and HR consultancies?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Alongside direct employers, NG Global partners with licensed overseas recruitment agencies across Europe, GCC, Israel, the UK, USA, and New Zealand under transparent B2B partner workflows and standardized candidate verification dossiers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which trade sectors and skills can NG Global mobilize in bulk?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We supply vetted personnel across Construction & Civil trades, Industrial Manufacturing & 6G/MIG/TIG Welders, Warehouse & Heavy Drivers, Electrical/HVAC/MEP technicians, Hospitality & Catering staff, and Healthcare/Facility support."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are typical mobilization timelines for GCC vs. European employers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GCC e-Visa deployments typically complete in 1 to 15 business days after trade selection and medical clearance. European Union and Western work-permit tracks typically follow a structured ~90-day timeline covering labor authorization, embassy biometrics, and visa stamping."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does NG Global verify candidate credentials and protect employers against dropouts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every candidate undergoes passport validity verification, documented experience review, multi-stage consent confirmation, and coordinated follow-ups tracked in our CRM so employers receive vetted, deployment-ready rosters."
+            }
+          }
+        ]
+      }
+      <% } %>
       <% if (typeof job !== 'undefined' && job && job.title) { %>,
       {
         "@type": "JobPosting",

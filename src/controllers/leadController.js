@@ -1,5 +1,6 @@
 const leadService = require('../services/leadService');
 const documentService = require('../services/documentService');
+const alertService = require('../services/alertService');
 const db = require('../config/db');
 
 const leadController = {
@@ -43,6 +44,53 @@ const leadController = {
           trade: result.lead.trade,
           destination: result.lead.destination,
           has_resume: Boolean(result.lead.documents && result.lead.documents.length > 0)
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Public API to submit B2B Employer / Overseas Partner Agency mandate
+  async submitEmployerInquiry(req, res, next) {
+    try {
+      const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+      const clientIp = String(Array.isArray(rawIp) ? rawIp[0] : rawIp).split(',')[0].trim().slice(0, 80);
+      const payload = { ...req.body };
+      if (payload.consent !== undefined) {
+        payload.consent = payload.consent === true || payload.consent === 'true' || payload.consent === '1' || payload.consent === 'on';
+      }
+
+      let uploadedDoc = null;
+      if (req.file) {
+        uploadedDoc = await documentService.processEmployerDocument(payload.company_name, req.file);
+      }
+
+      const result = leadService.createEmployerMandate(payload, uploadedDoc, clientIp);
+      await db.flushCloudWrites();
+
+      if (!result.duplicate) {
+        const baseUrl = alertService.resolveBaseUrl(req);
+        await alertService.dispatchB2bEmployerAlert({
+          lead: result.lead,
+          employer: payload,
+          uploadedDoc,
+          baseUrl
+        }).catch(() => {});
+      }
+
+      return res.status(result.duplicate ? 200 : 201).json({
+        success: true,
+        duplicate: Boolean(result.duplicate),
+        message: 'Your B2B collaboration mandate has been received.',
+        applicationRef: result.applicationRef,
+        whatsappUrl: result.whatsappUrl,
+        lead: {
+          id: result.lead.id,
+          company_name: result.lead.full_name,
+          email: result.lead.email,
+          country: result.lead.destination,
+          has_document: Boolean(uploadedDoc)
         }
       });
     } catch (err) {

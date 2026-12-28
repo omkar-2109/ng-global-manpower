@@ -1,0 +1,500 @@
+<%
+  const empWaPrimary = (typeof settings !== 'undefined' && settings.whatsappNumberSecondary) ? settings.whatsappNumberSecondary : '918928939343';
+  const empPhonePrimary = (typeof settings !== 'undefined' && settings.helplinePhoneSecondary) ? settings.helplinePhoneSecondary : '+91 89289 39343';
+  const empWaSecondary = (typeof settings !== 'undefined' && settings.whatsappNumber) ? settings.whatsappNumber : '918080025670';
+  const empPhoneSecondary = (typeof settings !== 'undefined' && settings.helplinePhone) ? settings.helplinePhone : '+91 80800 25670';
+  const empEmail = (typeof settings !== 'undefined' && settings.supportEmail) ? settings.supportEmail : 'hr@ngglobalmp.in';
+  const visibleCorridors = typeof regionalCorridors !== 'undefined' ? regionalCorridors : [];
+  const totalLiveOpenings = (typeof stats !== 'undefined' && stats.totalActive) ? stats.totalActive : 0;
+  const totalCountries = (typeof stats !== 'undefined' && stats.countriesCount) ? stats.countriesCount : 12;
+%>
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/mobile-drawer') %>
+
+<main>
+
+  <!-- ==========================================================================
+       1. EDITORIAL B2B HERO SECTION
+       ========================================================================== -->
+  <section class="ng-editorial-hero-wrap">
+    <div class="container">
+      <div class="ng-editorial-hero ng-editorial-hero--compact">
+        <img src="/images/corporate_construction_bg.jpg" alt="Global employer B2B recruitment and international manpower supply from India" class="ng-editorial-hero-bg" />
+        <div class="ng-editorial-hero-overlay"></div>
+        <div class="ng-editorial-hero-inner">
+          <div class="ng-editorial-hero-copy">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              <div class="ng-hero-eyebrow" style="margin-bottom: 0;">
+                <span class="pulse-dot-green"></span>
+                <span>B2B Global Employers &amp; Agency Collaborations</span>
+              </div>
+              <span class="ng-seasonal-hero-badge" data-seasonal-hero-pill></span>
+            </div>
+
+            <h1 class="ng-editorial-title">Hire Trade-Tested International Workforce From India With Verified Accountability.</h1>
+
+            <p class="ng-editorial-subtitle">
+              NG Global Manpower Services partners with <strong>direct international employers</strong> and <strong>licensed overseas recruitment agencies</strong> across Europe, GCC, Israel, the UK, USA &amp; New Zealand — delivering pre-screened skilled workers, A4 verification dossiers, and structured mobilization.
+            </p>
+
+            <div class="ng-editorial-hero-actions">
+              <a href="#b2b-mandate-form" class="ng-hero-pill-primary">
+                <span>Submit Manpower Mandate</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <a href="#collaboration-tracks" class="ng-hero-pill-ghost">
+                <i class="fa-solid fa-handshake"></i>
+                <span>Partnership Models</span>
+              </a>
+              <a href="https://wa.me/<%= empWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global B2B Desk, we would like to discuss an employer manpower requirement or agency collaboration.') %>" target="_blank" rel="noopener noreferrer" class="ng-hero-pill-ghost">
+                <i class="fa-brands fa-whatsapp" style="color: #4ADE80;"></i>
+                <span>WhatsApp B2B Desk</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="ng-hero-stats-stack">
+            <div class="ng-hero-stat-item">
+              <strong><%= totalCountries %>+</strong>
+              <span>Employer Markets</span>
+            </div>
+            <div class="ng-hero-stat-item">
+              <strong>1–15d</strong>
+              <span>GCC Visa Turnaround</span>
+            </div>
+            <div class="ng-hero-stat-item">
+              <strong>9-Slot</strong>
+              <span>Verified A4 Dossiers</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Column B2B Assurance Strip -->
+  <section class="ng-trust-strip-wrap" aria-label="B2B Employer Assurances">
+    <div class="container">
+      <div class="ng-trust-bar-4">
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-file-shield"></i></div>
+          <div>
+            <strong>Standardized A4 Dossiers</strong>
+            <span>CV, trade certs, passport &amp; PCC verified</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-video"></i></div>
+          <div>
+            <strong>Live Trade &amp; Video Vetting</strong>
+            <span>Client Zoom interviews or trade center tests</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <div>
+            <strong>Ethical &amp; Lawful Sourcing</strong>
+            <span>Documented consent &amp; zero hidden risk</span>
+          </div>
+        </div>
+        <div class="ng-trust-bar-item">
+          <div class="ng-trust-bar-icon"><i class="fa-solid fa-headset"></i></div>
+          <div>
+            <strong>Single Escalation Desk</strong>
+            <span><%= empEmail %> &bull; <%= empPhonePrimary %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       2. DUAL-TRACK COLLABORATION MODELS (DIRECT EMPLOYERS + OVERSEAS AGENCIES)
+       ========================================================================== -->
+  <section id="collaboration-tracks" class="section-spacing ng-section-light">
+    <div class="container">
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-handshake"></i> Dual-Track B2B Partnerships</span>
+        <h2 class="section-title">Choose Your <span class="royal-gradient-text">Collaboration Model</span></h2>
+        <p class="section-subtitle">Tailored recruitment workflows whether you are hiring directly for your own projects or co-mobilizing quotas as an overseas partner agency.</p>
+      </div>
+
+      <div class="ng-b2b-tracks-grid">
+        <!-- Track A: Direct International Employers -->
+        <article class="corporate-card ng-b2b-track-card">
+          <div class="ng-b2b-track-header">
+            <span class="ng-b2b-track-badge direct"><i class="fa-solid fa-building"></i> Track A &bull; Direct Employers</span>
+            <h3>International Companies &amp; Project Contractors</h3>
+            <p>Ideal for European factories, logistics operators, GCC EPC contractors, hospitality chains, agricultural growers, and MEP employers hiring teams directly.</p>
+          </div>
+          <ul class="ng-b2b-track-list">
+            <li><i class="fa-solid fa-circle-check"></i><span>Targeted candidate sourcing matched strictly to your job description &amp; salary band</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>Pre-screening of passport validity (min. 18+ months), language readiness &amp; work history</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>Video interview coordination or practical trade testing (MIG/TIG/6G, carpentry, MEP, driving)</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>End-to-end GAMCA medical, police clearance (PCC), work permit &amp; embassy mobilization tracking</span></li>
+          </ul>
+          <button type="button" class="btn btn-primary-corporate ng-b2b-track-btn" onclick="selectPartnershipTrack('Direct International Employer')">
+            <span>Start Direct Employer Mandate</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+
+        <!-- Track B: Overseas Licensed Partner Agencies -->
+        <article class="corporate-card ng-b2b-track-card featured">
+          <div class="ng-b2b-track-header">
+            <span class="ng-b2b-track-badge agency"><i class="fa-solid fa-earth-europe"></i> Track B &bull; B2B Agency Partners</span>
+            <h3>Overseas Recruitment Agencies &amp; HR Partners</h3>
+            <p>Designed for licensed staffing firms across Europe, the Gulf, Israel, UK, USA &amp; New Zealand needing an accountable India fulfillment partner.</p>
+          </div>
+          <ul class="ng-b2b-track-list">
+            <li><i class="fa-solid fa-circle-check"></i><span>Consolidated 9-slot A4 Master PDF dossiers ready for client &amp; labor-ministry submission</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>Dedicated quota codes &amp; real-time backout escalation tracking across every candidate</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>White-label friendly coordination &amp; clear SLA milestones from shortlisting to departure</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span>Fast turnaround rosters for recurring warehouse, hospitality, civil &amp; industrial orders</span></li>
+          </ul>
+          <button type="button" class="btn btn-primary-corporate ng-b2b-track-btn" onclick="selectPartnershipTrack('Overseas Partner Recruitment Agency')">
+            <span>Request Agency Collaboration SLA</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       3. SECTORS & WORKFORCE CAPABILITIES WE MOBILIZE
+       ========================================================================== -->
+  <section id="workforce-sectors" class="section-spacing ng-section-white">
+    <div class="container">
+      <div class="ng-section-head-split">
+        <div>
+          <span class="section-badge"><i class="fa-solid fa-gears"></i> Workforce Capabilities</span>
+          <h2 class="section-title">Skilled &amp; General Trades <span class="royal-gradient-text">Ready For Deployment</span></h2>
+          <p class="section-subtitle">Explore key occupational verticals actively mobilized for partner employers across Europe, GCC, and global markets.</p>
+        </div>
+        <a href="/jobs" class="btn btn-secondary">
+          <span>View <%= totalLiveOpenings %> Live Quotas</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="ng-b2b-sectors-grid">
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-industry"></i></div>
+          <h3>Manufacturing &amp; Welding</h3>
+          <p>6G/MIG/TIG/ARC welders, CNC &amp; lathe operators, sheet-metal fabricators, packaging technicians, quality controllers.</p>
+        </div>
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-trowel-bricks"></i></div>
+          <h3>Construction &amp; Civil</h3>
+          <p>Steel fixers, shuttering carpenters, block/plaster masons, tile fixers, scaffolders, rebar workers, site foremen.</p>
+        </div>
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <h3>Logistics &amp; Warehousing</h3>
+          <p>Order pickers, reach-truck &amp; forklift operators, heavy trailer drivers, cold-chain packers, inventory assistants.</p>
+        </div>
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-bolt"></i></div>
+          <h3>Electrical, HVAC &amp; MEP</h3>
+          <p>Industrial &amp; building electricians, pipe fitters, ducting fabricators, chiller/HVAC mechanics, BMS maintenance staff.</p>
+        </div>
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-utensils"></i></div>
+          <h3>Hospitality &amp; Catering</h3>
+          <p>Continental &amp; Asian cooks, kitchen stewards, housekeeping supervisors, banquet staff, facility cleaners.</p>
+        </div>
+        <div class="corporate-card ng-b2b-sector-card">
+          <div class="ng-b2b-sector-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+          <h3>Agriculture &amp; Seasonal</h3>
+          <p>Greenhouse workers, dairy farm helpers, fruit harvesting teams, irrigation maintenance, food processing operators.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       4. GLOBAL EMPLOYER CORRIDORS & DEPLOYMENT SLAs (DARK NAVY BAND)
+       ========================================================================== -->
+  <section id="b2b-corridors" class="section-spacing ng-dark-process-band">
+    <div class="container">
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-earth-americas"></i> International Corridors</span>
+        <h2 class="section-title">Mobilization Frameworks <span style="color: #7DD3FC;">By Hiring Region</span></h2>
+        <p class="section-subtitle">Structured documentation, trade testing, and work-permit coordination aligned to local labor laws.</p>
+      </div>
+
+      <div class="ng-b2b-corridors-grid">
+        <div class="timeline-track-card ng-b2b-sla-card">
+          <div class="ng-b2b-sla-top">
+            <span class="ng-b2b-sla-pill">Europe &amp; Schengen</span>
+            <strong>~60–90 Days SLA</strong>
+          </div>
+          <p>Germany, Netherlands, Luxembourg, Norway, Poland &amp; Croatia work-permit documentation, legalized educational/experience certificates, and VFS/embassy biometric scheduling.</p>
+        </div>
+
+        <div class="timeline-track-card ng-b2b-sla-card">
+          <div class="ng-b2b-sla-top">
+            <span class="ng-b2b-sla-pill">GCC &amp; Middle East</span>
+            <strong>1–15 Days SLA</strong>
+          </div>
+          <p>Rapid mobilization for UAE, Saudi Arabia, Qatar, Kuwait &amp; Oman with e-Visa clearance, authorized GAMCA fitness reports, and immediate flight readiness.</p>
+        </div>
+
+        <div class="timeline-track-card ng-b2b-sla-card">
+          <div class="ng-b2b-sla-top">
+            <span class="ng-b2b-sla-pill">Israel, UK, USA &amp; NZ</span>
+            <strong>Verified Project Quotas</strong>
+          </div>
+          <p>Structured screening for Israel construction/care mandates, UK skilled worker paths, US H-2B/hospitality employers, and New Zealand seasonal &amp; trade roles.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       5. B2B MANPOWER MANDATE & PARTNERSHIP FORM
+       ========================================================================== -->
+  <section id="b2b-mandate-form" class="section-spacing ng-section-light">
+    <div class="container">
+      <div class="ng-b2b-form-shell">
+
+        <!-- Left: B2B Desk Assurance & Direct Contacts -->
+        <div class="ng-b2b-form-aside">
+          <span class="section-badge"><i class="fa-solid fa-paper-plane"></i> Employer &amp; Partner Desk</span>
+          <h2 style="font-size: 1.85rem; color: var(--navy-primary); line-height: 1.25; margin-bottom: 12px;">
+            Submit a Manpower Mandate or Collaboration Request
+          </h2>
+          <p style="color: var(--text-muted); line-height: 1.65; margin-bottom: 22px;">
+            Share your workforce requirement, target country, and optional Demand Letter or Job Description. Our B2B desk responds within <strong>24 business hours</strong> with a sourcing plan and candidate availability breakdown.
+          </p>
+
+          <div class="corporate-card" style="padding: 20px; margin-bottom: 16px;">
+            <strong style="display: block; color: var(--navy-primary); font-size: 0.95rem; margin-bottom: 12px;">What Happens Next?</strong>
+            <ul class="ng-b2b-aside-steps">
+              <li><i class="fa-solid fa-1"></i><span>Mandate logged in NG Global CRM with unique Reference ID</span></li>
+              <li><i class="fa-solid fa-2"></i><span>Instant Zoho email confirmation dispatched to your corporate inbox</span></li>
+              <li><i class="fa-solid fa-3"></i><span>Pre-screened candidate profiles or trade test schedule shared for review</span></li>
+            </ul>
+          </div>
+
+          <div class="corporate-card" style="padding: 20px;">
+            <strong style="display: block; color: var(--navy-primary); font-size: 0.95rem; margin-bottom: 10px;">Direct International B2B Desks</strong>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+              <a href="mailto:<%= empEmail %>?subject=B2B%20Manpower%20Collaboration%20Enquiry" style="color: var(--royal-blue); font-weight: 700; text-decoration: none;">
+                <i class="fa-solid fa-envelope"></i> <%= empEmail %>
+              </a>
+              <a href="https://wa.me/<%= empWaPrimary %>?text=<%= encodeURIComponent('Hello NG Global B2B Team, we are an international employer / agency interested in collaborating.') %>" target="_blank" rel="noopener noreferrer" style="color: #059669; font-weight: 700; text-decoration: none;">
+                <i class="fa-brands fa-whatsapp"></i> <%= empPhonePrimary %> (Primary B2B Desk)
+              </a>
+              <a href="https://wa.me/<%= empWaSecondary %>?text=<%= encodeURIComponent('Hello NG Global B2B Team, we want to discuss overseas manpower demand.') %>" target="_blank" rel="noopener noreferrer" style="color: #0F766E; font-weight: 700; text-decoration: none;">
+                <i class="fa-brands fa-whatsapp"></i> <%= empPhoneSecondary %> (Coordination Desk)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Form Card -->
+        <div class="corporate-card ng-b2b-form-card">
+          <div id="b2bSuccessBox" class="job-apply-success-box" style="display: none;">
+            <i class="fa-solid fa-circle-check"></i>
+            <h4>B2B Collaboration Mandate Received!</h4>
+            <p>Reference ID: <strong id="b2bAppRef">#NG-B2B</strong> &bull; Confirmation email dispatched.</p>
+            <a id="b2bWaLink" href="https://wa.me/<%= empWaPrimary %>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%; justify-content: center; margin-top: 10px;">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Connect Immediately on WhatsApp B2B Desk</span>
+            </a>
+          </div>
+
+          <div id="b2bErrorBox" class="job-apply-error-box" style="display: none;"></div>
+
+          <form id="b2bEmployerForm" enctype="multipart/form-data" novalidate>
+            <div class="ng-b2b-form-grid">
+              <div class="form-group ng-b2b-span-2">
+                <label class="form-label" for="b2bPartnerType">Collaboration Track *</label>
+                <select id="b2bPartnerType" name="partner_type" class="form-control" required>
+                  <option value="Direct International Employer">Direct International Employer (Company / Contractor)</option>
+                  <option value="Overseas Partner Recruitment Agency">Overseas Partner Recruitment Agency (B2B Supply)</option>
+                  <option value="Sub-Contractor & Project Staffing">Sub-Contractor / Project Workforce Partner</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bCompanyName">Company / Agency Name *</label>
+                <input type="text" id="b2bCompanyName" name="company_name" class="form-control" placeholder="e.g. EuroLogix GmbH" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bContactName">Contact Person &amp; Role *</label>
+                <input type="text" id="b2bContactName" name="contact_name" class="form-control" placeholder="e.g. Marcus Weber, HR Director" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bEmail">Corporate Email Address *</label>
+                <input type="email" id="b2bEmail" name="email" class="form-control" inputmode="email" placeholder="e.g. hr@company.com" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bPhone">Phone / WhatsApp (with Country Code) *</label>
+                <input type="tel" id="b2bPhone" name="phone" class="form-control" inputmode="tel" placeholder="e.g. +49 30 12345678" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bCountry">Employer Country / Hiring Market *</label>
+                <input type="text" id="b2bCountry" name="country" class="form-control" list="b2bMarketList" placeholder="e.g. Germany, UAE, Israel" required />
+                <datalist id="b2bMarketList">
+                  <option value="Germany"></option>
+                  <option value="Netherlands"></option>
+                  <option value="Luxembourg"></option>
+                  <option value="Norway"></option>
+                  <option value="Poland"></option>
+                  <option value="United Arab Emirates"></option>
+                  <option value="Saudi Arabia"></option>
+                  <option value="Qatar"></option>
+                  <option value="Israel"></option>
+                  <option value="United Kingdom"></option>
+                  <option value="United States"></option>
+                  <option value="New Zealand"></option>
+                  <option value="Singapore"></option>
+                </datalist>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bCity">Company City / Location</label>
+                <input type="text" id="b2bCity" name="city" class="form-control" placeholder="e.g. Munich / Dubai" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bHeadcount">Estimated Headcount *</label>
+                <select id="b2bHeadcount" name="headcount" class="form-control" required>
+                  <option value="1-10 Workers">1–10 Workers</option>
+                  <option value="11-25 Workers" selected>11–25 Workers</option>
+                  <option value="26-50 Workers">26–50 Workers</option>
+                  <option value="50-100+ Workers">50–100+ Workers</option>
+                  <option value="Ongoing Agency Partnership">Ongoing Recurring Supply</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="b2bTimeline">Target Mobilization Timeline</label>
+                <select id="b2bTimeline" name="timeline" class="form-control">
+                  <option value="Immediate (Under 30 Days)">Immediate (Under 30 Days)</option>
+                  <option value="1 to 3 Months" selected>1 to 3 Months</option>
+                  <option value="3 to 6 Months / Pipeline">3 to 6 Months / Annual Pipeline</option>
+                </select>
+              </div>
+
+              <div class="form-group ng-b2b-span-2">
+                <label class="form-label" for="b2bTrades">Required Trades / Roles *</label>
+                <input type="text" id="b2bTrades" name="trades_required" class="form-control" placeholder="e.g. 15 Warehouse Pickers, 8 TIG Welders, 4 Forklift Operators" required />
+              </div>
+
+              <div class="form-group ng-b2b-span-2">
+                <label class="form-label" for="b2bWebsite">Company Website or LinkedIn Page (Optional)</label>
+                <input type="url" id="b2bWebsite" name="website_url" class="form-control" placeholder="https://yourcompany.com" />
+              </div>
+
+              <div class="form-group ng-b2b-span-2">
+                <label class="form-label" for="b2bNotes">Contract Package, Accommodation &amp; Additional Requirements</label>
+                <textarea id="b2bNotes" name="requirements_notes" class="form-control" rows="3" placeholder="Share salary band, working hours, accommodation/food benefits, or language expectations..."></textarea>
+              </div>
+
+              <div class="form-group ng-b2b-span-2">
+                <label class="form-label" for="b2bDemandLetter">Attach Demand Letter / Job Description (Optional)</label>
+                <label class="ng-b2b-file-drop" for="b2bDemandLetter">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span id="b2bFileNameText">Upload PDF, DOC, DOCX, or Image (Max 10 MB)</span>
+                  <input type="file" id="b2bDemandLetter" name="demand_letter" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" style="display: none;" />
+                </label>
+              </div>
+
+              <div class="form-group ng-b2b-span-2" style="margin-bottom: 6px;">
+                <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;">
+                  <input type="checkbox" id="b2bConsent" name="consent" value="true" checked required style="margin-top: 3px;" />
+                  <span>I authorize NG Global Manpower Services to review this B2B requirement and contact me via email, phone, or WhatsApp.</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" id="b2bSubmitBtn" class="btn btn-primary-corporate" style="width: 100%; min-height: 50px; justify-content: center;">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit Employer Collaboration Request</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       6. B2B EMPLOYER HIRING FAQS (MATCHES FAQPAGE SCHEMA.ORG JSON-LD)
+       ========================================================================== -->
+  <section id="b2b-faqs" class="section-spacing ng-section-white">
+    <div class="container" style="max-width: 920px;">
+      <div class="section-header" style="text-align: center;">
+        <span class="section-badge"><i class="fa-solid fa-circle-question"></i> Employer FAQs</span>
+        <h2 class="section-title">International Hiring &amp; <span class="royal-gradient-text">Partnership Questions</span></h2>
+        <p class="section-subtitle">Key operational details for international HR teams and recruitment agency partners.</p>
+      </div>
+
+      <div class="faq-accordion">
+        <div class="faq-item active">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">
+            <span>How can international employers hire skilled workers from India through NG Global?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Submit your required trades, headcount, salary terms, and target timeline using the form above or email <strong><%= empEmail %></strong>. NG Global shortlists pre-verified candidates, arranges Zoom or practical trade tests, and coordinates medical and visa documentation through departure.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">
+            <span>Do you collaborate with overseas licensed recruitment agencies and HR consultancies?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Yes. Alongside direct employers, NG Global partners with licensed overseas recruitment agencies across Europe, GCC, Israel, the UK, USA, and New Zealand under transparent B2B partner workflows and standardized 9-slot A4 candidate verification dossiers.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">
+            <span>Which trade sectors and skills can NG Global mobilize in bulk?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>We supply vetted personnel across Construction &amp; Civil trades, Industrial Manufacturing &amp; 6G/MIG/TIG Welders, Warehouse &amp; Heavy Drivers, Electrical/HVAC/MEP technicians, Hospitality &amp; Catering staff, and Agriculture/Facility teams.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">
+            <span>What are typical mobilization timelines for GCC vs. European employers?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>GCC e-Visa deployments typically complete in 1 to 15 business days after trade selection and GAMCA medical clearance. European Union and Western work-permit tracks follow a structured ~90-day timeline covering labor authorization, embassy biometrics, and visa stamping.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question" onclick="toggleFaq(this)">
+            <span>How does NG Global verify candidate credentials and protect employers against dropouts?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Every candidate undergoes passport validity checks, documented experience verification, multi-stage procedure orientation, and tracked CRM follow-ups with explicit backout reporting so employers receive committed, deployment-ready rosters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/js/employers.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '3.6.0' %>" defer></script>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

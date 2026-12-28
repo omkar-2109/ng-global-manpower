@@ -7,6 +7,12 @@ router.get('/jobs', pageController.getJobsPage);
 router.get('/jobs/:id', pageController.getJobDetailPage);
 router.get('/jobs/:id/apply', pageController.getJobApplyPage);
 
+router.get('/employers', pageController.getEmployersPage);
+router.get('/b2b', (req, res) => res.redirect(301, '/employers'));
+router.get('/b2b-collaborations', (req, res) => res.redirect(301, '/employers'));
+router.get('/partners', (req, res) => res.redirect(301, '/employers'));
+router.get('/for-employers', (req, res) => res.redirect(301, '/employers'));
+
 router.get('/contact', pageController.getContactPage);
 router.get('/about', (req, res) => res.redirect('/#about-ng-global'));
 router.get('/privacy-policy', pageController.getPrivacyPolicyPage);

@@ -224,6 +224,32 @@ const pageController = {
     }
   },
 
+  async getEmployersPage(req, res, next) {
+    try {
+      await db.ensureFresh({ minIntervalMs: 15000 }).catch(() => {});
+      const activeJobs = jobService.getActiveJobs();
+      const stats = jobService.getLiveMarketStats();
+      const regionalCorridors = getRegionalCorridors(activeJobs);
+      const activeCategories = getSortedActiveCategories(activeJobs);
+      const distinctCountries = getSortedActiveCountries(activeJobs);
+
+      res.render('pages/employers', {
+        title: 'Global Employers & B2B Manpower Collaborations | Hire Skilled Talent From India | NG Global',
+        description: 'Partner with NG Global Manpower Services for verified international workforce supply from India to Europe, GCC, Israel, USA, UK & New Zealand. Submit direct employer mandates or B2B agency collaborations.',
+        keywords: 'hire skilled workers from india, manpower supply agency india, b2b recruitment partner india, overseas staffing partner europe gulf, international recruitment agency india, bulk trade recruitment, employer manpower mandate, work permit recruitment partner',
+        pageType: 'employers',
+        stats,
+        regionalCorridors,
+        activeCategories,
+        distinctCountries,
+        settings: buildSettingsContext(),
+        path: '/employers'
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   getPrivacyPolicyPage(req, res, next) {
     try {
       res.render('pages/legal', {
@@ -255,14 +281,14 @@ const pageController = {
   getSitemapXml(req, res) {
     const baseUrl = getBaseUrl(req);
     const activeJobs = jobService.getActiveJobs();
-    const staticUrls = ['/', '/jobs', '/contact', '/privacy-policy', '/terms-and-conditions'];
+    const staticUrls = ['/', '/employers', '/jobs', '/contact', '/privacy-policy', '/terms-and-conditions'];
 
     const urlEntries = [
       ...staticUrls.map(p => ({
         loc: `${baseUrl}${p}`,
         lastmod: new Date().toISOString().slice(0, 10),
-        changefreq: p === '/jobs' || p === '/' ? 'daily' : 'monthly',
-        priority: p === '/' ? '1.0' : (p === '/jobs' ? '0.9' : '0.6')
+        changefreq: p === '/jobs' || p === '/' ? 'daily' : (p === '/employers' ? 'weekly' : 'monthly'),
+        priority: p === '/' ? '1.0' : (p === '/employers' ? '0.95' : (p === '/jobs' ? '0.9' : '0.6'))
       })),
       ...activeJobs.map(job => ({
         loc: `${baseUrl}/jobs/${encodeURIComponent(job.job_code || String(job.id))}`,
@@ -286,6 +312,8 @@ const pageController = {
     const body = [
       'User-agent: *',
       'Allow: /',
+      'Allow: /employers',
+      'Allow: /jobs',
       'Disallow: /admin',
       'Disallow: /agent',
       'Disallow: /api',

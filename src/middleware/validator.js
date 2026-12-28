@@ -73,9 +73,34 @@ const jobValidation = [
   body('salary_inr').trim().notEmpty().withMessage('INR salary range is required.')
 ];
 
+const employerInquiryValidation = [
+  body('company_name').trim().notEmpty().withMessage('Company / Agency name is required.').isLength({ min: 2 }).withMessage('Please enter a valid company name.'),
+  body('contact_name').trim().notEmpty().withMessage('Contact person name & designation is required.'),
+  body('email').trim().isEmail().withMessage('Please enter a valid corporate email address.'),
+  body('phone').trim().notEmpty().withMessage('Phone / WhatsApp number is required.').custom((val) => {
+    const digits = String(val || '').replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 16) {
+      throw new Error('Please enter a valid business phone / WhatsApp number with country code.');
+    }
+    return true;
+  }),
+  body('country').trim().notEmpty().withMessage('Employer country / hiring market is required.'),
+  body('trades_required').trim().notEmpty().withMessage('Please describe the required trades or roles.'),
+  body('headcount').trim().notEmpty().withMessage('Please select estimated headcount.'),
+  body('website_url').optional({ checkFalsy: true }).trim().isURL({ protocols: ['http', 'https'], require_protocol: true }).withMessage('Company website URL must start with https:// or http://'),
+  body('consent').custom((val) => {
+    const accepted = val === true || val === 'true' || val === '1' || val === 'on';
+    if (!accepted) {
+      throw new Error('Please confirm authorization so NG Global B2B desk can contact you.');
+    }
+    return true;
+  })
+];
+
 module.exports = {
   validate,
   leadValidation,
   loginValidation,
-  jobValidation
+  jobValidation,
+  employerInquiryValidation
 };

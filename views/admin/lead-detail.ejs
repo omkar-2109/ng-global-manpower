@@ -14,8 +14,12 @@
       </div>
       <h1><%= lead.full_name %></h1>
       <p style="margin: 0;">
-        Candidate Profile & Overseas Eligibility Assessment &bull;
-        <% if (lead.lead_type === 'confirmed_candidate') { %>
+        <%= lead.lead_type === 'b2b_employer' ? 'B2B Employer / Agency Partnership Mandate' : 'Candidate Profile & Overseas Eligibility Assessment' %> &bull;
+        <% if (lead.lead_type === 'b2b_employer') { %>
+          <span style="background: rgba(139, 92, 246, 0.18); color: #7C3AED; padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700;">
+            <i class="fa-solid fa-building-user"></i> B2B Employer / Partner
+          </span>
+        <% } else if (lead.lead_type === 'confirmed_candidate') { %>
           <span style="background: rgba(212, 175, 55, 0.2); color: var(--admin-gold); padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700;">
             <i class="fa-solid fa-badge-check"></i> Confirmed Candidate (Ready to Pay)
           </span>
@@ -125,7 +129,7 @@
 
         <% if (lead.linkedin_url) { %>
         <div class="info-row">
-          <span class="info-label">LinkedIn Profile</span>
+          <span class="info-label"><%= lead.lead_type === 'b2b_employer' ? 'Company Website / LinkedIn' : 'LinkedIn Profile' %></span>
           <span class="info-value"><a href="<%= lead.linkedin_url %>" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: none;"><%= lead.linkedin_url %></a></span>
         </div>
         <% } %>

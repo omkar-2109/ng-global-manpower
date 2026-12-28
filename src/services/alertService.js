@@ -504,6 +504,143 @@ async function dispatchAgentAlert(payload = {}) {
   }
 }
 
+function buildB2bEmployerEmailContent({
+  lead = {},
+  employer = {},
+  uploadedDoc = null,
+  baseUrl = 'https://ngglobalmp.in'
+}) {
+  const refId = lead.id ? `#NG-B2B-${lead.id}` : '#NG-B2B-NEW';
+  const company = cleanText(employer.company_name || lead.full_name || 'International Employer');
+  const contactName = cleanText(employer.contact_name || lead.current_designation || 'Authorized Contact');
+  const partnerType = cleanText(employer.partner_type || 'Direct International Employer');
+  const country = cleanText(employer.country || lead.destination || 'International');
+  const city = cleanText(employer.city || lead.city || '');
+  const headcount = cleanText(employer.headcount || lead.expected_salary || 'Multiple Roles');
+  const timeline = cleanText(employer.timeline || lead.experience || 'Flexible');
+  const trades = cleanText(employer.trades_required || lead.trade || 'Skilled Workforce');
+  const email = cleanText(employer.email || lead.email || '');
+  const phone = cleanText(employer.phone || lead.phone || '');
+  const website = cleanText(employer.website_url || lead.linkedin_url || '', '');
+  const notes = cleanText(employer.requirements_notes || '', 'No additional notes provided');
+  const crmLink = lead.id ? toAbsoluteUrl(`/admin/leads/${lead.id}`, baseUrl) : toAbsoluteUrl('/admin/leads?lead_type=b2b_employer', baseUrl);
+  const docLink = uploadedDoc && uploadedDoc.path ? toAbsoluteUrl(uploadedDoc.path, baseUrl) : null;
+
+  const adminSubject = `[B2B Mandate ${refId}] ${company} (${country}) — ${headcount}`;
+  const employerSubject = `Confirmation ${refId}: B2B Workforce Request Received — NG Global Manpower Services`;
+
+  const renderHtml = ({ forEmployer = false }) => `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #0F172A; max-width: 640px; margin: 0 auto; line-height: 1.55;">
+      <div style="background: #0F2942; color: #FFFFFF; padding: 18px 22px; border-radius: 10px 10px 0 0;">
+        <strong style="font-size: 15px; display: block;">${escapeHtml(forEmployer ? 'NG Global Manpower Services — B2B Collaboration Receipt' : 'NG Global Manpower Services — New B2B Employer Mandate')}</strong>
+        <span style="font-size: 12px; color: #CBD5E1;">Ref: ${escapeHtml(refId)} &bull; ${escapeHtml(partnerType)} &bull; ${escapeHtml(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))} IST</span>
+      </div>
+      <div style="border: 1px solid #E2E8F0; border-top: none; padding: 20px; border-radius: 0 0 10px 10px; background: #F8FAFC;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px;">
+          <tr><td style="padding: 6px 0; color: #475569; width: 155px;"><strong>Company / Agency</strong></td><td style="padding: 6px 0;"><strong>${escapeHtml(company)}</strong>${website ? ` (<a href="${escapeHtml(website)}" style="color: #1D4ED8;">Website</a>)` : ''}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Contact Person</strong></td><td style="padding: 6px 0;">${escapeHtml(contactName)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Email &amp; Phone</strong></td><td style="padding: 6px 0;">${escapeHtml(email)} &bull; ${escapeHtml(phone)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Market / Location</strong></td><td style="padding: 6px 0;">${escapeHtml(country)}${city ? ` (${escapeHtml(city)})` : ''}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Headcount &amp; SLA</strong></td><td style="padding: 6px 0;">${escapeHtml(headcount)} &bull; ${escapeHtml(timeline)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Required Trades</strong></td><td style="padding: 6px 0;">${escapeHtml(trades)}</td></tr>
+          <tr><td style="padding: 6px 0; color: #475569;"><strong>Mandate Notes</strong></td><td style="padding: 6px 0;">${escapeHtml(notes)}</td></tr>
+          ${uploadedDoc ? `<tr><td style="padding: 6px 0; color: #475569;"><strong>Attached Brief</strong></td><td style="padding: 6px 0;">${escapeHtml(uploadedDoc.originalName || uploadedDoc.filename)}</td></tr>` : ''}
+        </table>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          ${forEmployer
+            ? `<a href="${escapeHtml(toAbsoluteUrl('/employers', baseUrl))}" style="display: inline-block; background: #1D4ED8; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px;">Visit B2B Employers Desk</a>`
+            : `<a href="${escapeHtml(crmLink)}" style="display: inline-block; background: #1D4ED8; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; margin-right: 8px;">Open B2B Mandate in HR Portal</a>`}
+          ${docLink ? `<a href="${escapeHtml(docLink)}" style="display: inline-block; background: #059669; color: #FFFFFF; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px;">Download Demand Document</a>` : ''}
+        </div>
+        ${forEmployer
+          ? `<p style="margin: 14px 0 0; font-size: 12px; color: #64748B;">Thank you for contacting NG Global Manpower Services. Our B2B mobilization director will review your requirement and respond within 24 business hours. Official desks: +91 89289 39343 / +91 80800 25670 &bull; hr@ngglobalmp.in</p>`
+          : `<p style="margin: 14px 0 0; font-size: 12px; color: #64748B;">Automated B2B Lead Alert from ngglobalmp.in/employers delivered via Zoho Mail API.</p>`}
+      </div>
+    </div>
+  `.trim();
+
+  return {
+    adminSubject,
+    employerSubject,
+    adminHtml: renderHtml({ forEmployer: false }),
+    employerHtml: renderHtml({ forEmployer: true })
+  };
+}
+
+async function dispatchB2bEmployerAlert(payload = {}) {
+  const status = getChannelStatus();
+  if (!status.zoho.enabled) {
+    return [];
+  }
+
+  const zoho = getZohoCfg();
+  const { mail: mailOrigin } = getDcEndpoints(zoho.dc);
+
+  try {
+    const accessToken = await getAccessToken();
+    if (!accessToken) return [];
+
+    const accountInfo = await resolveAccountInfo(accessToken);
+    const primaryFrom = accountInfo.primaryEmail || zoho.fromEmail || 'alerts@ngglobalmp.in';
+    const preferredFrom = isValidEmail(zoho.fromEmail) ? zoho.fromEmail : primaryFrom;
+
+    const content = buildB2bEmployerEmailContent(payload);
+    const uploadedDoc = payload.uploadedDoc || null;
+    const attachment = uploadedDoc
+      ? await resolveAttachment({ uploadedFiles: [uploadedDoc] })
+      : null;
+
+    const zohoAttachment = attachment
+      ? await uploadZohoAttachment(accessToken, accountInfo.accountId, mailOrigin, attachment)
+      : null;
+    const attachmentList = zohoAttachment ? [zohoAttachment] : null;
+
+    const adminRecipients = dedupeEmails(zoho.adminEmails || []);
+    const employerEmailRaw = payload.employer && isValidEmail(payload.employer.email) ? payload.employer.email.trim() : null;
+    const adminLower = new Set(adminRecipients.map(e => e.toLowerCase()));
+    const employerRecipient = (employerEmailRaw && !adminLower.has(employerEmailRaw.toLowerCase())) ? employerEmailRaw : null;
+
+    const jobs = [];
+    if (adminRecipients.length > 0) {
+      jobs.push(
+        sendSingleZohoMessage({
+          accessToken,
+          accountId: accountInfo.accountId,
+          mailOrigin,
+          fromAddress: preferredFrom,
+          fallbackFromAddress: primaryFrom,
+          toAddress: adminRecipients.join(','),
+          subject: content.adminSubject,
+          html: content.adminHtml,
+          attachments: attachmentList
+        }).then(() => ({ target: 'admin', ok: true, recipients: adminRecipients }))
+          .catch(err => ({ target: 'admin', ok: false, recipients: adminRecipients, error: err.message }))
+      );
+    }
+
+    if (employerRecipient) {
+      jobs.push(
+        sendSingleZohoMessage({
+          accessToken,
+          accountId: accountInfo.accountId,
+          mailOrigin,
+          fromAddress: preferredFrom,
+          fallbackFromAddress: primaryFrom,
+          toAddress: employerRecipient,
+          subject: content.employerSubject,
+          html: content.employerHtml
+        }).then(() => ({ target: 'employer', ok: true, recipients: [employerRecipient] }))
+          .catch(err => ({ target: 'employer', ok: false, recipients: [employerRecipient], error: err.message }))
+      );
+    }
+
+    return await Promise.all(jobs);
+  } catch (err) {
+    console.warn('[Alerts:Zoho] B2B employer alert error:', err.message);
+    return [{ target: 'zoho_mail', ok: false, error: err.message }];
+  }
+}
+
 async function sendTestAlert(baseUrl = 'https://ngglobalmp.in') {
   return dispatchAgentAlert({
     eventType: 'test',
@@ -533,7 +670,9 @@ module.exports = {
   getChannelStatus,
   resolveBaseUrl,
   buildEmailAlertContent,
+  buildB2bEmployerEmailContent,
   dispatchAgentAlert,
+  dispatchB2bEmployerAlert,
   sendTestAlert,
   resetAlertServiceForTests
 };

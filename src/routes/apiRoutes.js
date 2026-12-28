@@ -6,10 +6,11 @@ const documentService = require('../services/documentService');
 const currencyService = require('../services/currencyService');
 const { requireAuth } = require('../middleware/authMiddleware');
 const { leadSubmissionLimiter } = require('../middleware/rateLimiter');
-const { validate, leadValidation, jobValidation } = require('../middleware/validator');
+const { validate, leadValidation, jobValidation, employerInquiryValidation } = require('../middleware/validator');
 
 // Public API endpoints
 router.post('/v1/leads', leadSubmissionLimiter, documentService.handlePublicResumeUpload, validate(leadValidation), leadController.submitLead);
+router.post('/v1/employers/inquire', leadSubmissionLimiter, documentService.handleEmployerMandateUpload, validate(employerInquiryValidation), leadController.submitEmployerInquiry);
 router.get('/v1/jobs', jobController.getActiveJobs);
 router.get('/v1/jobs/:id', jobController.getJobById);
 router.get('/v1/currency/rates', async (req, res) => {

@@ -145,6 +145,7 @@ const Lead = {
       new: all.filter(l => l.status === 'New').length,
       inquiries: all.filter(l => (l.lead_type || 'inquiry_lead') === 'inquiry_lead').length,
       confirmed: all.filter(l => (l.lead_type || 'inquiry_lead') === 'confirmed_candidate').length,
+      b2bEmployers: all.filter(l => l.lead_type === 'b2b_employer').length,
       contacted: all.filter(l => l.status === 'Contacted').length,
       inProgress: all.filter(l => l.status === 'In-Progress').length,
       placed: all.filter(l => l.status === 'Placed').length,
