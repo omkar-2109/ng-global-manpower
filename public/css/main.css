@@ -8326,17 +8326,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ng-dark-process-band .section-badge {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.34);
-  color: #7DD3FC;
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1px solid rgba(125, 211, 252, 0.42) !important;
+  color: #BAE6FD !important;
 }
 
 .ng-dark-process-band .section-title {
-  color: #FFFFFF;
+  color: #FFFFFF !important;
 }
 
 .ng-dark-process-band .section-subtitle {
-  color: rgba(226, 232, 240, 0.86);
+  color: #E2E8F0 !important;
 }
 
 .ng-dark-process-band .timeline-tab-btn {
@@ -8352,9 +8352,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ng-dark-process-band .timeline-track-card {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 35, 62, 0.78) !important;
+  border: 1px solid rgba(125, 211, 252, 0.24) !important;
   backdrop-filter: blur(12px);
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.55) !important;
 }
 
 .ng-dark-process-band .step-circle {
@@ -8368,11 +8369,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ng-dark-process-band .step-title {
-  color: #FFFFFF;
+  color: #FFFFFF !important;
 }
 
 .ng-dark-process-band .step-desc {
-  color: rgba(226, 232, 240, 0.84);
+  color: #E2E8F0 !important;
 }
 
 /* 2-Tier Elevated Filter Console Card (/jobs) */
@@ -8975,15 +8976,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ng-b2b-sla-card {
-  padding: 24px;
+  padding: 26px;
   text-align: left;
+  background: rgba(15, 35, 62, 0.82) !important;
+  border: 1px solid rgba(125, 211, 252, 0.26) !important;
 }
 
 .ng-b2b-sla-card p {
-  color: #CBD5E1;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  margin: 12px 0 0;
+  color: #E2E8F0 !important;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin: 14px 0 0;
 }
 
 .ng-b2b-sla-top {
@@ -8995,17 +8998,97 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ng-b2b-sla-pill {
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 9999px;
-  background: rgba(56, 189, 248, 0.16);
-  color: #7DD3FC;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(125, 211, 252, 0.4);
+  color: #BAE6FD;
   font-size: 0.78rem;
   font-weight: 700;
 }
 
 .ng-b2b-sla-top strong {
-  color: #FACC15;
+  color: #FDE047;
   font-size: 0.92rem;
+}
+
+/* FAQ Accordion Normalization (supports full-width <button> triggers cleanly) */
+.faq-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faq-accordion .faq-item {
+  width: 100%;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(11, 25, 44, 0.04) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-accordion .faq-item.active {
+  border-color: #93C5FD !important;
+  box-shadow: 0 10px 24px -12px rgba(29, 78, 216, 0.25) !important;
+}
+
+button.faq-question,
+.faq-question {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  outline: none;
+  text-align: left;
+  font-family: inherit;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  color: #0B192C !important;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+button.faq-question:focus-visible {
+  box-shadow: inset 0 0 0 2px #2563EB;
+}
+
+.faq-question i {
+  color: var(--royal-blue);
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.faq-item.active .faq-question i {
+  transform: rotate(180deg);
+}
+
+.faq-accordion .faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 22px;
+  color: #334155 !important;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  border-top: 0 solid transparent !important;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.faq-accordion .faq-item.active .faq-answer {
+  max-height: 420px;
+  padding: 14px 22px 20px;
+  border-top: 1px solid #F1F5F9 !important;
+}
+
+.faq-accordion .faq-answer p {
+  margin: 0;
 }
 
 .ng-b2b-form-shell {
